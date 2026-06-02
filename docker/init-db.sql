@@ -1,0 +1,3 @@
+CREATE DATABASE store_db;
+CREATE DATABASE search_db;
+CREATE DATABASE identity_db;

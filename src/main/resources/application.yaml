@@ -1,0 +1,28 @@
+logging:
+  level:
+    org.springframework.security: DEBUG
+
+jwt:
+  secret: my-super-secret-key-at-least-32-chars
+  access-expiration: 600000
+  refresh-expiration: 2592000000
+
+spring:
+  datasource:
+    url: jdbc:postgresql://localhost:5432/store_db
+    username: postgres
+    password: postgrespw
+
+  jpa:
+    hibernate:
+      ddl-auto: update
+    properties:
+      hibernate:
+        format_sql: true
+    show-sql: true
+
+  rabbitmq:
+    host: localhost
+    port: 5672
+    username: guest
+    password: guest

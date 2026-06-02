@@ -1,0 +1,17 @@
+package com.wick66d.gamix_spring.store_service.listing.dtos;
+
+import com.wick66d.gamix_spring.global_enums.CategoryType;
+import com.wick66d.gamix_spring.global_enums.ListingType;
+import com.wick66d.gamix_spring.global_enums.MarketType;
+
+import java.math.BigDecimal;
+import java.util.UUID;
+
+public record ListingDTO(Long id, String title, String description, BigDecimal price,
+                        int quantityInStock, Long categoryId, ListingType ListingType,
+                        String categoryName, CategoryType categoryType, Long productId,
+                        UUID sellerId, String sellerName, String productName, MarketType marketType,
+                         Long platformId, Long regionId, String regionName)
+{
+
+}

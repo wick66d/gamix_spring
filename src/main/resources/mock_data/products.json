@@ -1,0 +1,99 @@
+[
+  {
+    "id": 7001,
+    "name": "World of Warcraft",
+    "keyWords": "wow, blizzard, mmo, gold, warcraft, dragonflight",
+    "categories": [
+      { "id": 8001, "name": "Gold", "categoryType": "CURRENCY" },
+      { "id": 8002, "name": "Boosting", "categoryType": "SERVICE" },
+      { "id": 8003, "name": "Accounts", "categoryType": "ACCOUNT" },
+      { "id": 8004, "name": "Items", "categoryType": "ITEMS" },
+      { "id": 8031, "name": "Topups", "categoryType": "TOPUPS" }
+    ]
+  },
+  {
+    "id": 7002,
+    "name": "Elden Ring",
+    "keyWords": "elden, souls, fromsoft, runes, malenia, tarnished",
+    "categories": [
+      { "id": 8005, "name": "Runes", "categoryType": "CURRENCY" },
+      { "id": 8006, "name": "Items", "categoryType": "ITEMS" },
+      { "id": 8007, "name": "Accounts", "categoryType": "ACCOUNT" },
+      { "id": 8008, "name": "Topups", "categoryType": "TOPUPS" },
+      { "id": 8029, "name": "Boosting", "categoryType": "SERVICE" }
+    ]
+  },
+  {
+    "id": 7003,
+    "name": "Lineage 2",
+    "keyWords": "l2, lineage, adena, ncsoft, interlude",
+    "categories": [
+      { "id": 8009, "name": "Adena", "categoryType": "CURRENCY" },
+      { "id": 8010, "name": "Items", "categoryType": "ITEMS" },
+      { "id": 8011, "name": "Accounts", "categoryType": "ACCOUNT" },
+      { "id": 8026, "name": "Boosting", "categoryType": "SERVICE" }
+    ]
+  },
+  {
+    "id": 7004,
+    "name": "Counter-Strike 2",
+    "keyWords": "cs2, csgo, valve, skins, knife, steam",
+    "categories": [
+      { "id": 8012, "name": "Skins", "categoryType": "ITEMS" },
+      { "id": 8013, "name": "Accounts", "categoryType": "ACCOUNT" },
+      { "id": 8014, "name": "Topups", "categoryType": "TOPUPS" },
+      { "id": 8025, "name": "Boosting", "categoryType": "SERVICE" }
+    ]
+  },
+  {
+    "id": 7005,
+    "name": "Cyberpunk 2077",
+    "keyWords": "cyberpunk, cdpr, night city, phantom liberty, gog",
+    "categories": [
+      { "id": 8015, "name": "Topups", "categoryType": "TOPUPS" },
+      { "id": 8016, "name": "Steam Gift", "categoryType": "GAMES" },
+      { "id": 8030, "name": "Accounts", "categoryType": "ACCOUNT" }
+    ]
+  },
+  {
+    "id": 7006,
+    "name": "GTA V",
+    "keyWords": "gta, rockstar, grand theft auto, shark card, online",
+    "categories": [
+      { "id": 8017, "name": "Shark Cards", "categoryType": "TOPUPS" },
+      { "id": 8018, "name": "Accounts", "categoryType": "ACCOUNT" },
+      { "id": 8019, "name": "Topups", "categoryType": "TOPUPS" },
+      { "id": 8020, "name": "Steam Gift", "categoryType": "GAMES" }
+    ]
+  },
+  {
+    "id": 7007,
+    "name": "Dota 2",
+    "keyWords": "dota, valve, arcana, immortal, steam, moba",
+    "categories": [
+      { "id": 8021, "name": "Items", "categoryType": "ITEMS" },
+      { "id": 8022, "name": "Accounts", "categoryType": "ACCOUNT" },
+      { "id": 8027, "name": "Boosting", "categoryType": "SERVICE" }
+    ]
+  },
+  {
+    "id": 7008,
+    "name": "Rust",
+    "keyWords": "rust, facepunch, survival, skin, steam",
+    "categories": [
+      { "id": 8023, "name": "Skins", "categoryType": "ITEMS" },
+      { "id": 8024, "name": "Accounts", "categoryType": "ACCOUNT" },
+      { "id": 8028, "name": "Items", "categoryType": "ITEMS" }
+    ]
+  },
+  {
+    "id": 7009,
+    "name": "Udemy",
+    "keyWords": "udemy, learn, teach",
+    "categories": [
+      { "id": 8040, "name": "Software", "categoryType": "SOFTWARE" },
+      { "id": 8041, "name": "Gift Cards", "categoryType": "GIFTCARDS" },
+      { "id": 8042, "name": "Subscriptions", "categoryType": "SUBSCRIPTIONS" }
+    ]
+  }
+]

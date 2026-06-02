@@ -1,0 +1,35 @@
+[
+  { "id": 50, "name": "EU", "productId": 7001 },
+  { "id": 51, "name": "NA", "productId": 7001 },
+  { "id": 52, "name": "Asia", "productId": 7001 },
+
+  { "id": 53, "name": "EU", "productId": 7002 },
+  { "id": 54, "name": "NA", "productId": 7002 },
+  { "id": 55, "name": "Asia", "productId": 7002 },
+  { "id": 56, "name": "WW", "productId": 7002 },
+
+  { "id": 57, "name": "EU", "productId": 7003 },
+  { "id": 58, "name": "NA", "productId": 7003 },
+  { "id": 59, "name": "Asia", "productId": 7003 },
+
+  { "id": 60, "name": "EU", "productId": 7004 },
+  { "id": 61, "name": "NA", "productId": 7004 },
+  { "id": 62, "name": "WW", "productId": 7004 },
+
+  { "id": 63, "name": "WW", "productId": 7005 },
+  { "id": 64, "name": "EU", "productId": 7005 },
+
+  { "id": 65, "name": "WW", "productId": 7006 },
+  { "id": 66, "name": "EU", "productId": 7006 },
+
+  { "id": 67, "name": "WW", "productId": 7007 },
+  { "id": 68, "name": "EU", "productId": 7007 },
+
+  { "id": 69, "name": "WW", "productId": 7008 },
+  { "id": 70, "name": "EU", "productId": 7008 },
+
+  { "id": 71, "name": "WW", "productId": 7009 },
+  { "id": 72, "name": "EU", "productId": 7009 },
+  { "id": 73, "name": "NA", "productId": 7009 },
+  { "id": 74, "name": "Asia", "productId": 7009 }
+]

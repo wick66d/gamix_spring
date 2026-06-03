@@ -1,6 +1,6 @@
 [
   {
-    "id": 501,
+    
     "productId": 7001,
     "categoryId": 8001,
     "title": "50k WoW Gold — Ravencrest EU",
@@ -9,13 +9,13 @@
     "description": "Hand-farmed, fast delivery under 15 min.",
     "price": 25.5,
     "quantityInStock": 10,
-"listingType": "InGameManualTrade",
+"listingType": "INGAMEMANUALTRADE",
     "platformId": 1,
     "regionId": 50,
 "marketType": "INGAME"
   },
   {
-    "id": 502,
+    
     "productId": 7001,
     "categoryId": 8001,
     "title": "100k WoW Gold — Silvermoon EU",
@@ -24,13 +24,13 @@
     "description": "Best price on EU. In-game mailbox delivery.",
     "price": 48.0,
     "quantityInStock": 5,
-"listingType": "InGameManualTrade",
+"listingType": "INGAMEMANUALTRADE",
     "platformId": 1,
     "regionId": 50,
 "marketType": "INGAME"
   },
   {
-    "id": 503,
+    
     "productId": 7001,
     "categoryId": 8001,
     "title": "500k WoW Gold — Stormrage NA",
@@ -39,13 +39,13 @@
     "description": "Bulk order, contact before purchase.",
     "price": 210.0,
     "quantityInStock": 2,
-"listingType": "InGameManualTrade",
+"listingType": "INGAMEMANUALTRADE",
     "platformId": 1,
     "regionId": 51,
 "marketType": "INGAME"
   },
   {
-    "id": 504,
+    
     "productId": 7001,
     "categoryId": 8001,
     "title": "10k WoW Gold — Starter Pack EU",
@@ -54,13 +54,13 @@
     "description": "Perfect for new players getting started.",
     "price": 6.0,
     "quantityInStock": 100,
-"listingType": "InGameManualTrade",
+"listingType": "INGAMEMANUALTRADE",
     "platformId": 1,
     "regionId": 50,
 "marketType": "INGAME"
   },
   {
-    "id": 505,
+    
     "productId": 7001,
     "categoryId": 8001,
     "title": "250k WoW Gold — Tarren Mill EU",
@@ -69,14 +69,14 @@
     "description": "Reliable SellerId, 2000+ trades completed.",
     "price": 105.0,
     "quantityInStock": 8,
-"listingType": "InGameManualTrade",
+"listingType": "INGAMEMANUALTRADE",
     "platformId": 1,
     "regionId": 50,
 "marketType": "INGAME"
   },
 
   {
-    "id": 506,
+    
     "productId": 7001,
     "categoryId": 8002,
     "title": "Level 1-70 Powerleveling",
@@ -85,13 +85,13 @@
     "description": "Done in under 24 hours, stream available.",
     "price": 50.0,
     "quantityInStock": 99,
-"listingType": "InGameManualTrade",
+"listingType": "INGAMEMANUALTRADE",
     "platformId": 1,
     "regionId": 50,
 "marketType": "INGAME"
   },
   {
-    "id": 507,
+    
     "productId": 7001,
     "categoryId": 8002,
     "title": "Mythic+ 15 Timed Run",
@@ -100,13 +100,13 @@
     "description": "Loot included. Score guaranteed.",
     "price": 45.0,
     "quantityInStock": 10,
-"listingType": "InGameManualTrade",
+"listingType": "INGAMEMANUALTRADE",
     "platformId": 1,
     "regionId": 50,
 "marketType": "INGAME"
   },
   {
-    "id": 508,
+    
     "productId": 7001,
     "categoryId": 8002,
     "title": "Gladiator Title — Season 4",
@@ -115,13 +115,13 @@
     "description": "Professional PvP team. Pilot or selfplay.",
     "price": 550.0,
     "quantityInStock": 3,
-"listingType": "InGameManualTrade",
+"listingType": "INGAMEMANUALTRADE",
     "platformId": 1,
     "regionId": 51,
 "marketType": "INGAME"
   },
   {
-    "id": 509,
+    
     "productId": 7001,
     "categoryId": 8002,
     "title": "Heroic Raid Clear + AOTC",
@@ -130,13 +130,13 @@
     "description": "Full heroic run, all bosses, AOTC achievement.",
     "price": 85.0,
     "quantityInStock": 5,
-"listingType": "InGameManualTrade",
+"listingType": "INGAMEMANUALTRADE",
     "platformId": 1,
     "regionId": 50,
 "marketType": "INGAME"
   },
   {
-    "id": 510,
+    
     "productId": 7001,
     "categoryId": 8002,
     "title": "Rare Mount Farming — Invincible",
@@ -145,14 +145,14 @@
     "description": "We farm every week until it drops.",
     "price": 180.0,
     "quantityInStock": 2,
-"listingType": "InGameManualTrade",
+"listingType": "INGAMEMANUALTRADE",
     "platformId": 1,
     "regionId": 50,
 "marketType": "INGAME"
   },
 
   {
-    "id": 511,
+    
     "productId": 7001,
     "categoryId": 8003,
     "title": "WoW Account — Gladiator Warrior",
@@ -161,13 +161,13 @@
     "description": "Multiple Gladiator titles, full BiS gear.",
     "price": 320.0,
     "quantityInStock": 1,
-"listingType": "InGameManualTrade",
+"listingType": "INGAMEMANUALTRADE",
     "platformId": 1,
     "regionId": 50,
 "marketType": "INGAME"
   },
   {
-    "id": 512,
+    
     "productId": 7001,
     "categoryId": 8003,
     "title": "WoW Starter Account — Fresh 70",
@@ -176,14 +176,14 @@
     "description": "Fresh max level, ready to raid.",
     "price": 45.0,
     "quantityInStock": 3,
-"listingType": "InGameManualTrade",
+"listingType": "INGAMEMANUALTRADE",
     "platformId": 1,
     "regionId": 51,
 "marketType": "INGAME"
   },
 
   {
-    "id": 513,
+    
     "productId": 7002,
     "categoryId": 8005,
     "title": "99x Lord's Rune Pack",
@@ -192,13 +192,13 @@
     "description": "Instant millions. Drop on the ground, pick up.",
     "price": 5.0,
     "quantityInStock": 100,
-"listingType": "InGameManualTrade",
+"listingType": "INGAMEMANUALTRADE",
     "platformId": 3,
     "regionId": 53,
 "marketType": "INGAME"
   },
   {
-    "id": 514,
+    
     "productId": 7002,
     "categoryId": 8005,
     "title": "Starter Rune Bundle — Lv 50",
@@ -207,13 +207,13 @@
     "description": "Get to level 50 fast.",
     "price": 3.0,
     "quantityInStock": 50,
-"listingType": "InGameManualTrade",
+"listingType": "INGAMEMANUALTRADE",
     "platformId": 3,
     "regionId": 53,
 "marketType": "INGAME"
   },
   {
-    "id": 515,
+    
     "productId": 7002,
     "categoryId": 8005,
     "title": "500M Rune Cache — Endgame",
@@ -222,13 +222,13 @@
     "description": "500 million runes. Max level ready.",
     "price": 28.0,
     "quantityInStock": 10,
-"listingType": "InGameManualTrade",
+"listingType": "INGAMEMANUALTRADE",
     "platformId": 4,
     "regionId": 54,
 "marketType": "INGAME"
   },
   {
-    "id": 516,
+    
     "productId": 7002,
     "categoryId": 8005,
     "title": "RL 125 PvP Rune Set",
@@ -237,14 +237,14 @@
     "description": "Optimised for meta PvP build at RL 125.",
     "price": 10.0,
     "quantityInStock": 20,
-"listingType": "InGameManualTrade",
+"listingType": "INGAMEMANUALTRADE",
     "platformId": 4,
     "regionId": 53,
 "marketType": "INGAME"
   },
 
   {
-    "id": 517,
+    
     "productId": 7002,
     "categoryId": 8006,
     "title": "Moonveil Katana +10",
@@ -253,13 +253,13 @@
     "description": "Maxed, buffed, ready. Fast session delivery.",
     "price": 15.0,
     "quantityInStock": 5,
-"listingType": "InGameManualTrade",
+"listingType": "INGAMEMANUALTRADE",
     "platformId": 3,
     "regionId": 53,
 "marketType": "INGAME"
   },
   {
-    "id": 518,
+    
     "productId": 7002,
     "categoryId": 8006,
     "title": "Rivers of Blood Katana +10",
@@ -268,13 +268,13 @@
     "description": "Classic bleed meta weapon. Max upgraded.",
     "price": 12.0,
     "quantityInStock": 10,
-"listingType": "InGameManualTrade",
+"listingType": "INGAMEMANUALTRADE",
     "platformId": 3,
     "regionId": 53,
 "marketType": "INGAME"
   },
   {
-    "id": 519,
+    
     "productId": 7002,
     "categoryId": 8006,
     "title": "Full Bull-Goat Armor Set",
@@ -283,13 +283,13 @@
     "description": "Highest poise in game, perfect for heavy builds.",
     "price": 10.0,
     "quantityInStock": 4,
-"listingType": "InGameManualTrade",
+"listingType": "INGAMEMANUALTRADE",
     "platformId": 4,
     "regionId": 54,
 "marketType": "INGAME"
   },
   {
-    "id": 520,
+    
     "productId": 7002,
     "categoryId": 8006,
     "title": "Magic Scorpion Charm Talisman",
@@ -298,13 +298,13 @@
     "description": "Rare missable talisman. Sorcery builds only.",
     "price": 20.0,
     "quantityInStock": 2,
-"listingType": "InGameManualTrade",
+"listingType": "INGAMEMANUALTRADE",
     "platformId": 3,
     "regionId": 53,
 "marketType": "INGAME"
   },
   {
-    "id": 521,
+    
     "productId": 7002,
     "categoryId": 8006,
     "title": "Erdtree Favor +2 Talisman",
@@ -313,14 +313,14 @@
     "description": "Essential for any build. HP/Stamina/Equip boost.",
     "price": 8.5,
     "quantityInStock": 15,
-"listingType": "InGameManualTrade",
+"listingType": "INGAMEMANUALTRADE",
     "platformId": 3,
     "regionId": 53,
 "marketType": "INGAME"
   },
 
   {
-    "id": 522,
+    
     "productId": 7002,
     "categoryId": 8008,
     "title": "Elden Ring — Steam Key",
@@ -329,13 +329,13 @@
     "description": "Official Steam key. Instant email delivery.",
     "price": 29.99,
     "quantityInStock": 50,
-"listingType": "AutoDelivery",
+"listingType": "AUTODELIVERY",
     "platformId": 7,
     "regionId": 56,
 "marketType": "INGAME"
   },
   {
-    "id": 523,
+    
     "productId": 7002,
     "categoryId": 8008,
     "title": "Elden Ring — PS5 Digital Code",
@@ -344,13 +344,13 @@
     "description": "PSN code. Works on all EU/NA accounts.",
     "price": 34.99,
     "quantityInStock": 20,
-"listingType": "AutoDelivery",
+"listingType": "AUTODELIVERY",
     "platformId": 4,
     "regionId": 56,
 "marketType": "INGAME"
   },
   {
-    "id": 524,
+    
     "productId": 7002,
     "categoryId": 8008,
     "title": "Elden Ring Shadow of the Erdtree Bundle",
@@ -359,14 +359,14 @@
     "description": "Base game + DLC. Steam key. WW.",
     "price": 49.99,
     "quantityInStock": 15,
-"listingType": "AutoDelivery",
+"listingType": "AUTODELIVERY",
     "platformId": 7,
     "regionId": 56,
 "marketType": "INGAME"
   },
 
   {
-    "id": 525,
+    
     "productId": 7003,
     "categoryId": 8009,
     "title": "1,000 Adena — Skelth EU",
@@ -375,13 +375,13 @@
     "description": "Standard currency pack, fast trade.",
     "price": 10.0,
     "quantityInStock": 200,
-"listingType": "InGameManualTrade",
+"listingType": "INGAMEMANUALTRADE",
     "platformId": 8,
     "regionId": 57,
 "marketType": "INGAME"
   },
   {
-    "id": 526,
+    
     "productId": 7003,
     "categoryId": 8009,
     "title": "5,000 Adena — Skelth EU",
@@ -390,13 +390,13 @@
     "description": "Bulk pack, discounted rate.",
     "price": 45.0,
     "quantityInStock": 50,
-"listingType": "InGameManualTrade",
+"listingType": "INGAMEMANUALTRADE",
     "platformId": 8,
     "regionId": 57,
 "marketType": "INGAME"
   },
   {
-    "id": 527,
+    
     "productId": 7003,
     "categoryId": 8009,
     "title": "500 Adena Starter — Skelth",
@@ -405,14 +405,14 @@
     "description": "New player pack, get geared quick.",
     "price": 6.0,
     "quantityInStock": 500,
-"listingType": "InGameManualTrade",
+"listingType": "INGAMEMANUALTRADE",
     "platformId": 8,
     "regionId": 57,
 "marketType": "INGAME"
   },
 
   {
-    "id": 528,
+    
     "productId": 7003,
     "categoryId": 8010,
     "title": "Rare Skin Bundle — Skelth",
@@ -421,13 +421,13 @@
     "description": "Limited edition cosmetics, never restocked.",
     "price": 100.0,
     "quantityInStock": 1,
-"listingType": "InGameManualTrade",
+"listingType": "INGAMEMANUALTRADE",
     "platformId": 8,
     "regionId": 57,
 "marketType": "INGAME"
   },
   {
-    "id": 529,
+    
     "productId": 7003,
     "categoryId": 8010,
     "title": "Epic Mount Voucher",
@@ -436,13 +436,13 @@
     "description": "Redeem for any epic mount in-game.",
     "price": 45.0,
     "quantityInStock": 8,
-"listingType": "InGameManualTrade",
+"listingType": "INGAMEMANUALTRADE",
     "platformId": 8,
     "regionId": 57,
 "marketType": "INGAME"
   },
   {
-    "id": 530,
+    
     "productId": 7003,
     "categoryId": 8010,
     "title": "Inventory Expansion Slot",
@@ -451,14 +451,14 @@
     "description": "Unlock 10 extra inventory slots.",
     "price": 9.99,
     "quantityInStock": 100,
-"listingType": "InGameManualTrade",
+"listingType": "INGAMEMANUALTRADE",
     "platformId": 8,
     "regionId": 57,
 "marketType": "INGAME"
   },
 
   {
-    "id": 531,
+    
     "productId": 7004,
     "categoryId": 8012,
     "title": "AK-47 | Case Hardened FN",
@@ -467,13 +467,13 @@
     "description": "Blue gem pattern. Trade via Steam.",
     "price": 189.0,
     "quantityInStock": 1,
-"listingType": "InGameManualTrade",
+"listingType": "INGAMEMANUALTRADE",
     "platformId": 9,
     "regionId": 60,
 "marketType": "INGAME"
   },
   {
-    "id": 532,
+    
     "productId": 7004,
     "categoryId": 8012,
     "title": "Butterfly Knife | Fade FN",
@@ -482,13 +482,13 @@
     "description": "Full fade, 0.009 float. Near perfect.",
     "price": 420.0,
     "quantityInStock": 1,
-"listingType": "InGameManualTrade",
+"listingType": "INGAMEMANUALTRADE",
     "platformId": 9,
     "regionId": 62,
 "marketType": "INGAME"
   },
   {
-    "id": 533,
+    
     "productId": 7004,
     "categoryId": 8012,
     "title": "AWP | Dragon Lore FT",
@@ -497,13 +497,13 @@
     "description": "Souvenir drop. Field-Tested condition.",
     "price": 950.0,
     "quantityInStock": 1,
-"listingType": "InGameManualTrade",
+"listingType": "INGAMEMANUALTRADE",
     "platformId": 9,
     "regionId": 62,
 "marketType": "INGAME"
   },
   {
-    "id": 534,
+    
     "productId": 7004,
     "categoryId": 8012,
     "title": "M4A4 | Howl FN",
@@ -512,13 +512,13 @@
     "description": "Contraband rarity. Factory New.",
     "price": 2100.0,
     "quantityInStock": 1,
-"listingType": "InGameManualTrade",
+"listingType": "INGAMEMANUALTRADE",
     "platformId": 9,
     "regionId": 62,
 "marketType": "INGAME"
   },
   {
-    "id": 535,
+    
     "productId": 7004,
     "categoryId": 8012,
     "title": "AK-47 | Redline FT",
@@ -527,14 +527,14 @@
     "description": "Popular meta skin. Good float.",
     "price": 24.99,
     "quantityInStock": 5,
-"listingType": "InGameManualTrade",
+"listingType": "INGAMEMANUALTRADE",
     "platformId": 9,
     "regionId": 60,
 "marketType": "INGAME"
   },
 
   {
-    "id": 536,
+    
     "productId": 7005,
     "categoryId": 8015,
     "title": "Cyberpunk 2077 — Steam Key",
@@ -543,13 +543,13 @@
     "description": "Official Steam key. Instant auto-delivery.",
     "price": 29.99,
     "quantityInStock": 100,
-"listingType": "AutoDelivery",
+"listingType": "AUTODELIVERY",
     "platformId": 11,
     "regionId": 63,
 "marketType": "INGAME"
   },
   {
-    "id": 537,
+    
     "productId": 7005,
     "categoryId": 8015,
     "title": "Cyberpunk 2077 — GOG Key",
@@ -558,13 +558,13 @@
     "description": "DRM-free GOG version. WW key.",
     "price": 27.99,
     "quantityInStock": 40,
-"listingType": "AutoDelivery",
+"listingType": "AUTODELIVERY",
     "platformId": 12,
     "regionId": 63,
 "marketType": "INGAME"
   },
   {
-    "id": 538,
+    
     "productId": 7005,
     "categoryId": 8015,
     "title": "Cyberpunk 2077 + Phantom Liberty",
@@ -573,13 +573,13 @@
     "description": "Base + DLC bundle. Steam key. Best value.",
     "price": 44.99,
     "quantityInStock": 60,
-"listingType": "AutoDelivery",
+"listingType": "AUTODELIVERY",
     "platformId": 11,
     "regionId": 63,
 "marketType": "INGAME"
   },
   {
-    "id": 539,
+    
     "productId": 7005,
     "categoryId": 8015,
     "title": "Phantom Liberty DLC — Steam",
@@ -588,14 +588,14 @@
     "description": "DLC only. Requires base game on Steam.",
     "price": 14.99,
     "quantityInStock": 80,
-"listingType": "AutoDelivery",
+"listingType": "AUTODELIVERY",
     "platformId": 11,
     "regionId": 63,
 "marketType": "INGAME"
   },
 
   {
-    "id": 540,
+    
     "productId": 7005,
     "categoryId": 8016,
     "title": "Cyberpunk 2077 — Steam Gift EU",
@@ -604,14 +604,14 @@
     "description": "Steam gift, EU region only. Accept within 30d.",
     "price": 32.99,
     "quantityInStock": 10,
-"listingType": "AutoDelivery",
+"listingType": "AUTODELIVERY",
     "platformId": 11,
     "regionId": 64,
 "marketType": "INGAME"
   },
 
   {
-    "id": 541,
+    
     "productId": 7006,
     "categoryId": 8019,
     "title": "GTA V Premium — Steam Key",
@@ -620,13 +620,13 @@
     "description": "Includes GTA Online + all premium content.",
     "price": 11.99,
     "quantityInStock": 200,
-"listingType": "AutoDelivery",
+"listingType": "AUTODELIVERY",
     "platformId": 16,
     "regionId": 65,
 "marketType": "INGAME"
   },
   {
-    "id": 542,
+    
     "productId": 7006,
     "categoryId": 8019,
     "title": "GTA V — Epic Games Key",
@@ -635,13 +635,13 @@
     "description": "Epic Games launcher key. Fast delivery.",
     "price": 9.99,
     "quantityInStock": 150,
-"listingType": "AutoDelivery",
+"listingType": "AUTODELIVERY",
     "platformId": 17,
     "regionId": 65,
 "marketType": "INGAME"
   },
   {
-    "id": 543,
+    
     "productId": 7006,
     "categoryId": 8019,
     "title": "GTA V + Shark Card Bundle",
@@ -650,14 +650,14 @@
     "description": "Game key + $1M Shark Card code.",
     "price": 19.99,
     "quantityInStock": 30,
-"listingType": "AutoDelivery",
+"listingType": "AUTODELIVERY",
     "platformId": 16,
     "regionId": 65,
 "marketType": "INGAME"
   },
 
   {
-    "id": 544,
+    
     "productId": 7006,
     "categoryId": 8017,
     "title": "Megalodon Shark Card — $8M",
@@ -666,13 +666,13 @@
     "description": "Official R* Shark Card code. Auto-delivery.",
     "price": 39.99,
     "quantityInStock": 25,
-"listingType": "AutoDelivery",
+"listingType": "AUTODELIVERY",
     "platformId": 16,
     "regionId": 65,
 "marketType": "INGAME"
   },
   {
-    "id": 545,
+    
     "productId": 7006,
     "categoryId": 8017,
     "title": "Bull Shark Card — $500k",
@@ -681,14 +681,14 @@
     "description": "Official R* Shark Card. Steam/PC version.",
     "price": 6.99,
     "quantityInStock": 100,
-"listingType": "AutoDelivery",
+"listingType": "AUTODELIVERY",
     "platformId": 16,
     "regionId": 65,
 "marketType": "INGAME"
   },
 
   {
-    "id": 546,
+    
     "productId": 7007,
     "categoryId": 8021,
     "title": "Lina Arcana — Burning Fiend",
@@ -697,13 +697,13 @@
     "description": "Arcana quality cosmetic. Rare drop.",
     "price": 45.0,
     "quantityInStock": 3,
-"listingType": "InGameManualTrade",
+"listingType": "INGAMEMANUALTRADE",
     "platformId": 20,
     "regionId": 67,
 "marketType": "INGAME"
   },
   {
-    "id": 547,
+    
     "productId": 7007,
     "categoryId": 8021,
     "title": "Pudge Arcana — Feast of Abscession",
@@ -712,13 +712,13 @@
     "description": "Full effects, kill counter included.",
     "price": 38.0,
     "quantityInStock": 2,
-"listingType": "InGameManualTrade",
+"listingType": "INGAMEMANUALTRADE",
     "platformId": 20,
     "regionId": 67,
 "marketType": "INGAME"
   },
   {
-    "id": 548,
+    
     "productId": 7007,
     "categoryId": 8021,
     "title": "Immortal Treasure II — 2024",
@@ -727,14 +727,14 @@
     "description": "Sealed treasure, never opened.",
     "price": 12.0,
     "quantityInStock": 15,
-"listingType": "InGameManualTrade",
+"listingType": "INGAMEMANUALTRADE",
     "platformId": 20,
     "regionId": 67,
 "marketType": "INGAME"
   },
 
   {
-    "id": 549,
+    
     "productId": 7008,
     "categoryId": 8023,
     "title": "Wolf Mask + Tundra Suit Bundle",
@@ -743,13 +743,13 @@
     "description": "Rare legacy skin set. Delivery via Steam.",
     "price": 12.0,
     "quantityInStock": 5,
-"listingType": "InGameManualTrade",
+"listingType": "INGAMEMANUALTRADE",
     "platformId": 21,
     "regionId": 69,
 "marketType": "INGAME"
   },
   {
-    "id": 550,
+    
     "productId": 7008,
     "categoryId": 8023,
     "title": "Tempered AK-47 Skin",
@@ -758,13 +758,13 @@
     "description": "Limited event skin. High demand.",
     "price": 35.0,
     "quantityInStock": 2,
-"listingType": "InGameManualTrade",
+"listingType": "INGAMEMANUALTRADE",
     "platformId": 21,
     "regionId": 69,
 "marketType": "INGAME"
   },
   {
-    "id": 551,
+    
     "productId": 7008,
     "categoryId": 8023,
     "title": "Bunny Ears + Egg Suit",
@@ -773,13 +773,13 @@
     "description": "Easter event exclusive. Never returning.",
     "price": 80.0,
     "quantityInStock": 1,
-"listingType": "InGameManualTrade",
+"listingType": "INGAMEMANUALTRADE",
     "platformId": 21,
     "regionId": 69,
 "marketType": "INGAME"
   },
   {
-    "id": 552,
+    
     "productId": 7001,
     "categoryId": 8003,
     "title": "Gladiator Warrior - 7",
@@ -788,13 +788,13 @@
     "description": "Full access, original mail included.",
     "price": 33.35,
     "quantityInStock": 6,
-"listingType": "InGameManualTrade",
+"listingType": "INGAMEMANUALTRADE",
     "platformId": 1,
     "regionId": 51,
 "marketType": "INGAME"
   },
   {
-    "id": 553,
+    
     "productId": 7001,
     "categoryId": 8004,
     "title": "TCG Loot Code - 13",
@@ -803,13 +803,13 @@
     "description": "Instant in-game mail delivery.",
     "price": 31.29,
     "quantityInStock": 50,
-"listingType": "InGameManualTrade",
+"listingType": "INGAMEMANUALTRADE",
     "platformId": 2,
     "regionId": 51,
 "marketType": "INGAME"
   },
   {
-    "id": 554,
+    
     "productId": 7001,
     "categoryId": 8004,
     "title": "Rare Transmog - 45",
@@ -818,13 +818,13 @@
     "description": "Instant in-game mail delivery.",
     "price": 132.24,
     "quantityInStock": 8,
-"listingType": "InGameManualTrade",
+"listingType": "INGAMEMANUALTRADE",
     "platformId": 2,
     "regionId": 51,
 "marketType": "INGAME"
   },
   {
-    "id": 555,
+    
     "productId": 7001,
     "categoryId": 8002,
     "title": "Mythic+ 20 Timed - 43",
@@ -833,13 +833,13 @@
     "description": "Professional players, stream available.",
     "price": 103.77,
     "quantityInStock": 40,
-"listingType": "InGameManualTrade",
+"listingType": "INGAMEMANUALTRADE",
     "platformId": 1,
     "regionId": 50,
 "marketType": "INGAME"
   },
   {
-    "id": 556,
+    
     "productId": 7001,
     "categoryId": 8004,
     "title": "BoE Epic Gear - 1",
@@ -848,13 +848,13 @@
     "description": "Instant in-game mail delivery.",
     "price": 11.08,
     "quantityInStock": 29,
-"listingType": "InGameManualTrade",
+"listingType": "INGAMEMANUALTRADE",
     "platformId": 2,
     "regionId": 52,
 "marketType": "INGAME"
   },
   {
-    "id": 557,
+    
     "productId": 7001,
     "categoryId": 8002,
     "title": "Level 1-70 Boost - 58",
@@ -863,13 +863,13 @@
     "description": "Professional players, stream available.",
     "price": 51.32,
     "quantityInStock": 47,
-"listingType": "InGameManualTrade",
+"listingType": "INGAMEMANUALTRADE",
     "platformId": 2,
     "regionId": 50,
 "marketType": "INGAME"
   },
   {
-    "id": 558,
+    
     "productId": 7001,
     "categoryId": 8004,
     "title": "TCG Loot Code - 1",
@@ -878,13 +878,13 @@
     "description": "Instant in-game mail delivery.",
     "price": 145.81,
     "quantityInStock": 50,
-"listingType": "InGameManualTrade",
+"listingType": "INGAMEMANUALTRADE",
     "platformId": 2,
     "regionId": 52,
 "marketType": "INGAME"
   },
   {
-    "id": 559,
+    
     "productId": 7001,
     "categoryId": 8001,
     "title": "Token Worth of Gold - 40",
@@ -893,13 +893,13 @@
     "description": "Fast trade, 100% safe, hand-farmed.",
     "price": 56.84,
     "quantityInStock": 42,
-"listingType": "InGameManualTrade",
+"listingType": "INGAMEMANUALTRADE",
     "platformId": 2,
     "regionId": 50,
 "marketType": "INGAME"
   },
   {
-    "id": 560,
+    
     "productId": 7001,
     "categoryId": 8001,
     "title": "500k Gold - 36",
@@ -908,13 +908,13 @@
     "description": "Fast trade, 100% safe, hand-farmed.",
     "price": 124.95,
     "quantityInStock": 37,
-"listingType": "InGameManualTrade",
+"listingType": "INGAMEMANUALTRADE",
     "platformId": 2,
     "regionId": 51,
 "marketType": "INGAME"
   },
   {
-    "id": 561,
+    
     "productId": 7001,
     "categoryId": 8004,
     "title": "TCG Loot Code - 70",
@@ -923,13 +923,13 @@
     "description": "Instant in-game mail delivery.",
     "price": 51.07,
     "quantityInStock": 38,
-"listingType": "InGameManualTrade",
+"listingType": "INGAMEMANUALTRADE",
     "platformId": 1,
     "regionId": 52,
 "marketType": "INGAME"
   },
   {
-    "id": 562,
+    
     "productId": 7001,
     "categoryId": 8003,
     "title": "Vanilla Vet Account - 46",
@@ -938,13 +938,13 @@
     "description": "Full access, original mail included.",
     "price": 23.78,
     "quantityInStock": 50,
-"listingType": "InGameManualTrade",
+"listingType": "INGAMEMANUALTRADE",
     "platformId": 1,
     "regionId": 50,
 "marketType": "INGAME"
   },
   {
-    "id": 563,
+    
     "productId": 7001,
     "categoryId": 8004,
     "title": "Crafting Mats Bundle - 33",
@@ -953,13 +953,13 @@
     "description": "Instant in-game mail delivery.",
     "price": 146.76,
     "quantityInStock": 35,
-"listingType": "InGameManualTrade",
+"listingType": "INGAMEMANUALTRADE",
     "platformId": 2,
     "regionId": 52,
 "marketType": "INGAME"
   },
   {
-    "id": 564,
+    
     "productId": 7001,
     "categoryId": 8003,
     "title": "Mount Collector Acc - 78",
@@ -968,13 +968,13 @@
     "description": "Full access, original mail included.",
     "price": 50.67,
     "quantityInStock": 50,
-"listingType": "InGameManualTrade",
+"listingType": "INGAMEMANUALTRADE",
     "platformId": 1,
     "regionId": 51,
 "marketType": "INGAME"
   },
   {
-    "id": 565,
+    
     "productId": 7001,
     "categoryId": 8002,
     "title": "Mythic+ 20 Timed - 74",
@@ -983,13 +983,13 @@
     "description": "Professional players, stream available.",
     "price": 102.94,
     "quantityInStock": 3,
-"listingType": "InGameManualTrade",
+"listingType": "INGAMEMANUALTRADE",
     "platformId": 1,
     "regionId": 52,
 "marketType": "INGAME"
   },
   {
-    "id": 566,
+    
     "productId": 7001,
     "categoryId": 8004,
     "title": "Crafting Mats Bundle - 72",
@@ -998,13 +998,13 @@
     "description": "Instant in-game mail delivery.",
     "price": 129.92,
     "quantityInStock": 13,
-"listingType": "InGameManualTrade",
+"listingType": "INGAMEMANUALTRADE",
     "platformId": 1,
     "regionId": 51,
 "marketType": "INGAME"
   },
   {
-    "id": 567,
+    
     "productId": 7001,
     "categoryId": 8001,
     "title": "500k Gold - 22",
@@ -1013,13 +1013,13 @@
     "description": "Fast trade, 100% safe, hand-farmed.",
     "price": 134.38,
     "quantityInStock": 39,
-"listingType": "InGameManualTrade",
+"listingType": "INGAMEMANUALTRADE",
     "platformId": 2,
     "regionId": 50,
 "marketType": "INGAME"
   },
   {
-    "id": 568,
+    
     "productId": 7001,
     "categoryId": 8003,
     "title": "Vanilla Vet Account - 73",
@@ -1028,13 +1028,13 @@
     "description": "Full access, original mail included.",
     "price": 145.84,
     "quantityInStock": 21,
-"listingType": "InGameManualTrade",
+"listingType": "INGAMEMANUALTRADE",
     "platformId": 1,
     "regionId": 52,
 "marketType": "INGAME"
   },
   {
-    "id": 569,
+    
     "productId": 7001,
     "categoryId": 8001,
     "title": "10k Starter Gold - 6",
@@ -1043,13 +1043,13 @@
     "description": "Fast trade, 100% safe, hand-farmed.",
     "price": 49.08,
     "quantityInStock": 16,
-"listingType": "InGameManualTrade",
+"listingType": "INGAMEMANUALTRADE",
     "platformId": 1,
     "regionId": 50,
 "marketType": "INGAME"
   },
   {
-    "id": 570,
+    
     "productId": 7001,
     "categoryId": 8003,
     "title": "Vanilla Vet Account - 28",
@@ -1058,13 +1058,13 @@
     "description": "Full access, original mail included.",
     "price": 134.51,
     "quantityInStock": 28,
-"listingType": "InGameManualTrade",
+"listingType": "INGAMEMANUALTRADE",
     "platformId": 1,
     "regionId": 52,
 "marketType": "INGAME"
   },
   {
-    "id": 571,
+    
     "productId": 7001,
     "categoryId": 8002,
     "title": "AOTC Carry - 73",
@@ -1073,13 +1073,13 @@
     "description": "Professional players, stream available.",
     "price": 124.93,
     "quantityInStock": 29,
-"listingType": "InGameManualTrade",
+"listingType": "INGAMEMANUALTRADE",
     "platformId": 2,
     "regionId": 52,
 "marketType": "INGAME"
   },
   {
-    "id": 572,
+    
     "productId": 7001,
     "categoryId": 8002,
     "title": "AOTC Carry - 24",
@@ -1088,13 +1088,13 @@
     "description": "Professional players, stream available.",
     "price": 99.84,
     "quantityInStock": 21,
-"listingType": "InGameManualTrade",
+"listingType": "INGAMEMANUALTRADE",
     "platformId": 2,
     "regionId": 52,
 "marketType": "INGAME"
   },
   {
-    "id": 573,
+    
     "productId": 7001,
     "categoryId": 8001,
     "title": "10k Starter Gold - 35",
@@ -1103,13 +1103,13 @@
     "description": "Fast trade, 100% safe, hand-farmed.",
     "price": 92.04,
     "quantityInStock": 17,
-"listingType": "InGameManualTrade",
+"listingType": "INGAMEMANUALTRADE",
     "platformId": 1,
     "regionId": 52,
 "marketType": "INGAME"
   },
   {
-    "id": 574,
+    
     "productId": 7001,
     "categoryId": 8004,
     "title": "Spectral Tiger - 60",
@@ -1118,13 +1118,13 @@
     "description": "Instant in-game mail delivery.",
     "price": 23.63,
     "quantityInStock": 13,
-"listingType": "InGameManualTrade",
+"listingType": "INGAMEMANUALTRADE",
     "platformId": 1,
     "regionId": 51,
 "marketType": "INGAME"
   },
   {
-    "id": 575,
+    
     "productId": 7001,
     "categoryId": 8003,
     "title": "Mount Collector Acc - 91",
@@ -1133,13 +1133,13 @@
     "description": "Full access, original mail included.",
     "price": 24.38,
     "quantityInStock": 34,
-"listingType": "InGameManualTrade",
+"listingType": "INGAMEMANUALTRADE",
     "platformId": 2,
     "regionId": 51,
 "marketType": "INGAME"
   },
   {
-    "id": 576,
+    
     "productId": 7001,
     "categoryId": 8003,
     "title": "BiS PvE Account - 97",
@@ -1148,13 +1148,13 @@
     "description": "Full access, original mail included.",
     "price": 72.83,
     "quantityInStock": 21,
-"listingType": "InGameManualTrade",
+"listingType": "INGAMEMANUALTRADE",
     "platformId": 2,
     "regionId": 51,
 "marketType": "INGAME"
   },
   {
-    "id": 577,
+    
     "productId": 7001,
     "categoryId": 8002,
     "title": "AOTC Carry - 65",
@@ -1163,13 +1163,13 @@
     "description": "Professional players, stream available.",
     "price": 46.44,
     "quantityInStock": 1,
-"listingType": "InGameManualTrade",
+"listingType": "INGAMEMANUALTRADE",
     "platformId": 2,
     "regionId": 51,
 "marketType": "INGAME"
   },
   {
-    "id": 578,
+    
     "productId": 7001,
     "categoryId": 8002,
     "title": "Gladiator Push - 98",
@@ -1178,13 +1178,13 @@
     "description": "Professional players, stream available.",
     "price": 48.68,
     "quantityInStock": 45,
-"listingType": "InGameManualTrade",
+"listingType": "INGAMEMANUALTRADE",
     "platformId": 2,
     "regionId": 51,
 "marketType": "INGAME"
   },
   {
-    "id": 579,
+    
     "productId": 7001,
     "categoryId": 8002,
     "title": "Heroic Raid Clear - 98",
@@ -1193,13 +1193,13 @@
     "description": "Professional players, stream available.",
     "price": 116.12,
     "quantityInStock": 37,
-"listingType": "InGameManualTrade",
+"listingType": "INGAMEMANUALTRADE",
     "platformId": 1,
     "regionId": 52,
 "marketType": "INGAME"
   },
   {
-    "id": 580,
+    
     "productId": 7001,
     "categoryId": 8004,
     "title": "Crafting Mats Bundle - 97",
@@ -1208,13 +1208,13 @@
     "description": "Instant in-game mail delivery.",
     "price": 62.53,
     "quantityInStock": 28,
-"listingType": "InGameManualTrade",
+"listingType": "INGAMEMANUALTRADE",
     "platformId": 1,
     "regionId": 52,
 "marketType": "INGAME"
   },
   {
-    "id": 581,
+    
     "productId": 7001,
     "categoryId": 8003,
     "title": "Gladiator Warrior - 70",
@@ -1223,13 +1223,13 @@
     "description": "Full access, original mail included.",
     "price": 68.15,
     "quantityInStock": 45,
-"listingType": "InGameManualTrade",
+"listingType": "INGAMEMANUALTRADE",
     "platformId": 2,
     "regionId": 50,
 "marketType": "INGAME"
   },
   {
-    "id": 582,
+    
     "productId": 7001,
     "categoryId": 8004,
     "title": "Rare Transmog - 28",
@@ -1238,13 +1238,13 @@
     "description": "Instant in-game mail delivery.",
     "price": 108.83,
     "quantityInStock": 43,
-"listingType": "InGameManualTrade",
+"listingType": "INGAMEMANUALTRADE",
     "platformId": 1,
     "regionId": 50,
 "marketType": "INGAME"
   },
   {
-    "id": 583,
+    
     "productId": 7001,
     "categoryId": 8003,
     "title": "Gladiator Warrior - 49",
@@ -1253,13 +1253,13 @@
     "description": "Full access, original mail included.",
     "price": 123.4,
     "quantityInStock": 17,
-"listingType": "InGameManualTrade",
+"listingType": "INGAMEMANUALTRADE",
     "platformId": 2,
     "regionId": 52,
 "marketType": "INGAME"
   },
   {
-    "id": 584,
+    
     "productId": 7001,
     "categoryId": 8003,
     "title": "Fresh 70 Alt - 36",
@@ -1268,13 +1268,13 @@
     "description": "Full access, original mail included.",
     "price": 139.95,
     "quantityInStock": 29,
-"listingType": "InGameManualTrade",
+"listingType": "INGAMEMANUALTRADE",
     "platformId": 2,
     "regionId": 50,
 "marketType": "INGAME"
   },
   {
-    "id": 585,
+    
     "productId": 7001,
     "categoryId": 8004,
     "title": "Rare Transmog - 42",
@@ -1283,13 +1283,13 @@
     "description": "Instant in-game mail delivery.",
     "price": 68.24,
     "quantityInStock": 36,
-"listingType": "InGameManualTrade",
+"listingType": "INGAMEMANUALTRADE",
     "platformId": 2,
     "regionId": 52,
 "marketType": "INGAME"
   },
   {
-    "id": 586,
+    
     "productId": 7001,
     "categoryId": 8003,
     "title": "Vanilla Vet Account - 66",
@@ -1298,13 +1298,13 @@
     "description": "Full access, original mail included.",
     "price": 60.54,
     "quantityInStock": 48,
-"listingType": "InGameManualTrade",
+"listingType": "INGAMEMANUALTRADE",
     "platformId": 1,
     "regionId": 51,
 "marketType": "INGAME"
   },
   {
-    "id": 587,
+    
     "productId": 7001,
     "categoryId": 8002,
     "title": "Gladiator Push - 80",
@@ -1313,13 +1313,13 @@
     "description": "Professional players, stream available.",
     "price": 135.26,
     "quantityInStock": 15,
-"listingType": "InGameManualTrade",
+"listingType": "INGAMEMANUALTRADE",
     "platformId": 1,
     "regionId": 50,
 "marketType": "INGAME"
   },
   {
-    "id": 588,
+    
     "productId": 7001,
     "categoryId": 8001,
     "title": "10k Starter Gold - 83",
@@ -1328,13 +1328,13 @@
     "description": "Fast trade, 100% safe, hand-farmed.",
     "price": 8.06,
     "quantityInStock": 31,
-"listingType": "InGameManualTrade",
+"listingType": "INGAMEMANUALTRADE",
     "platformId": 2,
     "regionId": 52,
 "marketType": "INGAME"
   },
   {
-    "id": 589,
+    
     "productId": 7001,
     "categoryId": 8001,
     "title": "Token Worth of Gold - 33",
@@ -1343,13 +1343,13 @@
     "description": "Fast trade, 100% safe, hand-farmed.",
     "price": 36.18,
     "quantityInStock": 27,
-"listingType": "InGameManualTrade",
+"listingType": "INGAMEMANUALTRADE",
     "platformId": 2,
     "regionId": 50,
 "marketType": "INGAME"
   },
   {
-    "id": 590,
+    
     "productId": 7001,
     "categoryId": 8001,
     "title": "500k Gold - 43",
@@ -1358,13 +1358,13 @@
     "description": "Fast trade, 100% safe, hand-farmed.",
     "price": 73.54,
     "quantityInStock": 27,
-"listingType": "InGameManualTrade",
+"listingType": "INGAMEMANUALTRADE",
     "platformId": 2,
     "regionId": 52,
 "marketType": "INGAME"
   },
   {
-    "id": 591,
+    
     "productId": 7001,
     "categoryId": 8004,
     "title": "Rare Transmog - 94",
@@ -1373,13 +1373,13 @@
     "description": "Instant in-game mail delivery.",
     "price": 104.18,
     "quantityInStock": 13,
-"listingType": "InGameManualTrade",
+"listingType": "INGAMEMANUALTRADE",
     "platformId": 1,
     "regionId": 52,
 "marketType": "INGAME"
   },
   {
-    "id": 592,
+    
     "productId": 7001,
     "categoryId": 8001,
     "title": "10k Starter Gold - 37",
@@ -1388,13 +1388,13 @@
     "description": "Fast trade, 100% safe, hand-farmed.",
     "price": 27.05,
     "quantityInStock": 42,
-"listingType": "InGameManualTrade",
+"listingType": "INGAMEMANUALTRADE",
     "platformId": 1,
     "regionId": 51,
 "marketType": "INGAME"
   },
   {
-    "id": 593,
+    
     "productId": 7001,
     "categoryId": 8003,
     "title": "Vanilla Vet Account - 76",
@@ -1403,13 +1403,13 @@
     "description": "Full access, original mail included.",
     "price": 56.26,
     "quantityInStock": 9,
-"listingType": "InGameManualTrade",
+"listingType": "INGAMEMANUALTRADE",
     "platformId": 1,
     "regionId": 52,
 "marketType": "INGAME"
   },
   {
-    "id": 594,
+    
     "productId": 7001,
     "categoryId": 8003,
     "title": "Gladiator Warrior - 40",
@@ -1418,13 +1418,13 @@
     "description": "Full access, original mail included.",
     "price": 148.89,
     "quantityInStock": 9,
-"listingType": "InGameManualTrade",
+"listingType": "INGAMEMANUALTRADE",
     "platformId": 2,
     "regionId": 52,
 "marketType": "INGAME"
   },
   {
-    "id": 595,
+    
     "productId": 7001,
     "categoryId": 8002,
     "title": "Gladiator Push - 25",
@@ -1433,13 +1433,13 @@
     "description": "Professional players, stream available.",
     "price": 62.28,
     "quantityInStock": 40,
-"listingType": "InGameManualTrade",
+"listingType": "INGAMEMANUALTRADE",
     "platformId": 2,
     "regionId": 51,
 "marketType": "INGAME"
   },
   {
-    "id": 596,
+    
     "productId": 7001,
     "categoryId": 8002,
     "title": "Heroic Raid Clear - 63",
@@ -1448,13 +1448,13 @@
     "description": "Professional players, stream available.",
     "price": 39.51,
     "quantityInStock": 27,
-"listingType": "InGameManualTrade",
+"listingType": "INGAMEMANUALTRADE",
     "platformId": 2,
     "regionId": 50,
 "marketType": "INGAME"
   },
   {
-    "id": 597,
+    
     "productId": 7001,
     "categoryId": 8002,
     "title": "Level 1-70 Boost - 30",
@@ -1463,13 +1463,13 @@
     "description": "Professional players, stream available.",
     "price": 13.94,
     "quantityInStock": 35,
-"listingType": "InGameManualTrade",
+"listingType": "INGAMEMANUALTRADE",
     "platformId": 2,
     "regionId": 52,
 "marketType": "INGAME"
   },
   {
-    "id": 598,
+    
     "productId": 7001,
     "categoryId": 8003,
     "title": "BiS PvE Account - 12",
@@ -1478,13 +1478,13 @@
     "description": "Full access, original mail included.",
     "price": 85.66,
     "quantityInStock": 10,
-"listingType": "InGameManualTrade",
+"listingType": "INGAMEMANUALTRADE",
     "platformId": 2,
     "regionId": 52,
 "marketType": "INGAME"
   },
   {
-    "id": 599,
+    
     "productId": 7001,
     "categoryId": 8002,
     "title": "Heroic Raid Clear - 22",
@@ -1493,13 +1493,13 @@
     "description": "Professional players, stream available.",
     "price": 91.04,
     "quantityInStock": 21,
-"listingType": "InGameManualTrade",
+"listingType": "INGAMEMANUALTRADE",
     "platformId": 1,
     "regionId": 50,
 "marketType": "INGAME"
   },
   {
-    "id": 600,
+    
     "productId": 7001,
     "categoryId": 8002,
     "title": "Gladiator Push - 45",
@@ -1508,13 +1508,13 @@
     "description": "Professional players, stream available.",
     "price": 37.69,
     "quantityInStock": 21,
-"listingType": "InGameManualTrade",
+"listingType": "INGAMEMANUALTRADE",
     "platformId": 2,
     "regionId": 50,
 "marketType": "INGAME"
   },
   {
-    "id": 601,
+    
     "productId": 7001,
     "categoryId": 8004,
     "title": "Crafting Mats Bundle - 88",
@@ -1523,13 +1523,13 @@
     "description": "Instant in-game mail delivery.",
     "price": 141.58,
     "quantityInStock": 44,
-"listingType": "InGameManualTrade",
+"listingType": "INGAMEMANUALTRADE",
     "platformId": 1,
     "regionId": 51,
 "marketType": "INGAME"
   },
   {
-    "id": 602,
+    
     "productId": 7002,
     "categoryId": 8006,
     "title": "Blasphemous Blade - 70",
@@ -1538,13 +1538,13 @@
     "description": "Max upgraded. Ready for DLC.",
     "price": 55.44,
     "quantityInStock": 10,
-"listingType": "InGameManualTrade",
+"listingType": "INGAMEMANUALTRADE",
     "platformId": 6,
     "regionId": 55,
 "marketType": "INGAME"
   },
   {
-    "id": 603,
+    
     "productId": 7002,
     "categoryId": 8006,
     "title": "Rivers of Blood +10 - 22",
@@ -1553,13 +1553,13 @@
     "description": "Max upgraded. Ready for DLC.",
     "price": 14.27,
     "quantityInStock": 7,
-"listingType": "InGameManualTrade",
+"listingType": "INGAMEMANUALTRADE",
     "platformId": 4,
     "regionId": 54,
 "marketType": "INGAME"
   },
   {
-    "id": 604,
+    
     "productId": 7002,
     "categoryId": 8029,
     "title": "Elden Beast Help - 62",
@@ -1568,13 +1568,13 @@
     "description": "Summon us, we kill the boss for you.",
     "price": 13.37,
     "quantityInStock": 25,
-"listingType": "InGameManualTrade",
+"listingType": "INGAMEMANUALTRADE",
     "platformId": 7,
     "regionId": 56,
 "marketType": "INGAME"
   },
   {
-    "id": 605,
+    
     "productId": 7002,
     "categoryId": 8006,
     "title": "Blasphemous Blade - 1",
@@ -1583,13 +1583,13 @@
     "description": "Max upgraded. Ready for DLC.",
     "price": 68.94,
     "quantityInStock": 50,
-"listingType": "InGameManualTrade",
+"listingType": "INGAMEMANUALTRADE",
     "platformId": 4,
     "regionId": 54,
 "marketType": "INGAME"
   },
   {
-    "id": 606,
+    
     "productId": 7002,
     "categoryId": 8008,
     "title": "Shadow of the Erdtree DLC - 19",
@@ -1598,13 +1598,13 @@
     "description": "Instant digital code delivery.",
     "price": 79.6,
     "quantityInStock": 37,
-"listingType": "AutoDelivery",
+"listingType": "AUTODELIVERY",
     "platformId": 5,
     "regionId": 55,
 "marketType": "INGAME"
   },
   {
-    "id": 607,
+    
     "productId": 7002,
     "categoryId": 8008,
     "title": "Shadow of the Erdtree DLC - 95",
@@ -1613,13 +1613,13 @@
     "description": "Instant digital code delivery.",
     "price": 123.63,
     "quantityInStock": 39,
-"listingType": "AutoDelivery",
+"listingType": "AUTODELIVERY",
     "platformId": 4,
     "regionId": 53,
 "marketType": "INGAME"
   },
   {
-    "id": 608,
+    
     "productId": 7002,
     "categoryId": 8007,
     "title": "RL 150 PvP Ready - 19",
@@ -1628,13 +1628,13 @@
     "description": "Save file / Account transfer.",
     "price": 100.58,
     "quantityInStock": 38,
-"listingType": "InGameManualTrade",
+"listingType": "INGAMEMANUALTRADE",
     "platformId": 3,
     "regionId": 54,
 "marketType": "INGAME"
   },
   {
-    "id": 609,
+    
     "productId": 7002,
     "categoryId": 8005,
     "title": "10M Runes - 77",
@@ -1643,13 +1643,13 @@
     "description": "Drop in your world. Pick up instantly.",
     "price": 46.63,
     "quantityInStock": 17,
-"listingType": "InGameManualTrade",
+"listingType": "INGAMEMANUALTRADE",
     "platformId": 6,
     "regionId": 55,
 "marketType": "INGAME"
   },
   {
-    "id": 610,
+    
     "productId": 7002,
     "categoryId": 8007,
     "title": "Max Level 713 Account - 13",
@@ -1658,13 +1658,13 @@
     "description": "Save file / Account transfer.",
     "price": 40.49,
     "quantityInStock": 12,
-"listingType": "InGameManualTrade",
+"listingType": "INGAMEMANUALTRADE",
     "platformId": 4,
     "regionId": 55,
 "marketType": "INGAME"
   },
   {
-    "id": 611,
+    
     "productId": 7002,
     "categoryId": 8008,
     "title": "Shadow of the Erdtree DLC - 24",
@@ -1673,13 +1673,13 @@
     "description": "Instant digital code delivery.",
     "price": 28.52,
     "quantityInStock": 23,
-"listingType": "AutoDelivery",
+"listingType": "AUTODELIVERY",
     "platformId": 7,
     "regionId": 54,
 "marketType": "INGAME"
   },
   {
-    "id": 612,
+    
     "productId": 7002,
     "categoryId": 8029,
     "title": "Elden Beast Help - 73",
@@ -1688,13 +1688,13 @@
     "description": "Summon us, we kill the boss for you.",
     "price": 28.31,
     "quantityInStock": 8,
-"listingType": "InGameManualTrade",
+"listingType": "INGAMEMANUALTRADE",
     "platformId": 5,
     "regionId": 56,
 "marketType": "INGAME"
   },
   {
-    "id": 613,
+    
     "productId": 7002,
     "categoryId": 8007,
     "title": "RL 150 PvP Ready - 40",
@@ -1703,13 +1703,13 @@
     "description": "Save file / Account transfer.",
     "price": 8.98,
     "quantityInStock": 28,
-"listingType": "InGameManualTrade",
+"listingType": "INGAMEMANUALTRADE",
     "platformId": 5,
     "regionId": 56,
 "marketType": "INGAME"
   },
   {
-    "id": 614,
+    
     "productId": 7002,
     "categoryId": 8008,
     "title": "PSN Code Bundle - 93",
@@ -1718,13 +1718,13 @@
     "description": "Instant digital code delivery.",
     "price": 129.05,
     "quantityInStock": 23,
-"listingType": "AutoDelivery",
+"listingType": "AUTODELIVERY",
     "platformId": 5,
     "regionId": 56,
 "marketType": "INGAME"
   },
   {
-    "id": 615,
+    
     "productId": 7002,
     "categoryId": 8029,
     "title": "Malenia Boss Carry - 35",
@@ -1733,13 +1733,13 @@
     "description": "Summon us, we kill the boss for you.",
     "price": 92.25,
     "quantityInStock": 24,
-"listingType": "InGameManualTrade",
+"listingType": "INGAMEMANUALTRADE",
     "platformId": 6,
     "regionId": 54,
 "marketType": "INGAME"
   },
   {
-    "id": 616,
+    
     "productId": 7002,
     "categoryId": 8006,
     "title": "All Talismans - 14",
@@ -1748,13 +1748,13 @@
     "description": "Max upgraded. Ready for DLC.",
     "price": 78.79,
     "quantityInStock": 29,
-"listingType": "InGameManualTrade",
+"listingType": "INGAMEMANUALTRADE",
     "platformId": 4,
     "regionId": 53,
 "marketType": "INGAME"
   },
   {
-    "id": 617,
+    
     "productId": 7002,
     "categoryId": 8007,
     "title": "100% Completion Save - 25",
@@ -1763,13 +1763,13 @@
     "description": "Save file / Account transfer.",
     "price": 99.73,
     "quantityInStock": 25,
-"listingType": "InGameManualTrade",
+"listingType": "INGAMEMANUALTRADE",
     "platformId": 7,
     "regionId": 56,
 "marketType": "INGAME"
   },
   {
-    "id": 618,
+    
     "productId": 7002,
     "categoryId": 8007,
     "title": "Max Level 713 Account - 61",
@@ -1778,13 +1778,13 @@
     "description": "Save file / Account transfer.",
     "price": 78.44,
     "quantityInStock": 34,
-"listingType": "InGameManualTrade",
+"listingType": "INGAMEMANUALTRADE",
     "platformId": 7,
     "regionId": 56,
 "marketType": "INGAME"
   },
   {
-    "id": 619,
+    
     "productId": 7002,
     "categoryId": 8005,
     "title": "10M Runes - 50",
@@ -1793,13 +1793,13 @@
     "description": "Drop in your world. Pick up instantly.",
     "price": 106.67,
     "quantityInStock": 43,
-"listingType": "InGameManualTrade",
+"listingType": "INGAMEMANUALTRADE",
     "platformId": 4,
     "regionId": 56,
 "marketType": "INGAME"
   },
   {
-    "id": 620,
+    
     "productId": 7002,
     "categoryId": 8007,
     "title": "100% Completion Save - 64",
@@ -1808,13 +1808,13 @@
     "description": "Save file / Account transfer.",
     "price": 64.38,
     "quantityInStock": 6,
-"listingType": "InGameManualTrade",
+"listingType": "INGAMEMANUALTRADE",
     "platformId": 3,
     "regionId": 53,
 "marketType": "INGAME"
   },
   {
-    "id": 621,
+    
     "productId": 7002,
     "categoryId": 8005,
     "title": "10M Runes - 46",
@@ -1823,13 +1823,13 @@
     "description": "Drop in your world. Pick up instantly.",
     "price": 124.72,
     "quantityInStock": 45,
-"listingType": "InGameManualTrade",
+"listingType": "INGAMEMANUALTRADE",
     "platformId": 7,
     "regionId": 53,
 "marketType": "INGAME"
   },
   {
-    "id": 622,
+    
     "productId": 7002,
     "categoryId": 8008,
     "title": "Elden Ring Steam Key - 69",
@@ -1838,13 +1838,13 @@
     "description": "Instant digital code delivery.",
     "price": 46.83,
     "quantityInStock": 33,
-"listingType": "AutoDelivery",
+"listingType": "AUTODELIVERY",
     "platformId": 6,
     "regionId": 53,
 "marketType": "INGAME"
   },
   {
-    "id": 623,
+    
     "productId": 7002,
     "categoryId": 8006,
     "title": "Bull-Goat Set - 13",
@@ -1853,13 +1853,13 @@
     "description": "Max upgraded. Ready for DLC.",
     "price": 89.27,
     "quantityInStock": 13,
-"listingType": "InGameManualTrade",
+"listingType": "INGAMEMANUALTRADE",
     "platformId": 3,
     "regionId": 53,
 "marketType": "INGAME"
   },
   {
-    "id": 624,
+    
     "productId": 7002,
     "categoryId": 8006,
     "title": "Rivers of Blood +10 - 70",
@@ -1868,13 +1868,13 @@
     "description": "Max upgraded. Ready for DLC.",
     "price": 11.16,
     "quantityInStock": 16,
-"listingType": "InGameManualTrade",
+"listingType": "INGAMEMANUALTRADE",
     "platformId": 6,
     "regionId": 55,
 "marketType": "INGAME"
   },
   {
-    "id": 625,
+    
     "productId": 7002,
     "categoryId": 8006,
     "title": "Blasphemous Blade - 16",
@@ -1883,13 +1883,13 @@
     "description": "Max upgraded. Ready for DLC.",
     "price": 124.34,
     "quantityInStock": 31,
-"listingType": "InGameManualTrade",
+"listingType": "INGAMEMANUALTRADE",
     "platformId": 3,
     "regionId": 56,
 "marketType": "INGAME"
   },
   {
-    "id": 626,
+    
     "productId": 7002,
     "categoryId": 8008,
     "title": "Elden Ring Steam Key - 44",
@@ -1898,13 +1898,13 @@
     "description": "Instant digital code delivery.",
     "price": 68.8,
     "quantityInStock": 25,
-"listingType": "AutoDelivery",
+"listingType": "AUTODELIVERY",
     "platformId": 6,
     "regionId": 56,
 "marketType": "INGAME"
   },
   {
-    "id": 627,
+    
     "productId": 7002,
     "categoryId": 8005,
     "title": "Max Level Rune Pack - 50",
@@ -1913,13 +1913,13 @@
     "description": "Drop in your world. Pick up instantly.",
     "price": 102.76,
     "quantityInStock": 40,
-"listingType": "InGameManualTrade",
+"listingType": "INGAMEMANUALTRADE",
     "platformId": 4,
     "regionId": 53,
 "marketType": "INGAME"
   },
   {
-    "id": 628,
+    
     "productId": 7002,
     "categoryId": 8006,
     "title": "Dark Moon Greatsword - 6",
@@ -1928,13 +1928,13 @@
     "description": "Max upgraded. Ready for DLC.",
     "price": 6.8,
     "quantityInStock": 26,
-"listingType": "InGameManualTrade",
+"listingType": "INGAMEMANUALTRADE",
     "platformId": 4,
     "regionId": 54,
 "marketType": "INGAME"
   },
   {
-    "id": 629,
+    
     "productId": 7002,
     "categoryId": 8029,
     "title": "Malenia Boss Carry - 30",
@@ -1943,13 +1943,13 @@
     "description": "Summon us, we kill the boss for you.",
     "price": 101.27,
     "quantityInStock": 5,
-"listingType": "InGameManualTrade",
+"listingType": "INGAMEMANUALTRADE",
     "platformId": 4,
     "regionId": 53,
 "marketType": "INGAME"
   },
   {
-    "id": 630,
+    
     "productId": 7002,
     "categoryId": 8007,
     "title": "Max Level 713 Account - 83",
@@ -1958,13 +1958,13 @@
     "description": "Save file / Account transfer.",
     "price": 135.34,
     "quantityInStock": 15,
-"listingType": "InGameManualTrade",
+"listingType": "INGAMEMANUALTRADE",
     "platformId": 6,
     "regionId": 53,
 "marketType": "INGAME"
   },
   {
-    "id": 631,
+    
     "productId": 7002,
     "categoryId": 8029,
     "title": "Malenia Boss Carry - 63",
@@ -1973,13 +1973,13 @@
     "description": "Summon us, we kill the boss for you.",
     "price": 6.95,
     "quantityInStock": 42,
-"listingType": "InGameManualTrade",
+"listingType": "INGAMEMANUALTRADE",
     "platformId": 6,
     "regionId": 56,
 "marketType": "INGAME"
   },
   {
-    "id": 632,
+    
     "productId": 7002,
     "categoryId": 8008,
     "title": "Elden Ring Steam Key - 36",
@@ -1988,13 +1988,13 @@
     "description": "Instant digital code delivery.",
     "price": 49.84,
     "quantityInStock": 4,
-"listingType": "AutoDelivery",
+"listingType": "AUTODELIVERY",
     "platformId": 5,
     "regionId": 56,
 "marketType": "INGAME"
   },
   {
-    "id": 633,
+    
     "productId": 7002,
     "categoryId": 8006,
     "title": "Rivers of Blood +10 - 4",
@@ -2003,13 +2003,13 @@
     "description": "Max upgraded. Ready for DLC.",
     "price": 77.75,
     "quantityInStock": 26,
-"listingType": "InGameManualTrade",
+"listingType": "INGAMEMANUALTRADE",
     "platformId": 3,
     "regionId": 53,
 "marketType": "INGAME"
   },
   {
-    "id": 634,
+    
     "productId": 7002,
     "categoryId": 8005,
     "title": "10M Runes - 43",
@@ -2018,13 +2018,13 @@
     "description": "Drop in your world. Pick up instantly.",
     "price": 147.71,
     "quantityInStock": 14,
-"listingType": "InGameManualTrade",
+"listingType": "INGAMEMANUALTRADE",
     "platformId": 7,
     "regionId": 54,
 "marketType": "INGAME"
   },
   {
-    "id": 635,
+    
     "productId": 7002,
     "categoryId": 8029,
     "title": "Elden Beast Help - 97",
@@ -2033,13 +2033,13 @@
     "description": "Summon us, we kill the boss for you.",
     "price": 52.61,
     "quantityInStock": 37,
-"listingType": "InGameManualTrade",
+"listingType": "INGAMEMANUALTRADE",
     "platformId": 5,
     "regionId": 55,
 "marketType": "INGAME"
   },
   {
-    "id": 636,
+    
     "productId": 7002,
     "categoryId": 8006,
     "title": "All Talismans - 49",
@@ -2048,13 +2048,13 @@
     "description": "Max upgraded. Ready for DLC.",
     "price": 75,
     "quantityInStock": 11,
-"listingType": "InGameManualTrade",
+"listingType": "INGAMEMANUALTRADE",
     "platformId": 4,
     "regionId": 54,
 "marketType": "INGAME"
   },
   {
-    "id": 637,
+    
     "productId": 7002,
     "categoryId": 8007,
     "title": "Fresh Wretch - 58",
@@ -2063,13 +2063,13 @@
     "description": "Save file / Account transfer.",
     "price": 138.26,
     "quantityInStock": 6,
-"listingType": "InGameManualTrade",
+"listingType": "INGAMEMANUALTRADE",
     "platformId": 5,
     "regionId": 54,
 "marketType": "INGAME"
   },
   {
-    "id": 638,
+    
     "productId": 7002,
     "categoryId": 8005,
     "title": "Max Level Rune Pack - 15",
@@ -2078,13 +2078,13 @@
     "description": "Drop in your world. Pick up instantly.",
     "price": 19.77,
     "quantityInStock": 33,
-"listingType": "InGameManualTrade",
+"listingType": "INGAMEMANUALTRADE",
     "platformId": 3,
     "regionId": 53,
 "marketType": "INGAME"
   },
   {
-    "id": 639,
+    
     "productId": 7002,
     "categoryId": 8029,
     "title": "Full Game Co-op Playthrough - 2",
@@ -2093,13 +2093,13 @@
     "description": "Summon us, we kill the boss for you.",
     "price": 44.32,
     "quantityInStock": 5,
-"listingType": "InGameManualTrade",
+"listingType": "INGAMEMANUALTRADE",
     "platformId": 3,
     "regionId": 55,
 "marketType": "INGAME"
   },
   {
-    "id": 640,
+    
     "productId": 7002,
     "categoryId": 8029,
     "title": "Elden Beast Help - 75",
@@ -2108,13 +2108,13 @@
     "description": "Summon us, we kill the boss for you.",
     "price": 104.59,
     "quantityInStock": 14,
-"listingType": "InGameManualTrade",
+"listingType": "INGAMEMANUALTRADE",
     "platformId": 7,
     "regionId": 54,
 "marketType": "INGAME"
   },
   {
-    "id": 641,
+    
     "productId": 7002,
     "categoryId": 8006,
     "title": "Rivers of Blood +10 - 62",
@@ -2123,13 +2123,13 @@
     "description": "Max upgraded. Ready for DLC.",
     "price": 118.34,
     "quantityInStock": 34,
-"listingType": "InGameManualTrade",
+"listingType": "INGAMEMANUALTRADE",
     "platformId": 7,
     "regionId": 53,
 "marketType": "INGAME"
   },
   {
-    "id": 642,
+    
     "productId": 7002,
     "categoryId": 8029,
     "title": "Malenia Boss Carry - 57",
@@ -2138,13 +2138,13 @@
     "description": "Summon us, we kill the boss for you.",
     "price": 19.5,
     "quantityInStock": 10,
-"listingType": "InGameManualTrade",
+"listingType": "INGAMEMANUALTRADE",
     "platformId": 4,
     "regionId": 54,
 "marketType": "INGAME"
   },
   {
-    "id": 643,
+    
     "productId": 7002,
     "categoryId": 8005,
     "title": "Starter Runes - 88",
@@ -2153,13 +2153,13 @@
     "description": "Drop in your world. Pick up instantly.",
     "price": 34.71,
     "quantityInStock": 49,
-"listingType": "InGameManualTrade",
+"listingType": "INGAMEMANUALTRADE",
     "platformId": 7,
     "regionId": 55,
 "marketType": "INGAME"
   },
   {
-    "id": 644,
+    
     "productId": 7002,
     "categoryId": 8007,
     "title": "100% Completion Save - 91",
@@ -2168,13 +2168,13 @@
     "description": "Save file / Account transfer.",
     "price": 99.04,
     "quantityInStock": 43,
-"listingType": "InGameManualTrade",
+"listingType": "INGAMEMANUALTRADE",
     "platformId": 5,
     "regionId": 55,
 "marketType": "INGAME"
   },
   {
-    "id": 645,
+    
     "productId": 7002,
     "categoryId": 8005,
     "title": "10M Runes - 84",
@@ -2183,13 +2183,13 @@
     "description": "Drop in your world. Pick up instantly.",
     "price": 124.37,
     "quantityInStock": 22,
-"listingType": "InGameManualTrade",
+"listingType": "INGAMEMANUALTRADE",
     "platformId": 4,
     "regionId": 53,
 "marketType": "INGAME"
   },
   {
-    "id": 646,
+    
     "productId": 7002,
     "categoryId": 8007,
     "title": "Fresh Wretch - 45",
@@ -2198,13 +2198,13 @@
     "description": "Save file / Account transfer.",
     "price": 88.93,
     "quantityInStock": 27,
-"listingType": "InGameManualTrade",
+"listingType": "INGAMEMANUALTRADE",
     "platformId": 7,
     "regionId": 56,
 "marketType": "INGAME"
   },
   {
-    "id": 647,
+    
     "productId": 7002,
     "categoryId": 8006,
     "title": "Dark Moon Greatsword - 18",
@@ -2213,13 +2213,13 @@
     "description": "Max upgraded. Ready for DLC.",
     "price": 131.67,
     "quantityInStock": 25,
-"listingType": "InGameManualTrade",
+"listingType": "INGAMEMANUALTRADE",
     "platformId": 7,
     "regionId": 55,
 "marketType": "INGAME"
   },
   {
-    "id": 648,
+    
     "productId": 7002,
     "categoryId": 8029,
     "title": "Malenia Boss Carry - 72",
@@ -2228,13 +2228,13 @@
     "description": "Summon us, we kill the boss for you.",
     "price": 82.52,
     "quantityInStock": 23,
-"listingType": "InGameManualTrade",
+"listingType": "INGAMEMANUALTRADE",
     "platformId": 6,
     "regionId": 56,
 "marketType": "INGAME"
   },
   {
-    "id": 649,
+    
     "productId": 7002,
     "categoryId": 8008,
     "title": "PSN Code Bundle - 70",
@@ -2243,13 +2243,13 @@
     "description": "Instant digital code delivery.",
     "price": 93.55,
     "quantityInStock": 44,
-"listingType": "AutoDelivery",
+"listingType": "AUTODELIVERY",
     "platformId": 6,
     "regionId": 53,
 "marketType": "INGAME"
   },
   {
-    "id": 650,
+    
     "productId": 7002,
     "categoryId": 8008,
     "title": "PSN Code Bundle - 12",
@@ -2258,13 +2258,13 @@
     "description": "Instant digital code delivery.",
     "price": 65.4,
     "quantityInStock": 10,
-"listingType": "AutoDelivery",
+"listingType": "AUTODELIVERY",
     "platformId": 5,
     "regionId": 55,
 "marketType": "INGAME"
   },
   {
-    "id": 651,
+    
     "productId": 7002,
     "categoryId": 8029,
     "title": "Malenia Boss Carry - 45",
@@ -2273,13 +2273,13 @@
     "description": "Summon us, we kill the boss for you.",
     "price": 136.92,
     "quantityInStock": 42,
-"listingType": "InGameManualTrade",
+"listingType": "INGAMEMANUALTRADE",
     "platformId": 3,
     "regionId": 54,
 "marketType": "INGAME"
   },
   {
-    "id": 652,
+    
     "productId": 7003,
     "categoryId": 8010,
     "title": "Epic Jewelry Set - 87",
@@ -2288,13 +2288,13 @@
     "description": "Hard to find items, fast trade.",
     "price": 22.19,
     "quantityInStock": 39,
-"listingType": "InGameManualTrade",
+"listingType": "INGAMEMANUALTRADE",
     "platformId": 8,
     "regionId": 57,
 "marketType": "INGAME"
   },
   {
-    "id": 653,
+    
     "productId": 7003,
     "categoryId": 8026,
     "title": "1-76 Powerleveling - 85",
@@ -2303,13 +2303,13 @@
     "description": "Done by hand. No bots used.",
     "price": 56.08,
     "quantityInStock": 12,
-"listingType": "InGameManualTrade",
+"listingType": "INGAMEMANUALTRADE",
     "platformId": 8,
     "regionId": 59,
 "marketType": "INGAME"
   },
   {
-    "id": 654,
+    
     "productId": 7003,
     "categoryId": 8010,
     "title": "Rare Mount - 1",
@@ -2318,13 +2318,13 @@
     "description": "Hard to find items, fast trade.",
     "price": 49,
     "quantityInStock": 26,
-"listingType": "InGameManualTrade",
+"listingType": "INGAMEMANUALTRADE",
     "platformId": 8,
     "regionId": 59,
 "marketType": "INGAME"
   },
   {
-    "id": 655,
+    
     "productId": 7003,
     "categoryId": 8009,
     "title": "10k Adena - 61",
@@ -2333,13 +2333,13 @@
     "description": "Safest adena on the server.",
     "price": 82.8,
     "quantityInStock": 43,
-"listingType": "InGameManualTrade",
+"listingType": "INGAMEMANUALTRADE",
     "platformId": 8,
     "regionId": 58,
 "marketType": "INGAME"
   },
   {
-    "id": 656,
+    
     "productId": 7003,
     "categoryId": 8026,
     "title": "Olympiad Points Farming - 1",
@@ -2348,13 +2348,13 @@
     "description": "Done by hand. No bots used.",
     "price": 68.68,
     "quantityInStock": 31,
-"listingType": "InGameManualTrade",
+"listingType": "INGAMEMANUALTRADE",
     "platformId": 8,
     "regionId": 58,
 "marketType": "INGAME"
   },
   {
-    "id": 657,
+    
     "productId": 7003,
     "categoryId": 8026,
     "title": "Olympiad Points Farming - 46",
@@ -2363,13 +2363,13 @@
     "description": "Done by hand. No bots used.",
     "price": 23.18,
     "quantityInStock": 31,
-"listingType": "InGameManualTrade",
+"listingType": "INGAMEMANUALTRADE",
     "platformId": 8,
     "regionId": 58,
 "marketType": "INGAME"
   },
   {
-    "id": 658,
+    
     "productId": 7003,
     "categoryId": 8010,
     "title": "Epic Jewelry Set - 7",
@@ -2378,13 +2378,13 @@
     "description": "Hard to find items, fast trade.",
     "price": 110.62,
     "quantityInStock": 48,
-"listingType": "InGameManualTrade",
+"listingType": "INGAMEMANUALTRADE",
     "platformId": 8,
     "regionId": 57,
 "marketType": "INGAME"
   },
   {
-    "id": 659,
+    
     "productId": 7003,
     "categoryId": 8026,
     "title": "1-76 Powerleveling - 55",
@@ -2393,13 +2393,13 @@
     "description": "Done by hand. No bots used.",
     "price": 79.23,
     "quantityInStock": 19,
-"listingType": "InGameManualTrade",
+"listingType": "INGAMEMANUALTRADE",
     "platformId": 8,
     "regionId": 58,
 "marketType": "INGAME"
   },
   {
-    "id": 660,
+    
     "productId": 7003,
     "categoryId": 8009,
     "title": "100k Adena Bulk - 16",
@@ -2408,13 +2408,13 @@
     "description": "Safest adena on the server.",
     "price": 36.52,
     "quantityInStock": 16,
-"listingType": "InGameManualTrade",
+"listingType": "INGAMEMANUALTRADE",
     "platformId": 8,
     "regionId": 59,
 "marketType": "INGAME"
   },
   {
-    "id": 661,
+    
     "productId": 7003,
     "categoryId": 8009,
     "title": "100k Adena Bulk - 53",
@@ -2423,13 +2423,13 @@
     "description": "Safest adena on the server.",
     "price": 105.06,
     "quantityInStock": 41,
-"listingType": "InGameManualTrade",
+"listingType": "INGAMEMANUALTRADE",
     "platformId": 8,
     "regionId": 58,
 "marketType": "INGAME"
   },
   {
-    "id": 662,
+    
     "productId": 7003,
     "categoryId": 8026,
     "title": "Olympiad Points Farming - 39",
@@ -2438,13 +2438,13 @@
     "description": "Done by hand. No bots used.",
     "price": 27.37,
     "quantityInStock": 22,
-"listingType": "InGameManualTrade",
+"listingType": "INGAMEMANUALTRADE",
     "platformId": 8,
     "regionId": 58,
 "marketType": "INGAME"
   },
   {
-    "id": 663,
+    
     "productId": 7003,
     "categoryId": 8011,
     "title": "Noblesse Account - 98",
@@ -2453,13 +2453,13 @@
     "description": "Clean history, no bans.",
     "price": 120.72,
     "quantityInStock": 18,
-"listingType": "InGameManualTrade",
+"listingType": "INGAMEMANUALTRADE",
     "platformId": 8,
     "regionId": 59,
 "marketType": "INGAME"
   },
   {
-    "id": 664,
+    
     "productId": 7003,
     "categoryId": 8011,
     "title": "Geared Warlord - 98",
@@ -2468,13 +2468,13 @@
     "description": "Clean history, no bans.",
     "price": 105.96,
     "quantityInStock": 38,
-"listingType": "InGameManualTrade",
+"listingType": "INGAMEMANUALTRADE",
     "platformId": 8,
     "regionId": 57,
 "marketType": "INGAME"
   },
   {
-    "id": 665,
+    
     "productId": 7003,
     "categoryId": 8010,
     "title": "Rare Mount - 53",
@@ -2483,13 +2483,13 @@
     "description": "Hard to find items, fast trade.",
     "price": 120.92,
     "quantityInStock": 10,
-"listingType": "InGameManualTrade",
+"listingType": "INGAMEMANUALTRADE",
     "platformId": 8,
     "regionId": 59,
 "marketType": "INGAME"
   },
   {
-    "id": 666,
+    
     "productId": 7003,
     "categoryId": 8011,
     "title": "Noblesse Account - 47",
@@ -2498,13 +2498,13 @@
     "description": "Clean history, no bans.",
     "price": 71.12,
     "quantityInStock": 9,
-"listingType": "InGameManualTrade",
+"listingType": "INGAMEMANUALTRADE",
     "platformId": 8,
     "regionId": 58,
 "marketType": "INGAME"
   },
   {
-    "id": 667,
+    
     "productId": 7003,
     "categoryId": 8011,
     "title": "Noblesse Account - 39",
@@ -2513,13 +2513,13 @@
     "description": "Clean history, no bans.",
     "price": 16.97,
     "quantityInStock": 39,
-"listingType": "InGameManualTrade",
+"listingType": "INGAMEMANUALTRADE",
     "platformId": 8,
     "regionId": 58,
 "marketType": "INGAME"
   },
   {
-    "id": 668,
+    
     "productId": 7003,
     "categoryId": 8009,
     "title": "Server First Wealth - 78",
@@ -2528,13 +2528,13 @@
     "description": "Safest adena on the server.",
     "price": 107.24,
     "quantityInStock": 8,
-"listingType": "InGameManualTrade",
+"listingType": "INGAMEMANUALTRADE",
     "platformId": 8,
     "regionId": 57,
 "marketType": "INGAME"
   },
   {
-    "id": 669,
+    
     "productId": 7003,
     "categoryId": 8009,
     "title": "10k Adena - 8",
@@ -2543,13 +2543,13 @@
     "description": "Safest adena on the server.",
     "price": 21.12,
     "quantityInStock": 22,
-"listingType": "InGameManualTrade",
+"listingType": "INGAMEMANUALTRADE",
     "platformId": 8,
     "regionId": 57,
 "marketType": "INGAME"
   },
   {
-    "id": 670,
+    
     "productId": 7003,
     "categoryId": 8009,
     "title": "10k Adena - 75",
@@ -2558,13 +2558,13 @@
     "description": "Safest adena on the server.",
     "price": 30.28,
     "quantityInStock": 4,
-"listingType": "InGameManualTrade",
+"listingType": "INGAMEMANUALTRADE",
     "platformId": 8,
     "regionId": 57,
 "marketType": "INGAME"
   },
   {
-    "id": 671,
+    
     "productId": 7003,
     "categoryId": 8010,
     "title": "Epic Jewelry Set - 49",
@@ -2573,13 +2573,13 @@
     "description": "Hard to find items, fast trade.",
     "price": 5.51,
     "quantityInStock": 4,
-"listingType": "InGameManualTrade",
+"listingType": "INGAMEMANUALTRADE",
     "platformId": 8,
     "regionId": 59,
 "marketType": "INGAME"
   },
   {
-    "id": 672,
+    
     "productId": 7003,
     "categoryId": 8009,
     "title": "Server First Wealth - 98",
@@ -2588,13 +2588,13 @@
     "description": "Safest adena on the server.",
     "price": 145.79,
     "quantityInStock": 35,
-"listingType": "InGameManualTrade",
+"listingType": "INGAMEMANUALTRADE",
     "platformId": 8,
     "regionId": 57,
 "marketType": "INGAME"
   },
   {
-    "id": 673,
+    
     "productId": 7003,
     "categoryId": 8009,
     "title": "Server First Wealth - 62",
@@ -2603,13 +2603,13 @@
     "description": "Safest adena on the server.",
     "price": 24.43,
     "quantityInStock": 38,
-"listingType": "InGameManualTrade",
+"listingType": "INGAMEMANUALTRADE",
     "platformId": 8,
     "regionId": 58,
 "marketType": "INGAME"
   },
   {
-    "id": 674,
+    
     "productId": 7003,
     "categoryId": 8009,
     "title": "10k Adena - 65",
@@ -2618,13 +2618,13 @@
     "description": "Safest adena on the server.",
     "price": 23.46,
     "quantityInStock": 20,
-"listingType": "InGameManualTrade",
+"listingType": "INGAMEMANUALTRADE",
     "platformId": 8,
     "regionId": 57,
 "marketType": "INGAME"
   },
   {
-    "id": 675,
+    
     "productId": 7003,
     "categoryId": 8011,
     "title": "Noblesse Account - 52",
@@ -2633,13 +2633,13 @@
     "description": "Clean history, no bans.",
     "price": 92.03,
     "quantityInStock": 47,
-"listingType": "InGameManualTrade",
+"listingType": "INGAMEMANUALTRADE",
     "platformId": 8,
     "regionId": 59,
 "marketType": "INGAME"
   },
   {
-    "id": 676,
+    
     "productId": 7003,
     "categoryId": 8026,
     "title": "Olympiad Points Farming - 26",
@@ -2648,13 +2648,13 @@
     "description": "Done by hand. No bots used.",
     "price": 45.7,
     "quantityInStock": 19,
-"listingType": "InGameManualTrade",
+"listingType": "INGAMEMANUALTRADE",
     "platformId": 8,
     "regionId": 59,
 "marketType": "INGAME"
   },
   {
-    "id": 677,
+    
     "productId": 7003,
     "categoryId": 8026,
     "title": "Olympiad Points Farming - 23",
@@ -2663,13 +2663,13 @@
     "description": "Done by hand. No bots used.",
     "price": 121.49,
     "quantityInStock": 4,
-"listingType": "InGameManualTrade",
+"listingType": "INGAMEMANUALTRADE",
     "platformId": 8,
     "regionId": 57,
 "marketType": "INGAME"
   },
   {
-    "id": 678,
+    
     "productId": 7003,
     "categoryId": 8009,
     "title": "Server First Wealth - 25",
@@ -2678,13 +2678,13 @@
     "description": "Safest adena on the server.",
     "price": 144.2,
     "quantityInStock": 11,
-"listingType": "InGameManualTrade",
+"listingType": "INGAMEMANUALTRADE",
     "platformId": 8,
     "regionId": 58,
 "marketType": "INGAME"
   },
   {
-    "id": 679,
+    
     "productId": 7003,
     "categoryId": 8026,
     "title": "1-76 Powerleveling - 46",
@@ -2693,13 +2693,13 @@
     "description": "Done by hand. No bots used.",
     "price": 24.07,
     "quantityInStock": 18,
-"listingType": "InGameManualTrade",
+"listingType": "INGAMEMANUALTRADE",
     "platformId": 8,
     "regionId": 59,
 "marketType": "INGAME"
   },
   {
-    "id": 680,
+    
     "productId": 7003,
     "categoryId": 8010,
     "title": "Enchant Scrolls - 49",
@@ -2708,13 +2708,13 @@
     "description": "Hard to find items, fast trade.",
     "price": 6.92,
     "quantityInStock": 33,
-"listingType": "InGameManualTrade",
+"listingType": "INGAMEMANUALTRADE",
     "platformId": 8,
     "regionId": 57,
 "marketType": "INGAME"
   },
   {
-    "id": 681,
+    
     "productId": 7003,
     "categoryId": 8009,
     "title": "Starter Adena Pack - 49",
@@ -2723,13 +2723,13 @@
     "description": "Safest adena on the server.",
     "price": 85,
     "quantityInStock": 36,
-"listingType": "InGameManualTrade",
+"listingType": "INGAMEMANUALTRADE",
     "platformId": 8,
     "regionId": 57,
 "marketType": "INGAME"
   },
   {
-    "id": 682,
+    
     "productId": 7003,
     "categoryId": 8010,
     "title": "Rare Mount - 34",
@@ -2738,13 +2738,13 @@
     "description": "Hard to find items, fast trade.",
     "price": 62.63,
     "quantityInStock": 17,
-"listingType": "InGameManualTrade",
+"listingType": "INGAMEMANUALTRADE",
     "platformId": 8,
     "regionId": 59,
 "marketType": "INGAME"
   },
   {
-    "id": 683,
+    
     "productId": 7003,
     "categoryId": 8009,
     "title": "Server First Wealth - 30",
@@ -2753,13 +2753,13 @@
     "description": "Safest adena on the server.",
     "price": 81.34,
     "quantityInStock": 30,
-"listingType": "InGameManualTrade",
+"listingType": "INGAMEMANUALTRADE",
     "platformId": 8,
     "regionId": 59,
 "marketType": "INGAME"
   },
   {
-    "id": 684,
+    
     "productId": 7003,
     "categoryId": 8011,
     "title": "Noblesse Account - 20",
@@ -2768,13 +2768,13 @@
     "description": "Clean history, no bans.",
     "price": 133.45,
     "quantityInStock": 50,
-"listingType": "InGameManualTrade",
+"listingType": "INGAMEMANUALTRADE",
     "platformId": 8,
     "regionId": 58,
 "marketType": "INGAME"
   },
   {
-    "id": 685,
+    
     "productId": 7003,
     "categoryId": 8011,
     "title": "Level 80 Bishop - 69",
@@ -2783,13 +2783,13 @@
     "description": "Clean history, no bans.",
     "price": 143.39,
     "quantityInStock": 17,
-"listingType": "InGameManualTrade",
+"listingType": "INGAMEMANUALTRADE",
     "platformId": 8,
     "regionId": 58,
 "marketType": "INGAME"
   },
   {
-    "id": 686,
+    
     "productId": 7003,
     "categoryId": 8009,
     "title": "Starter Adena Pack - 36",
@@ -2798,13 +2798,13 @@
     "description": "Safest adena on the server.",
     "price": 42.55,
     "quantityInStock": 7,
-"listingType": "InGameManualTrade",
+"listingType": "INGAMEMANUALTRADE",
     "platformId": 8,
     "regionId": 57,
 "marketType": "INGAME"
   },
   {
-    "id": 687,
+    
     "productId": 7003,
     "categoryId": 8009,
     "title": "Starter Adena Pack - 5",
@@ -2813,13 +2813,13 @@
     "description": "Safest adena on the server.",
     "price": 115.71,
     "quantityInStock": 12,
-"listingType": "InGameManualTrade",
+"listingType": "INGAMEMANUALTRADE",
     "platformId": 8,
     "regionId": 57,
 "marketType": "INGAME"
   },
   {
-    "id": 688,
+    
     "productId": 7003,
     "categoryId": 8011,
     "title": "Geared Warlord - 59",
@@ -2828,13 +2828,13 @@
     "description": "Clean history, no bans.",
     "price": 89.22,
     "quantityInStock": 7,
-"listingType": "InGameManualTrade",
+"listingType": "INGAMEMANUALTRADE",
     "platformId": 8,
     "regionId": 57,
 "marketType": "INGAME"
   },
   {
-    "id": 689,
+    
     "productId": 7003,
     "categoryId": 8010,
     "title": "Enchant Scrolls - 9",
@@ -2843,13 +2843,13 @@
     "description": "Hard to find items, fast trade.",
     "price": 95.32,
     "quantityInStock": 24,
-"listingType": "InGameManualTrade",
+"listingType": "INGAMEMANUALTRADE",
     "platformId": 8,
     "regionId": 57,
 "marketType": "INGAME"
   },
   {
-    "id": 690,
+    
     "productId": 7003,
     "categoryId": 8010,
     "title": "Enchant Scrolls - 24",
@@ -2858,13 +2858,13 @@
     "description": "Hard to find items, fast trade.",
     "price": 104.92,
     "quantityInStock": 11,
-"listingType": "InGameManualTrade",
+"listingType": "INGAMEMANUALTRADE",
     "platformId": 8,
     "regionId": 57,
 "marketType": "INGAME"
   },
   {
-    "id": 691,
+    
     "productId": 7003,
     "categoryId": 8009,
     "title": "10k Adena - 3",
@@ -2873,13 +2873,13 @@
     "description": "Safest adena on the server.",
     "price": 24.55,
     "quantityInStock": 36,
-"listingType": "InGameManualTrade",
+"listingType": "INGAMEMANUALTRADE",
     "platformId": 8,
     "regionId": 57,
 "marketType": "INGAME"
   },
   {
-    "id": 692,
+    
     "productId": 7003,
     "categoryId": 8010,
     "title": "Rare Mount - 20",
@@ -2888,13 +2888,13 @@
     "description": "Hard to find items, fast trade.",
     "price": 53.58,
     "quantityInStock": 16,
-"listingType": "InGameManualTrade",
+"listingType": "INGAMEMANUALTRADE",
     "platformId": 8,
     "regionId": 59,
 "marketType": "INGAME"
   },
   {
-    "id": 693,
+    
     "productId": 7003,
     "categoryId": 8009,
     "title": "100k Adena Bulk - 49",
@@ -2903,13 +2903,13 @@
     "description": "Safest adena on the server.",
     "price": 29,
     "quantityInStock": 45,
-"listingType": "InGameManualTrade",
+"listingType": "INGAMEMANUALTRADE",
     "platformId": 8,
     "regionId": 59,
 "marketType": "INGAME"
   },
   {
-    "id": 694,
+    
     "productId": 7003,
     "categoryId": 8010,
     "title": "Rare Mount - 81",
@@ -2918,13 +2918,13 @@
     "description": "Hard to find items, fast trade.",
     "price": 139.1,
     "quantityInStock": 33,
-"listingType": "InGameManualTrade",
+"listingType": "INGAMEMANUALTRADE",
     "platformId": 8,
     "regionId": 58,
 "marketType": "INGAME"
   },
   {
-    "id": 695,
+    
     "productId": 7003,
     "categoryId": 8010,
     "title": "Enchant Scrolls - 91",
@@ -2933,13 +2933,13 @@
     "description": "Hard to find items, fast trade.",
     "price": 9.97,
     "quantityInStock": 43,
-"listingType": "InGameManualTrade",
+"listingType": "INGAMEMANUALTRADE",
     "platformId": 8,
     "regionId": 58,
 "marketType": "INGAME"
   },
   {
-    "id": 696,
+    
     "productId": 7003,
     "categoryId": 8011,
     "title": "Level 80 Bishop - 5",
@@ -2948,13 +2948,13 @@
     "description": "Clean history, no bans.",
     "price": 42.9,
     "quantityInStock": 29,
-"listingType": "InGameManualTrade",
+"listingType": "INGAMEMANUALTRADE",
     "platformId": 8,
     "regionId": 57,
 "marketType": "INGAME"
   },
   {
-    "id": 697,
+    
     "productId": 7003,
     "categoryId": 8010,
     "title": "S-Grade Weapon - 34",
@@ -2963,13 +2963,13 @@
     "description": "Hard to find items, fast trade.",
     "price": 69.96,
     "quantityInStock": 36,
-"listingType": "InGameManualTrade",
+"listingType": "INGAMEMANUALTRADE",
     "platformId": 8,
     "regionId": 57,
 "marketType": "INGAME"
   },
   {
-    "id": 698,
+    
     "productId": 7003,
     "categoryId": 8011,
     "title": "Fresh Alt - 14",
@@ -2978,13 +2978,13 @@
     "description": "Clean history, no bans.",
     "price": 41.78,
     "quantityInStock": 24,
-"listingType": "InGameManualTrade",
+"listingType": "INGAMEMANUALTRADE",
     "platformId": 8,
     "regionId": 59,
 "marketType": "INGAME"
   },
   {
-    "id": 699,
+    
     "productId": 7003,
     "categoryId": 8011,
     "title": "Geared Warlord - 53",
@@ -2993,13 +2993,13 @@
     "description": "Clean history, no bans.",
     "price": 90.33,
     "quantityInStock": 46,
-"listingType": "InGameManualTrade",
+"listingType": "INGAMEMANUALTRADE",
     "platformId": 8,
     "regionId": 58,
 "marketType": "INGAME"
   },
   {
-    "id": 700,
+    
     "productId": 7003,
     "categoryId": 8009,
     "title": "Server First Wealth - 26",
@@ -3008,13 +3008,13 @@
     "description": "Safest adena on the server.",
     "price": 6.13,
     "quantityInStock": 3,
-"listingType": "InGameManualTrade",
+"listingType": "INGAMEMANUALTRADE",
     "platformId": 8,
     "regionId": 59,
 "marketType": "INGAME"
   },
   {
-    "id": 701,
+    
     "productId": 7003,
     "categoryId": 8026,
     "title": "1-76 Powerleveling - 1",
@@ -3023,13 +3023,13 @@
     "description": "Done by hand. No bots used.",
     "price": 62.6,
     "quantityInStock": 46,
-"listingType": "InGameManualTrade",
+"listingType": "INGAMEMANUALTRADE",
     "platformId": 8,
     "regionId": 57,
 "marketType": "INGAME"
   },
   {
-    "id": 702,
+    
     "productId": 7004,
     "categoryId": 8014,
     "title": "Operation Pass - 49",
@@ -3038,13 +3038,13 @@
     "description": "Activate directly on Steam.",
     "price": 72.48,
     "quantityInStock": 22,
-"listingType": "AutoDelivery",
+"listingType": "AUTODELIVERY",
     "platformId": 9,
     "regionId": 62,
 "marketType": "INGAME"
   },
   {
-    "id": 703,
+    
     "productId": 7004,
     "categoryId": 8014,
     "title": "CS:GO Prime Status Key - 34",
@@ -3053,13 +3053,13 @@
     "description": "Activate directly on Steam.",
     "price": 101.62,
     "quantityInStock": 47,
-"listingType": "AutoDelivery",
+"listingType": "AUTODELIVERY",
     "platformId": 9,
     "regionId": 60,
 "marketType": "INGAME"
   },
   {
-    "id": 704,
+    
     "productId": 7004,
     "categoryId": 8025,
     "title": "Wingman Boost - 83",
@@ -3068,13 +3068,13 @@
     "description": "Duo queue or pilot available.",
     "price": 14.72,
     "quantityInStock": 17,
-"listingType": "InGameManualTrade",
+"listingType": "INGAMEMANUALTRADE",
     "platformId": 10,
     "regionId": 62,
 "marketType": "INGAME"
   },
   {
-    "id": 705,
+    
     "productId": 7004,
     "categoryId": 8012,
     "title": "Karambit | Doppler FN - 36",
@@ -3083,13 +3083,13 @@
     "description": "Trade URL delivery. Good float.",
     "price": 89.66,
     "quantityInStock": 18,
-"listingType": "InGameManualTrade",
+"listingType": "INGAMEMANUALTRADE",
     "platformId": 10,
     "regionId": 61,
 "marketType": "INGAME"
   },
   {
-    "id": 706,
+    
     "productId": 7004,
     "categoryId": 8013,
     "title": "Prime Enabled Smurf - 6",
@@ -3098,13 +3098,13 @@
     "description": "No VAC bans. Prime ready.",
     "price": 72.11,
     "quantityInStock": 21,
-"listingType": "InGameManualTrade",
+"listingType": "INGAMEMANUALTRADE",
     "platformId": 10,
     "regionId": 62,
 "marketType": "INGAME"
   },
   {
-    "id": 707,
+    
     "productId": 7004,
     "categoryId": 8012,
     "title": "M4A1-S | Printstream - 1",
@@ -3113,13 +3113,13 @@
     "description": "Trade URL delivery. Good float.",
     "price": 121.91,
     "quantityInStock": 49,
-"listingType": "InGameManualTrade",
+"listingType": "INGAMEMANUALTRADE",
     "platformId": 10,
     "regionId": 60,
 "marketType": "INGAME"
   },
   {
-    "id": 708,
+    
     "productId": 7004,
     "categoryId": 8013,
     "title": "Global Elite Account - 21",
@@ -3128,13 +3128,13 @@
     "description": "No VAC bans. Prime ready.",
     "price": 33.11,
     "quantityInStock": 40,
-"listingType": "InGameManualTrade",
+"listingType": "INGAMEMANUALTRADE",
     "platformId": 10,
     "regionId": 62,
 "marketType": "INGAME"
   },
   {
-    "id": 709,
+    
     "productId": 7004,
     "categoryId": 8012,
     "title": "Desert Eagle | Blaze - 7",
@@ -3143,13 +3143,13 @@
     "description": "Trade URL delivery. Good float.",
     "price": 8.13,
     "quantityInStock": 44,
-"listingType": "InGameManualTrade",
+"listingType": "INGAMEMANUALTRADE",
     "platformId": 10,
     "regionId": 60,
 "marketType": "INGAME"
   },
   {
-    "id": 710,
+    
     "productId": 7004,
     "categoryId": 8013,
     "title": "Global Elite Account - 64",
@@ -3158,13 +3158,13 @@
     "description": "No VAC bans. Prime ready.",
     "price": 35.4,
     "quantityInStock": 7,
-"listingType": "InGameManualTrade",
+"listingType": "INGAMEMANUALTRADE",
     "platformId": 9,
     "regionId": 61,
 "marketType": "INGAME"
   },
   {
-    "id": 711,
+    
     "productId": 7004,
     "categoryId": 8012,
     "title": "Glove | Vice - 70",
@@ -3173,13 +3173,13 @@
     "description": "Trade URL delivery. Good float.",
     "price": 40.54,
     "quantityInStock": 27,
-"listingType": "InGameManualTrade",
+"listingType": "INGAMEMANUALTRADE",
     "platformId": 10,
     "regionId": 62,
 "marketType": "INGAME"
   },
   {
-    "id": 712,
+    
     "productId": 7004,
     "categoryId": 8025,
     "title": "Wingman Boost - 95",
@@ -3188,13 +3188,13 @@
     "description": "Duo queue or pilot available.",
     "price": 101.71,
     "quantityInStock": 5,
-"listingType": "InGameManualTrade",
+"listingType": "INGAMEMANUALTRADE",
     "platformId": 10,
     "regionId": 62,
 "marketType": "INGAME"
   },
   {
-    "id": 713,
+    
     "productId": 7004,
     "categoryId": 8025,
     "title": "Wingman Boost - 66",
@@ -3203,13 +3203,13 @@
     "description": "Duo queue or pilot available.",
     "price": 86.51,
     "quantityInStock": 10,
-"listingType": "InGameManualTrade",
+"listingType": "INGAMEMANUALTRADE",
     "platformId": 9,
     "regionId": 62,
 "marketType": "INGAME"
   },
   {
-    "id": 714,
+    
     "productId": 7004,
     "categoryId": 8025,
     "title": "Wingman Boost - 48",
@@ -3218,13 +3218,13 @@
     "description": "Duo queue or pilot available.",
     "price": 134.99,
     "quantityInStock": 11,
-"listingType": "InGameManualTrade",
+"listingType": "INGAMEMANUALTRADE",
     "platformId": 9,
     "regionId": 60,
 "marketType": "INGAME"
   },
   {
-    "id": 715,
+    
     "productId": 7004,
     "categoryId": 8012,
     "title": "M4A1-S | Printstream - 53",
@@ -3233,13 +3233,13 @@
     "description": "Trade URL delivery. Good float.",
     "price": 38.7,
     "quantityInStock": 16,
-"listingType": "InGameManualTrade",
+"listingType": "INGAMEMANUALTRADE",
     "platformId": 9,
     "regionId": 61,
 "marketType": "INGAME"
   },
   {
-    "id": 716,
+    
     "productId": 7004,
     "categoryId": 8025,
     "title": "Placement Matches - 84",
@@ -3248,13 +3248,13 @@
     "description": "Duo queue or pilot available.",
     "price": 11.01,
     "quantityInStock": 11,
-"listingType": "InGameManualTrade",
+"listingType": "INGAMEMANUALTRADE",
     "platformId": 9,
     "regionId": 61,
 "marketType": "INGAME"
   },
   {
-    "id": 717,
+    
     "productId": 7004,
     "categoryId": 8014,
     "title": "Name Tag Code - 58",
@@ -3263,13 +3263,13 @@
     "description": "Activate directly on Steam.",
     "price": 92.67,
     "quantityInStock": 39,
-"listingType": "AutoDelivery",
+"listingType": "AUTODELIVERY",
     "platformId": 10,
     "regionId": 62,
 "marketType": "INGAME"
   },
   {
-    "id": 718,
+    
     "productId": 7004,
     "categoryId": 8025,
     "title": "Placement Matches - 69",
@@ -3278,13 +3278,13 @@
     "description": "Duo queue or pilot available.",
     "price": 60.34,
     "quantityInStock": 50,
-"listingType": "InGameManualTrade",
+"listingType": "INGAMEMANUALTRADE",
     "platformId": 10,
     "regionId": 61,
 "marketType": "INGAME"
   },
   {
-    "id": 719,
+    
     "productId": 7004,
     "categoryId": 8014,
     "title": "CS:GO Prime Status Key - 32",
@@ -3293,13 +3293,13 @@
     "description": "Activate directly on Steam.",
     "price": 42.06,
     "quantityInStock": 45,
-"listingType": "AutoDelivery",
+"listingType": "AUTODELIVERY",
     "platformId": 9,
     "regionId": 61,
 "marketType": "INGAME"
   },
   {
-    "id": 720,
+    
     "productId": 7004,
     "categoryId": 8025,
     "title": "Placement Matches - 18",
@@ -3308,13 +3308,13 @@
     "description": "Duo queue or pilot available.",
     "price": 33.11,
     "quantityInStock": 12,
-"listingType": "InGameManualTrade",
+"listingType": "INGAMEMANUALTRADE",
     "platformId": 10,
     "regionId": 61,
 "marketType": "INGAME"
   },
   {
-    "id": 721,
+    
     "productId": 7004,
     "categoryId": 8025,
     "title": "Silver to Global Elite - 67",
@@ -3323,13 +3323,13 @@
     "description": "Duo queue or pilot available.",
     "price": 18.5,
     "quantityInStock": 38,
-"listingType": "InGameManualTrade",
+"listingType": "INGAMEMANUALTRADE",
     "platformId": 9,
     "regionId": 60,
 "marketType": "INGAME"
   },
   {
-    "id": 722,
+    
     "productId": 7004,
     "categoryId": 8014,
     "title": "CS:GO Prime Status Key - 83",
@@ -3338,13 +3338,13 @@
     "description": "Activate directly on Steam.",
     "price": 117.17,
     "quantityInStock": 4,
-"listingType": "AutoDelivery",
+"listingType": "AUTODELIVERY",
     "platformId": 10,
     "regionId": 62,
 "marketType": "INGAME"
   },
   {
-    "id": 723,
+    
     "productId": 7004,
     "categoryId": 8012,
     "title": "M4A1-S | Printstream - 36",
@@ -3353,13 +3353,13 @@
     "description": "Trade URL delivery. Good float.",
     "price": 100.47,
     "quantityInStock": 44,
-"listingType": "InGameManualTrade",
+"listingType": "INGAMEMANUALTRADE",
     "platformId": 10,
     "regionId": 62,
 "marketType": "INGAME"
   },
   {
-    "id": 724,
+    
     "productId": 7004,
     "categoryId": 8014,
     "title": "CS:GO Prime Status Key - 27",
@@ -3368,13 +3368,13 @@
     "description": "Activate directly on Steam.",
     "price": 60.44,
     "quantityInStock": 49,
-"listingType": "AutoDelivery",
+"listingType": "AUTODELIVERY",
     "platformId": 9,
     "regionId": 60,
 "marketType": "INGAME"
   },
   {
-    "id": 725,
+    
     "productId": 7004,
     "categoryId": 8013,
     "title": "Prime Enabled Smurf - 54",
@@ -3383,13 +3383,13 @@
     "description": "No VAC bans. Prime ready.",
     "price": 32.63,
     "quantityInStock": 14,
-"listingType": "InGameManualTrade",
+"listingType": "INGAMEMANUALTRADE",
     "platformId": 9,
     "regionId": 62,
 "marketType": "INGAME"
   },
   {
-    "id": 726,
+    
     "productId": 7004,
     "categoryId": 8013,
     "title": "Global Elite Account - 69",
@@ -3398,13 +3398,13 @@
     "description": "No VAC bans. Prime ready.",
     "price": 32.54,
     "quantityInStock": 44,
-"listingType": "InGameManualTrade",
+"listingType": "INGAMEMANUALTRADE",
     "platformId": 10,
     "regionId": 60,
 "marketType": "INGAME"
   },
   {
-    "id": 727,
+    
     "productId": 7004,
     "categoryId": 8012,
     "title": "Karambit | Doppler FN - 15",
@@ -3413,13 +3413,13 @@
     "description": "Trade URL delivery. Good float.",
     "price": 21.09,
     "quantityInStock": 9,
-"listingType": "InGameManualTrade",
+"listingType": "INGAMEMANUALTRADE",
     "platformId": 9,
     "regionId": 62,
 "marketType": "INGAME"
   },
   {
-    "id": 728,
+    
     "productId": 7004,
     "categoryId": 8012,
     "title": "Desert Eagle | Blaze - 5",
@@ -3428,13 +3428,13 @@
     "description": "Trade URL delivery. Good float.",
     "price": 118.1,
     "quantityInStock": 45,
-"listingType": "InGameManualTrade",
+"listingType": "INGAMEMANUALTRADE",
     "platformId": 9,
     "regionId": 60,
 "marketType": "INGAME"
   },
   {
-    "id": 729,
+    
     "productId": 7004,
     "categoryId": 8012,
     "title": "M4A1-S | Printstream - 26",
@@ -3443,13 +3443,13 @@
     "description": "Trade URL delivery. Good float.",
     "price": 35.98,
     "quantityInStock": 48,
-"listingType": "InGameManualTrade",
+"listingType": "INGAMEMANUALTRADE",
     "platformId": 10,
     "regionId": 62,
 "marketType": "INGAME"
   },
   {
-    "id": 730,
+    
     "productId": 7004,
     "categoryId": 8014,
     "title": "Name Tag Code - 79",
@@ -3458,13 +3458,13 @@
     "description": "Activate directly on Steam.",
     "price": 100.77,
     "quantityInStock": 49,
-"listingType": "AutoDelivery",
+"listingType": "AUTODELIVERY",
     "platformId": 9,
     "regionId": 60,
 "marketType": "INGAME"
   },
   {
-    "id": 731,
+    
     "productId": 7004,
     "categoryId": 8013,
     "title": "High Trust Factor Acc - 26",
@@ -3473,13 +3473,13 @@
     "description": "No VAC bans. Prime ready.",
     "price": 33.15,
     "quantityInStock": 50,
-"listingType": "InGameManualTrade",
+"listingType": "INGAMEMANUALTRADE",
     "platformId": 10,
     "regionId": 62,
 "marketType": "INGAME"
   },
   {
-    "id": 732,
+    
     "productId": 7004,
     "categoryId": 8014,
     "title": "Name Tag Code - 27",
@@ -3488,13 +3488,13 @@
     "description": "Activate directly on Steam.",
     "price": 40.73,
     "quantityInStock": 13,
-"listingType": "AutoDelivery",
+"listingType": "AUTODELIVERY",
     "platformId": 10,
     "regionId": 61,
 "marketType": "INGAME"
   },
   {
-    "id": 733,
+    
     "productId": 7004,
     "categoryId": 8014,
     "title": "CS:GO Prime Status Key - 13",
@@ -3503,13 +3503,13 @@
     "description": "Activate directly on Steam.",
     "price": 89.3,
     "quantityInStock": 48,
-"listingType": "AutoDelivery",
+"listingType": "AUTODELIVERY",
     "platformId": 9,
     "regionId": 61,
 "marketType": "INGAME"
   },
   {
-    "id": 734,
+    
     "productId": 7004,
     "categoryId": 8014,
     "title": "Name Tag Code - 9",
@@ -3518,13 +3518,13 @@
     "description": "Activate directly on Steam.",
     "price": 72.95,
     "quantityInStock": 40,
-"listingType": "AutoDelivery",
+"listingType": "AUTODELIVERY",
     "platformId": 9,
     "regionId": 62,
 "marketType": "INGAME"
   },
   {
-    "id": 735,
+    
     "productId": 7004,
     "categoryId": 8013,
     "title": "Global Elite Account - 49",
@@ -3533,13 +3533,13 @@
     "description": "No VAC bans. Prime ready.",
     "price": 8.29,
     "quantityInStock": 40,
-"listingType": "InGameManualTrade",
+"listingType": "INGAMEMANUALTRADE",
     "platformId": 10,
     "regionId": 61,
 "marketType": "INGAME"
   },
   {
-    "id": 736,
+    
     "productId": 7004,
     "categoryId": 8025,
     "title": "Placement Matches - 13",
@@ -3548,13 +3548,13 @@
     "description": "Duo queue or pilot available.",
     "price": 62.26,
     "quantityInStock": 28,
-"listingType": "InGameManualTrade",
+"listingType": "INGAMEMANUALTRADE",
     "platformId": 9,
     "regionId": 60,
 "marketType": "INGAME"
   },
   {
-    "id": 737,
+    
     "productId": 7004,
     "categoryId": 8012,
     "title": "AWP | Asiimov FT - 75",
@@ -3563,13 +3563,13 @@
     "description": "Trade URL delivery. Good float.",
     "price": 63.15,
     "quantityInStock": 3,
-"listingType": "InGameManualTrade",
+"listingType": "INGAMEMANUALTRADE",
     "platformId": 10,
     "regionId": 60,
 "marketType": "INGAME"
   },
   {
-    "id": 738,
+    
     "productId": 7004,
     "categoryId": 8025,
     "title": "Wingman Boost - 82",
@@ -3578,13 +3578,13 @@
     "description": "Duo queue or pilot available.",
     "price": 133.31,
     "quantityInStock": 17,
-"listingType": "InGameManualTrade",
+"listingType": "INGAMEMANUALTRADE",
     "platformId": 9,
     "regionId": 60,
 "marketType": "INGAME"
   },
   {
-    "id": 739,
+    
     "productId": 7004,
     "categoryId": 8012,
     "title": "Karambit | Doppler FN - 16",
@@ -3593,13 +3593,13 @@
     "description": "Trade URL delivery. Good float.",
     "price": 110.55,
     "quantityInStock": 41,
-"listingType": "InGameManualTrade",
+"listingType": "INGAMEMANUALTRADE",
     "platformId": 9,
     "regionId": 62,
 "marketType": "INGAME"
   },
   {
-    "id": 740,
+    
     "productId": 7004,
     "categoryId": 8014,
     "title": "Operation Pass - 48",
@@ -3608,13 +3608,13 @@
     "description": "Activate directly on Steam.",
     "price": 116.29,
     "quantityInStock": 12,
-"listingType": "AutoDelivery",
+"listingType": "AUTODELIVERY",
     "platformId": 9,
     "regionId": 60,
 "marketType": "INGAME"
   },
   {
-    "id": 741,
+    
     "productId": 7004,
     "categoryId": 8013,
     "title": "Global Elite Account - 76",
@@ -3623,13 +3623,13 @@
     "description": "No VAC bans. Prime ready.",
     "price": 139.77,
     "quantityInStock": 48,
-"listingType": "InGameManualTrade",
+"listingType": "INGAMEMANUALTRADE",
     "platformId": 9,
     "regionId": 62,
 "marketType": "INGAME"
   },
   {
-    "id": 742,
+    
     "productId": 7004,
     "categoryId": 8013,
     "title": "High Trust Factor Acc - 92",
@@ -3638,13 +3638,13 @@
     "description": "No VAC bans. Prime ready.",
     "price": 105.21,
     "quantityInStock": 49,
-"listingType": "InGameManualTrade",
+"listingType": "INGAMEMANUALTRADE",
     "platformId": 10,
     "regionId": 62,
 "marketType": "INGAME"
   },
   {
-    "id": 743,
+    
     "productId": 7004,
     "categoryId": 8012,
     "title": "AWP | Asiimov FT - 33",
@@ -3653,13 +3653,13 @@
     "description": "Trade URL delivery. Good float.",
     "price": 131.62,
     "quantityInStock": 5,
-"listingType": "InGameManualTrade",
+"listingType": "INGAMEMANUALTRADE",
     "platformId": 9,
     "regionId": 60,
 "marketType": "INGAME"
   },
   {
-    "id": 744,
+    
     "productId": 7004,
     "categoryId": 8013,
     "title": "10-Year Coin Account - 34",
@@ -3668,13 +3668,13 @@
     "description": "No VAC bans. Prime ready.",
     "price": 21.75,
     "quantityInStock": 13,
-"listingType": "InGameManualTrade",
+"listingType": "INGAMEMANUALTRADE",
     "platformId": 9,
     "regionId": 60,
 "marketType": "INGAME"
   },
   {
-    "id": 745,
+    
     "productId": 7004,
     "categoryId": 8013,
     "title": "High Trust Factor Acc - 83",
@@ -3683,13 +3683,13 @@
     "description": "No VAC bans. Prime ready.",
     "price": 38.19,
     "quantityInStock": 40,
-"listingType": "InGameManualTrade",
+"listingType": "INGAMEMANUALTRADE",
     "platformId": 9,
     "regionId": 61,
 "marketType": "INGAME"
   },
   {
-    "id": 746,
+    
     "productId": 7004,
     "categoryId": 8013,
     "title": "10-Year Coin Account - 67",
@@ -3698,13 +3698,13 @@
     "description": "No VAC bans. Prime ready.",
     "price": 48.58,
     "quantityInStock": 40,
-"listingType": "InGameManualTrade",
+"listingType": "INGAMEMANUALTRADE",
     "platformId": 9,
     "regionId": 62,
 "marketType": "INGAME"
   },
   {
-    "id": 747,
+    
     "productId": 7004,
     "categoryId": 8025,
     "title": "Silver to Global Elite - 16",
@@ -3713,13 +3713,13 @@
     "description": "Duo queue or pilot available.",
     "price": 60.28,
     "quantityInStock": 29,
-"listingType": "InGameManualTrade",
+"listingType": "INGAMEMANUALTRADE",
     "platformId": 10,
     "regionId": 62,
 "marketType": "INGAME"
   },
   {
-    "id": 748,
+    
     "productId": 7004,
     "categoryId": 8025,
     "title": "Wingman Boost - 76",
@@ -3728,13 +3728,13 @@
     "description": "Duo queue or pilot available.",
     "price": 56.08,
     "quantityInStock": 20,
-"listingType": "InGameManualTrade",
+"listingType": "INGAMEMANUALTRADE",
     "platformId": 9,
     "regionId": 60,
 "marketType": "INGAME"
   },
   {
-    "id": 749,
+    
     "productId": 7004,
     "categoryId": 8013,
     "title": "Global Elite Account - 50",
@@ -3743,13 +3743,13 @@
     "description": "No VAC bans. Prime ready.",
     "price": 59.67,
     "quantityInStock": 31,
-"listingType": "InGameManualTrade",
+"listingType": "INGAMEMANUALTRADE",
     "platformId": 9,
     "regionId": 60,
 "marketType": "INGAME"
   },
   {
-    "id": 750,
+    
     "productId": 7004,
     "categoryId": 8025,
     "title": "Wingman Boost - 82",
@@ -3758,13 +3758,13 @@
     "description": "Duo queue or pilot available.",
     "price": 128.8,
     "quantityInStock": 40,
-"listingType": "InGameManualTrade",
+"listingType": "INGAMEMANUALTRADE",
     "platformId": 10,
     "regionId": 62,
 "marketType": "INGAME"
   },
   {
-    "id": 751,
+    
     "productId": 7004,
     "categoryId": 8013,
     "title": "Global Elite Account - 68",
@@ -3773,13 +3773,13 @@
     "description": "No VAC bans. Prime ready.",
     "price": 117.8,
     "quantityInStock": 23,
-"listingType": "InGameManualTrade",
+"listingType": "INGAMEMANUALTRADE",
     "platformId": 10,
     "regionId": 62,
 "marketType": "INGAME"
   },
   {
-    "id": 752,
+    
     "productId": 7005,
     "categoryId": 8016,
     "title": "Cyberpunk Steam Gift - 15",
@@ -3788,13 +3788,13 @@
     "description": "Add me on Steam, I will gift the game.",
     "price": 137.06,
     "quantityInStock": 11,
-"listingType": "AutoDelivery",
+"listingType": "AUTODELIVERY",
     "platformId": 14,
     "regionId": 64,
 "marketType": "INGAME"
   },
   {
-    "id": 753,
+    
     "productId": 7005,
     "categoryId": 8030,
     "title": "Modded GOG Account - 32",
@@ -3803,13 +3803,13 @@
     "description": "Pre-loaded with max eddies and gear.",
     "price": 56.76,
     "quantityInStock": 34,
-"listingType": "InGameManualTrade",
+"listingType": "INGAMEMANUALTRADE",
     "platformId": 14,
     "regionId": 64,
 "marketType": "INGAME"
   },
   {
-    "id": 754,
+    
     "productId": 7005,
     "categoryId": 8015,
     "title": "Cyberpunk 2077 Key - 97",
@@ -3818,13 +3818,13 @@
     "description": "Global activation. Instant email.",
     "price": 91.39,
     "quantityInStock": 7,
-"listingType": "AutoDelivery",
+"listingType": "AUTODELIVERY",
     "platformId": 12,
     "regionId": 64,
 "marketType": "INGAME"
   },
   {
-    "id": 755,
+    
     "productId": 7005,
     "categoryId": 8016,
     "title": "Cyberpunk Steam Gift - 68",
@@ -3833,13 +3833,13 @@
     "description": "Add me on Steam, I will gift the game.",
     "price": 130.36,
     "quantityInStock": 43,
-"listingType": "AutoDelivery",
+"listingType": "AUTODELIVERY",
     "platformId": 14,
     "regionId": 64,
 "marketType": "INGAME"
   },
   {
-    "id": 756,
+    
     "productId": 7005,
     "categoryId": 8016,
     "title": "Phantom Liberty Gift EU - 7",
@@ -3848,13 +3848,13 @@
     "description": "Add me on Steam, I will gift the game.",
     "price": 114.3,
     "quantityInStock": 27,
-"listingType": "AutoDelivery",
+"listingType": "AUTODELIVERY",
     "platformId": 15,
     "regionId": 64,
 "marketType": "INGAME"
   },
   {
-    "id": 757,
+    
     "productId": 7005,
     "categoryId": 8016,
     "title": "Phantom Liberty Gift EU - 66",
@@ -3863,13 +3863,13 @@
     "description": "Add me on Steam, I will gift the game.",
     "price": 124.32,
     "quantityInStock": 47,
-"listingType": "AutoDelivery",
+"listingType": "AUTODELIVERY",
     "platformId": 11,
     "regionId": 63,
 "marketType": "INGAME"
   },
   {
-    "id": 758,
+    
     "productId": 7005,
     "categoryId": 8030,
     "title": "Modded GOG Account - 79",
@@ -3878,13 +3878,13 @@
     "description": "Pre-loaded with max eddies and gear.",
     "price": 94.63,
     "quantityInStock": 3,
-"listingType": "InGameManualTrade",
+"listingType": "INGAMEMANUALTRADE",
     "platformId": 11,
     "regionId": 63,
 "marketType": "INGAME"
   },
   {
-    "id": 759,
+    
     "productId": 7005,
     "categoryId": 8015,
     "title": "Phantom Liberty DLC Key - 53",
@@ -3893,13 +3893,13 @@
     "description": "Global activation. Instant email.",
     "price": 122.58,
     "quantityInStock": 2,
-"listingType": "AutoDelivery",
+"listingType": "AUTODELIVERY",
     "platformId": 11,
     "regionId": 63,
 "marketType": "INGAME"
   },
   {
-    "id": 760,
+    
     "productId": 7005,
     "categoryId": 8015,
     "title": "Phantom Liberty DLC Key - 22",
@@ -3908,13 +3908,13 @@
     "description": "Global activation. Instant email.",
     "price": 26.8,
     "quantityInStock": 1,
-"listingType": "AutoDelivery",
+"listingType": "AUTODELIVERY",
     "platformId": 12,
     "regionId": 63,
 "marketType": "INGAME"
   },
   {
-    "id": 761,
+    
     "productId": 7005,
     "categoryId": 8015,
     "title": "Cyberpunk 2077 Key - 81",
@@ -3923,13 +3923,13 @@
     "description": "Global activation. Instant email.",
     "price": 25.23,
     "quantityInStock": 38,
-"listingType": "AutoDelivery",
+"listingType": "AUTODELIVERY",
     "platformId": 15,
     "regionId": 63,
 "marketType": "INGAME"
   },
   {
-    "id": 762,
+    
     "productId": 7005,
     "categoryId": 8030,
     "title": "Max Street Cred Account - 99",
@@ -3938,13 +3938,13 @@
     "description": "Pre-loaded with max eddies and gear.",
     "price": 19.36,
     "quantityInStock": 35,
-"listingType": "InGameManualTrade",
+"listingType": "INGAMEMANUALTRADE",
     "platformId": 14,
     "regionId": 64,
 "marketType": "INGAME"
   },
   {
-    "id": 763,
+    
     "productId": 7005,
     "categoryId": 8030,
     "title": "Max Street Cred Account - 83",
@@ -3953,13 +3953,13 @@
     "description": "Pre-loaded with max eddies and gear.",
     "price": 130.76,
     "quantityInStock": 21,
-"listingType": "InGameManualTrade",
+"listingType": "INGAMEMANUALTRADE",
     "platformId": 15,
     "regionId": 64,
 "marketType": "INGAME"
   },
   {
-    "id": 764,
+    
     "productId": 7005,
     "categoryId": 8030,
     "title": "Modded GOG Account - 47",
@@ -3968,13 +3968,13 @@
     "description": "Pre-loaded with max eddies and gear.",
     "price": 110.42,
     "quantityInStock": 42,
-"listingType": "InGameManualTrade",
+"listingType": "INGAMEMANUALTRADE",
     "platformId": 11,
     "regionId": 64,
 "marketType": "INGAME"
   },
   {
-    "id": 765,
+    
     "productId": 7005,
     "categoryId": 8016,
     "title": "Cyberpunk Steam Gift - 27",
@@ -3983,13 +3983,13 @@
     "description": "Add me on Steam, I will gift the game.",
     "price": 66.51,
     "quantityInStock": 32,
-"listingType": "AutoDelivery",
+"listingType": "AUTODELIVERY",
     "platformId": 12,
     "regionId": 64,
 "marketType": "INGAME"
   },
   {
-    "id": 766,
+    
     "productId": 7005,
     "categoryId": 8030,
     "title": "Max Street Cred Account - 80",
@@ -3998,13 +3998,13 @@
     "description": "Pre-loaded with max eddies and gear.",
     "price": 113.39,
     "quantityInStock": 31,
-"listingType": "InGameManualTrade",
+"listingType": "INGAMEMANUALTRADE",
     "platformId": 11,
     "regionId": 64,
 "marketType": "INGAME"
   },
   {
-    "id": 767,
+    
     "productId": 7005,
     "categoryId": 8030,
     "title": "Max Street Cred Account - 89",
@@ -4013,13 +4013,13 @@
     "description": "Pre-loaded with max eddies and gear.",
     "price": 103.15,
     "quantityInStock": 28,
-"listingType": "InGameManualTrade",
+"listingType": "INGAMEMANUALTRADE",
     "platformId": 11,
     "regionId": 64,
 "marketType": "INGAME"
   },
   {
-    "id": 768,
+    
     "productId": 7005,
     "categoryId": 8015,
     "title": "Ultimate Edition Key - 79",
@@ -4028,13 +4028,13 @@
     "description": "Global activation. Instant email.",
     "price": 54.32,
     "quantityInStock": 50,
-"listingType": "AutoDelivery",
+"listingType": "AUTODELIVERY",
     "platformId": 11,
     "regionId": 63,
 "marketType": "INGAME"
   },
   {
-    "id": 769,
+    
     "productId": 7005,
     "categoryId": 8016,
     "title": "Phantom Liberty Gift EU - 35",
@@ -4043,13 +4043,13 @@
     "description": "Add me on Steam, I will gift the game.",
     "price": 115.8,
     "quantityInStock": 25,
-"listingType": "AutoDelivery",
+"listingType": "AUTODELIVERY",
     "platformId": 14,
     "regionId": 64,
 "marketType": "INGAME"
   },
   {
-    "id": 770,
+    
     "productId": 7005,
     "categoryId": 8016,
     "title": "Cyberpunk Steam Gift - 64",
@@ -4058,13 +4058,13 @@
     "description": "Add me on Steam, I will gift the game.",
     "price": 143.24,
     "quantityInStock": 32,
-"listingType": "AutoDelivery",
+"listingType": "AUTODELIVERY",
     "platformId": 14,
     "regionId": 63,
 "marketType": "INGAME"
   },
   {
-    "id": 771,
+    
     "productId": 7005,
     "categoryId": 8030,
     "title": "Modded GOG Account - 18",
@@ -4073,13 +4073,13 @@
     "description": "Pre-loaded with max eddies and gear.",
     "price": 114.54,
     "quantityInStock": 46,
-"listingType": "InGameManualTrade",
+"listingType": "INGAMEMANUALTRADE",
     "platformId": 12,
     "regionId": 64,
 "marketType": "INGAME"
   },
   {
-    "id": 772,
+    
     "productId": 7005,
     "categoryId": 8030,
     "title": "Modded GOG Account - 36",
@@ -4088,13 +4088,13 @@
     "description": "Pre-loaded with max eddies and gear.",
     "price": 80.43,
     "quantityInStock": 41,
-"listingType": "InGameManualTrade",
+"listingType": "INGAMEMANUALTRADE",
     "platformId": 15,
     "regionId": 63,
 "marketType": "INGAME"
   },
   {
-    "id": 773,
+    
     "productId": 7005,
     "categoryId": 8030,
     "title": "Modded GOG Account - 94",
@@ -4103,13 +4103,13 @@
     "description": "Pre-loaded with max eddies and gear.",
     "price": 57.93,
     "quantityInStock": 26,
-"listingType": "InGameManualTrade",
+"listingType": "INGAMEMANUALTRADE",
     "platformId": 15,
     "regionId": 64,
 "marketType": "INGAME"
   },
   {
-    "id": 774,
+    
     "productId": 7005,
     "categoryId": 8016,
     "title": "Phantom Liberty Gift EU - 35",
@@ -4118,13 +4118,13 @@
     "description": "Add me on Steam, I will gift the game.",
     "price": 69.2,
     "quantityInStock": 4,
-"listingType": "AutoDelivery",
+"listingType": "AUTODELIVERY",
     "platformId": 11,
     "regionId": 63,
 "marketType": "INGAME"
   },
   {
-    "id": 775,
+    
     "productId": 7005,
     "categoryId": 8016,
     "title": "Cyberpunk Steam Gift - 84",
@@ -4133,13 +4133,13 @@
     "description": "Add me on Steam, I will gift the game.",
     "price": 61.46,
     "quantityInStock": 23,
-"listingType": "AutoDelivery",
+"listingType": "AUTODELIVERY",
     "platformId": 11,
     "regionId": 63,
 "marketType": "INGAME"
   },
   {
-    "id": 776,
+    
     "productId": 7005,
     "categoryId": 8016,
     "title": "Phantom Liberty Gift EU - 67",
@@ -4148,13 +4148,13 @@
     "description": "Add me on Steam, I will gift the game.",
     "price": 87.46,
     "quantityInStock": 19,
-"listingType": "AutoDelivery",
+"listingType": "AUTODELIVERY",
     "platformId": 13,
     "regionId": 63,
 "marketType": "INGAME"
   },
   {
-    "id": 777,
+    
     "productId": 7005,
     "categoryId": 8030,
     "title": "100% Completion Save - 70",
@@ -4163,13 +4163,13 @@
     "description": "Pre-loaded with max eddies and gear.",
     "price": 100.47,
     "quantityInStock": 30,
-"listingType": "InGameManualTrade",
+"listingType": "INGAMEMANUALTRADE",
     "platformId": 14,
     "regionId": 63,
 "marketType": "INGAME"
   },
   {
-    "id": 778,
+    
     "productId": 7005,
     "categoryId": 8016,
     "title": "Cyberpunk Steam Gift - 97",
@@ -4178,13 +4178,13 @@
     "description": "Add me on Steam, I will gift the game.",
     "price": 146.1,
     "quantityInStock": 28,
-"listingType": "AutoDelivery",
+"listingType": "AUTODELIVERY",
     "platformId": 11,
     "regionId": 64,
 "marketType": "INGAME"
   },
   {
-    "id": 779,
+    
     "productId": 7005,
     "categoryId": 8015,
     "title": "Cyberpunk 2077 Key - 1",
@@ -4193,13 +4193,13 @@
     "description": "Global activation. Instant email.",
     "price": 21.98,
     "quantityInStock": 17,
-"listingType": "AutoDelivery",
+"listingType": "AUTODELIVERY",
     "platformId": 15,
     "regionId": 63,
 "marketType": "INGAME"
   },
   {
-    "id": 780,
+    
     "productId": 7005,
     "categoryId": 8030,
     "title": "100% Completion Save - 98",
@@ -4208,13 +4208,13 @@
     "description": "Pre-loaded with max eddies and gear.",
     "price": 51.07,
     "quantityInStock": 43,
-"listingType": "InGameManualTrade",
+"listingType": "INGAMEMANUALTRADE",
     "platformId": 13,
     "regionId": 64,
 "marketType": "INGAME"
   },
   {
-    "id": 781,
+    
     "productId": 7005,
     "categoryId": 8015,
     "title": "Phantom Liberty DLC Key - 73",
@@ -4223,13 +4223,13 @@
     "description": "Global activation. Instant email.",
     "price": 51.15,
     "quantityInStock": 12,
-"listingType": "AutoDelivery",
+"listingType": "AUTODELIVERY",
     "platformId": 15,
     "regionId": 63,
 "marketType": "INGAME"
   },
   {
-    "id": 782,
+    
     "productId": 7005,
     "categoryId": 8015,
     "title": "Cyberpunk 2077 Key - 17",
@@ -4238,13 +4238,13 @@
     "description": "Global activation. Instant email.",
     "price": 6.2,
     "quantityInStock": 18,
-"listingType": "AutoDelivery",
+"listingType": "AUTODELIVERY",
     "platformId": 14,
     "regionId": 64,
 "marketType": "INGAME"
   },
   {
-    "id": 783,
+    
     "productId": 7005,
     "categoryId": 8030,
     "title": "Max Street Cred Account - 58",
@@ -4253,13 +4253,13 @@
     "description": "Pre-loaded with max eddies and gear.",
     "price": 12.94,
     "quantityInStock": 17,
-"listingType": "InGameManualTrade",
+"listingType": "INGAMEMANUALTRADE",
     "platformId": 15,
     "regionId": 64,
 "marketType": "INGAME"
   },
   {
-    "id": 784,
+    
     "productId": 7005,
     "categoryId": 8030,
     "title": "100% Completion Save - 81",
@@ -4268,13 +4268,13 @@
     "description": "Pre-loaded with max eddies and gear.",
     "price": 61.73,
     "quantityInStock": 4,
-"listingType": "InGameManualTrade",
+"listingType": "INGAMEMANUALTRADE",
     "platformId": 12,
     "regionId": 64,
 "marketType": "INGAME"
   },
   {
-    "id": 785,
+    
     "productId": 7005,
     "categoryId": 8030,
     "title": "100% Completion Save - 34",
@@ -4283,13 +4283,13 @@
     "description": "Pre-loaded with max eddies and gear.",
     "price": 31.73,
     "quantityInStock": 40,
-"listingType": "InGameManualTrade",
+"listingType": "INGAMEMANUALTRADE",
     "platformId": 13,
     "regionId": 64,
 "marketType": "INGAME"
   },
   {
-    "id": 786,
+    
     "productId": 7005,
     "categoryId": 8015,
     "title": "Cyberpunk 2077 Key - 41",
@@ -4298,13 +4298,13 @@
     "description": "Global activation. Instant email.",
     "price": 28.34,
     "quantityInStock": 6,
-"listingType": "AutoDelivery",
+"listingType": "AUTODELIVERY",
     "platformId": 15,
     "regionId": 63,
 "marketType": "INGAME"
   },
   {
-    "id": 787,
+    
     "productId": 7005,
     "categoryId": 8030,
     "title": "Max Street Cred Account - 28",
@@ -4313,13 +4313,13 @@
     "description": "Pre-loaded with max eddies and gear.",
     "price": 103.11,
     "quantityInStock": 45,
-"listingType": "InGameManualTrade",
+"listingType": "INGAMEMANUALTRADE",
     "platformId": 15,
     "regionId": 64,
 "marketType": "INGAME"
   },
   {
-    "id": 788,
+    
     "productId": 7005,
     "categoryId": 8030,
     "title": "Modded GOG Account - 50",
@@ -4328,13 +4328,13 @@
     "description": "Pre-loaded with max eddies and gear.",
     "price": 74.88,
     "quantityInStock": 6,
-"listingType": "InGameManualTrade",
+"listingType": "INGAMEMANUALTRADE",
     "platformId": 15,
     "regionId": 63,
 "marketType": "INGAME"
   },
   {
-    "id": 789,
+    
     "productId": 7005,
     "categoryId": 8015,
     "title": "Phantom Liberty DLC Key - 53",
@@ -4343,13 +4343,13 @@
     "description": "Global activation. Instant email.",
     "price": 5.74,
     "quantityInStock": 18,
-"listingType": "AutoDelivery",
+"listingType": "AUTODELIVERY",
     "platformId": 15,
     "regionId": 64,
 "marketType": "INGAME"
   },
   {
-    "id": 790,
+    
     "productId": 7005,
     "categoryId": 8030,
     "title": "100% Completion Save - 54",
@@ -4358,13 +4358,13 @@
     "description": "Pre-loaded with max eddies and gear.",
     "price": 83.27,
     "quantityInStock": 17,
-"listingType": "InGameManualTrade",
+"listingType": "INGAMEMANUALTRADE",
     "platformId": 13,
     "regionId": 64,
 "marketType": "INGAME"
   },
   {
-    "id": 791,
+    
     "productId": 7005,
     "categoryId": 8030,
     "title": "100% Completion Save - 58",
@@ -4373,13 +4373,13 @@
     "description": "Pre-loaded with max eddies and gear.",
     "price": 108.64,
     "quantityInStock": 41,
-"listingType": "InGameManualTrade",
+"listingType": "INGAMEMANUALTRADE",
     "platformId": 11,
     "regionId": 63,
 "marketType": "INGAME"
   },
   {
-    "id": 792,
+    
     "productId": 7005,
     "categoryId": 8015,
     "title": "Ultimate Edition Key - 64",
@@ -4388,13 +4388,13 @@
     "description": "Global activation. Instant email.",
     "price": 35.56,
     "quantityInStock": 13,
-"listingType": "AutoDelivery",
+"listingType": "AUTODELIVERY",
     "platformId": 14,
     "regionId": 63,
 "marketType": "INGAME"
   },
   {
-    "id": 793,
+    
     "productId": 7005,
     "categoryId": 8016,
     "title": "Phantom Liberty Gift EU - 6",
@@ -4403,13 +4403,13 @@
     "description": "Add me on Steam, I will gift the game.",
     "price": 110.69,
     "quantityInStock": 20,
-"listingType": "AutoDelivery",
+"listingType": "AUTODELIVERY",
     "platformId": 13,
     "regionId": 63,
 "marketType": "INGAME"
   },
   {
-    "id": 794,
+    
     "productId": 7005,
     "categoryId": 8030,
     "title": "Modded GOG Account - 5",
@@ -4418,13 +4418,13 @@
     "description": "Pre-loaded with max eddies and gear.",
     "price": 8.26,
     "quantityInStock": 8,
-"listingType": "InGameManualTrade",
+"listingType": "INGAMEMANUALTRADE",
     "platformId": 14,
     "regionId": 63,
 "marketType": "INGAME"
   },
   {
-    "id": 795,
+    
     "productId": 7005,
     "categoryId": 8016,
     "title": "Cyberpunk Steam Gift - 40",
@@ -4433,13 +4433,13 @@
     "description": "Add me on Steam, I will gift the game.",
     "price": 83.44,
     "quantityInStock": 14,
-"listingType": "AutoDelivery",
+"listingType": "AUTODELIVERY",
     "platformId": 12,
     "regionId": 64,
 "marketType": "INGAME"
   },
   {
-    "id": 796,
+    
     "productId": 7005,
     "categoryId": 8016,
     "title": "Phantom Liberty Gift EU - 92",
@@ -4448,13 +4448,13 @@
     "description": "Add me on Steam, I will gift the game.",
     "price": 25.93,
     "quantityInStock": 17,
-"listingType": "AutoDelivery",
+"listingType": "AUTODELIVERY",
     "platformId": 14,
     "regionId": 63,
 "marketType": "INGAME"
   },
   {
-    "id": 797,
+    
     "productId": 7005,
     "categoryId": 8015,
     "title": "Ultimate Edition Key - 30",
@@ -4463,13 +4463,13 @@
     "description": "Global activation. Instant email.",
     "price": 56.93,
     "quantityInStock": 11,
-"listingType": "AutoDelivery",
+"listingType": "AUTODELIVERY",
     "platformId": 15,
     "regionId": 64,
 "marketType": "INGAME"
   },
   {
-    "id": 798,
+    
     "productId": 7005,
     "categoryId": 8030,
     "title": "Modded GOG Account - 93",
@@ -4478,13 +4478,13 @@
     "description": "Pre-loaded with max eddies and gear.",
     "price": 70.96,
     "quantityInStock": 6,
-"listingType": "InGameManualTrade",
+"listingType": "INGAMEMANUALTRADE",
     "platformId": 15,
     "regionId": 64,
 "marketType": "INGAME"
   },
   {
-    "id": 799,
+    
     "productId": 7005,
     "categoryId": 8015,
     "title": "Ultimate Edition Key - 72",
@@ -4493,13 +4493,13 @@
     "description": "Global activation. Instant email.",
     "price": 149.46,
     "quantityInStock": 11,
-"listingType": "AutoDelivery",
+"listingType": "AUTODELIVERY",
     "platformId": 11,
     "regionId": 64,
 "marketType": "INGAME"
   },
   {
-    "id": 800,
+    
     "productId": 7005,
     "categoryId": 8030,
     "title": "Max Street Cred Account - 39",
@@ -4508,13 +4508,13 @@
     "description": "Pre-loaded with max eddies and gear.",
     "price": 140.39,
     "quantityInStock": 4,
-"listingType": "InGameManualTrade",
+"listingType": "INGAMEMANUALTRADE",
     "platformId": 12,
     "regionId": 64,
 "marketType": "INGAME"
   },
   {
-    "id": 801,
+    
     "productId": 7005,
     "categoryId": 8015,
     "title": "Ultimate Edition Key - 64",
@@ -4523,13 +4523,13 @@
     "description": "Global activation. Instant email.",
     "price": 101.73,
     "quantityInStock": 13,
-"listingType": "AutoDelivery",
+"listingType": "AUTODELIVERY",
     "platformId": 14,
     "regionId": 63,
 "marketType": "INGAME"
   },
   {
-    "id": 802,
+    
     "productId": 7006,
     "categoryId": 8018,
     "title": "Fresh Epic Games Account - 19",
@@ -4538,13 +4538,13 @@
     "description": "Safe from bans. Full access.",
     "price": 17.94,
     "quantityInStock": 15,
-"listingType": "InGameManualTrade",
+"listingType": "INGAMEMANUALTRADE",
     "platformId": 18,
     "regionId": 66,
 "marketType": "INGAME"
   },
   {
-    "id": 803,
+    
     "productId": 7006,
     "categoryId": 8019,
     "title": "GTA V Premium Key - 6",
@@ -4553,13 +4553,13 @@
     "description": "Rockstar Launcher / Steam Key.",
     "price": 130.27,
     "quantityInStock": 7,
-"listingType": "AutoDelivery",
+"listingType": "AUTODELIVERY",
     "platformId": 16,
     "regionId": 65,
 "marketType": "INGAME"
   },
   {
-    "id": 804,
+    
     "productId": 7006,
     "categoryId": 8017,
     "title": "Megalodon Shark Card - 38",
@@ -4568,13 +4568,13 @@
     "description": "Official Rockstar code.",
     "price": 75.64,
     "quantityInStock": 10,
-"listingType": "AutoDelivery",
+"listingType": "AUTODELIVERY",
     "platformId": 19,
     "regionId": 66,
 "marketType": "INGAME"
   },
   {
-    "id": 805,
+    
     "productId": 7006,
     "categoryId": 8019,
     "title": "Criminal Enterprise Starter Pack - 57",
@@ -4583,13 +4583,13 @@
     "description": "Rockstar Launcher / Steam Key.",
     "price": 138.97,
     "quantityInStock": 5,
-"listingType": "AutoDelivery",
+"listingType": "AUTODELIVERY",
     "platformId": 17,
     "regionId": 65,
 "marketType": "INGAME"
   },
   {
-    "id": 806,
+    
     "productId": 7006,
     "categoryId": 8017,
     "title": "Whale Shark Card - 98",
@@ -4598,13 +4598,13 @@
     "description": "Official Rockstar code.",
     "price": 136.16,
     "quantityInStock": 46,
-"listingType": "AutoDelivery",
+"listingType": "AUTODELIVERY",
     "platformId": 19,
     "regionId": 65,
 "marketType": "INGAME"
   },
   {
-    "id": 807,
+    
     "productId": 7006,
     "categoryId": 8017,
     "title": "Great White Shark Card - 38",
@@ -4613,13 +4613,13 @@
     "description": "Official Rockstar code.",
     "price": 9.43,
     "quantityInStock": 7,
-"listingType": "AutoDelivery",
+"listingType": "AUTODELIVERY",
     "platformId": 16,
     "regionId": 65,
 "marketType": "INGAME"
   },
   {
-    "id": 808,
+    
     "productId": 7006,
     "categoryId": 8017,
     "title": "Whale Shark Card - 7",
@@ -4628,13 +4628,13 @@
     "description": "Official Rockstar code.",
     "price": 149.74,
     "quantityInStock": 38,
-"listingType": "AutoDelivery",
+"listingType": "AUTODELIVERY",
     "platformId": 16,
     "regionId": 65,
 "marketType": "INGAME"
   },
   {
-    "id": 809,
+    
     "productId": 7006,
     "categoryId": 8017,
     "title": "Megalodon Shark Card - 61",
@@ -4643,13 +4643,13 @@
     "description": "Official Rockstar code.",
     "price": 127.27,
     "quantityInStock": 50,
-"listingType": "AutoDelivery",
+"listingType": "AUTODELIVERY",
     "platformId": 18,
     "regionId": 65,
 "marketType": "INGAME"
   },
   {
-    "id": 810,
+    
     "productId": 7006,
     "categoryId": 8020,
     "title": "GTA V Steam Gift WW - 7",
@@ -4658,13 +4658,13 @@
     "description": "Steam inventory gift.",
     "price": 43.48,
     "quantityInStock": 24,
-"listingType": "AutoDelivery",
+"listingType": "AUTODELIVERY",
     "platformId": 18,
     "regionId": 66,
 "marketType": "INGAME"
   },
   {
-    "id": 811,
+    
     "productId": 7006,
     "categoryId": 8018,
     "title": "Modded Account $1B - 12",
@@ -4673,13 +4673,13 @@
     "description": "Safe from bans. Full access.",
     "price": 147.47,
     "quantityInStock": 49,
-"listingType": "InGameManualTrade",
+"listingType": "INGAMEMANUALTRADE",
     "platformId": 18,
     "regionId": 66,
 "marketType": "INGAME"
   },
   {
-    "id": 812,
+    
     "productId": 7006,
     "categoryId": 8019,
     "title": "Criminal Enterprise Starter Pack - 12",
@@ -4688,13 +4688,13 @@
     "description": "Rockstar Launcher / Steam Key.",
     "price": 84.23,
     "quantityInStock": 16,
-"listingType": "AutoDelivery",
+"listingType": "AUTODELIVERY",
     "platformId": 18,
     "regionId": 65,
 "marketType": "INGAME"
   },
   {
-    "id": 813,
+    
     "productId": 7006,
     "categoryId": 8017,
     "title": "Great White Shark Card - 67",
@@ -4703,13 +4703,13 @@
     "description": "Official Rockstar code.",
     "price": 56.13,
     "quantityInStock": 9,
-"listingType": "AutoDelivery",
+"listingType": "AUTODELIVERY",
     "platformId": 18,
     "regionId": 65,
 "marketType": "INGAME"
   },
   {
-    "id": 814,
+    
     "productId": 7006,
     "categoryId": 8018,
     "title": "Level 1000 + Unlocks - 41",
@@ -4718,13 +4718,13 @@
     "description": "Safe from bans. Full access.",
     "price": 111.16,
     "quantityInStock": 32,
-"listingType": "InGameManualTrade",
+"listingType": "INGAMEMANUALTRADE",
     "platformId": 18,
     "regionId": 65,
 "marketType": "INGAME"
   },
   {
-    "id": 815,
+    
     "productId": 7006,
     "categoryId": 8018,
     "title": "Level 1000 + Unlocks - 25",
@@ -4733,13 +4733,13 @@
     "description": "Safe from bans. Full access.",
     "price": 81.71,
     "quantityInStock": 23,
-"listingType": "InGameManualTrade",
+"listingType": "INGAMEMANUALTRADE",
     "platformId": 16,
     "regionId": 65,
 "marketType": "INGAME"
   },
   {
-    "id": 816,
+    
     "productId": 7006,
     "categoryId": 8017,
     "title": "Megalodon Shark Card - 90",
@@ -4748,13 +4748,13 @@
     "description": "Official Rockstar code.",
     "price": 142.43,
     "quantityInStock": 24,
-"listingType": "AutoDelivery",
+"listingType": "AUTODELIVERY",
     "platformId": 19,
     "regionId": 65,
 "marketType": "INGAME"
   },
   {
-    "id": 817,
+    
     "productId": 7006,
     "categoryId": 8019,
     "title": "GTA V Premium Key - 20",
@@ -4763,13 +4763,13 @@
     "description": "Rockstar Launcher / Steam Key.",
     "price": 136.57,
     "quantityInStock": 1,
-"listingType": "AutoDelivery",
+"listingType": "AUTODELIVERY",
     "platformId": 17,
     "regionId": 66,
 "marketType": "INGAME"
   },
   {
-    "id": 818,
+    
     "productId": 7006,
     "categoryId": 8020,
     "title": "GTA Online Gift EU - 39",
@@ -4778,13 +4778,13 @@
     "description": "Steam inventory gift.",
     "price": 112.82,
     "quantityInStock": 22,
-"listingType": "AutoDelivery",
+"listingType": "AUTODELIVERY",
     "platformId": 16,
     "regionId": 65,
 "marketType": "INGAME"
   },
   {
-    "id": 819,
+    
     "productId": 7006,
     "categoryId": 8020,
     "title": "GTA V Steam Gift WW - 82",
@@ -4793,13 +4793,13 @@
     "description": "Steam inventory gift.",
     "price": 11.38,
     "quantityInStock": 36,
-"listingType": "AutoDelivery",
+"listingType": "AUTODELIVERY",
     "platformId": 16,
     "regionId": 66,
 "marketType": "INGAME"
   },
   {
-    "id": 820,
+    
     "productId": 7006,
     "categoryId": 8020,
     "title": "GTA V Steam Gift WW - 84",
@@ -4808,13 +4808,13 @@
     "description": "Steam inventory gift.",
     "price": 73.02,
     "quantityInStock": 46,
-"listingType": "AutoDelivery",
+"listingType": "AUTODELIVERY",
     "platformId": 18,
     "regionId": 65,
 "marketType": "INGAME"
   },
   {
-    "id": 821,
+    
     "productId": 7006,
     "categoryId": 8017,
     "title": "Megalodon Shark Card - 61",
@@ -4823,13 +4823,13 @@
     "description": "Official Rockstar code.",
     "price": 95.6,
     "quantityInStock": 30,
-"listingType": "AutoDelivery",
+"listingType": "AUTODELIVERY",
     "platformId": 16,
     "regionId": 66,
 "marketType": "INGAME"
   },
   {
-    "id": 822,
+    
     "productId": 7006,
     "categoryId": 8020,
     "title": "GTA V Steam Gift WW - 58",
@@ -4838,13 +4838,13 @@
     "description": "Steam inventory gift.",
     "price": 7.09,
     "quantityInStock": 20,
-"listingType": "AutoDelivery",
+"listingType": "AUTODELIVERY",
     "platformId": 16,
     "regionId": 65,
 "marketType": "INGAME"
   },
   {
-    "id": 823,
+    
     "productId": 7006,
     "categoryId": 8018,
     "title": "Bunker Ready Acc - 56",
@@ -4853,13 +4853,13 @@
     "description": "Safe from bans. Full access.",
     "price": 56.18,
     "quantityInStock": 22,
-"listingType": "InGameManualTrade",
+"listingType": "INGAMEMANUALTRADE",
     "platformId": 17,
     "regionId": 66,
 "marketType": "INGAME"
   },
   {
-    "id": 824,
+    
     "productId": 7006,
     "categoryId": 8017,
     "title": "Great White Shark Card - 9",
@@ -4868,13 +4868,13 @@
     "description": "Official Rockstar code.",
     "price": 121.58,
     "quantityInStock": 13,
-"listingType": "AutoDelivery",
+"listingType": "AUTODELIVERY",
     "platformId": 16,
     "regionId": 65,
 "marketType": "INGAME"
   },
   {
-    "id": 825,
+    
     "productId": 7006,
     "categoryId": 8018,
     "title": "Bunker Ready Acc - 78",
@@ -4883,13 +4883,13 @@
     "description": "Safe from bans. Full access.",
     "price": 149.57,
     "quantityInStock": 39,
-"listingType": "InGameManualTrade",
+"listingType": "INGAMEMANUALTRADE",
     "platformId": 17,
     "regionId": 66,
 "marketType": "INGAME"
   },
   {
-    "id": 826,
+    
     "productId": 7006,
     "categoryId": 8018,
     "title": "Fresh Epic Games Account - 13",
@@ -4898,13 +4898,13 @@
     "description": "Safe from bans. Full access.",
     "price": 124.42,
     "quantityInStock": 25,
-"listingType": "InGameManualTrade",
+"listingType": "INGAMEMANUALTRADE",
     "platformId": 17,
     "regionId": 66,
 "marketType": "INGAME"
   },
   {
-    "id": 827,
+    
     "productId": 7006,
     "categoryId": 8018,
     "title": "Level 1000 + Unlocks - 47",
@@ -4913,13 +4913,13 @@
     "description": "Safe from bans. Full access.",
     "price": 11.71,
     "quantityInStock": 40,
-"listingType": "InGameManualTrade",
+"listingType": "INGAMEMANUALTRADE",
     "platformId": 17,
     "regionId": 65,
 "marketType": "INGAME"
   },
   {
-    "id": 828,
+    
     "productId": 7006,
     "categoryId": 8018,
     "title": "Modded Account $1B - 72",
@@ -4928,13 +4928,13 @@
     "description": "Safe from bans. Full access.",
     "price": 56.51,
     "quantityInStock": 16,
-"listingType": "InGameManualTrade",
+"listingType": "INGAMEMANUALTRADE",
     "platformId": 17,
     "regionId": 66,
 "marketType": "INGAME"
   },
   {
-    "id": 829,
+    
     "productId": 7006,
     "categoryId": 8020,
     "title": "GTA V Steam Gift WW - 23",
@@ -4943,13 +4943,13 @@
     "description": "Steam inventory gift.",
     "price": 146.07,
     "quantityInStock": 9,
-"listingType": "AutoDelivery",
+"listingType": "AUTODELIVERY",
     "platformId": 16,
     "regionId": 65,
 "marketType": "INGAME"
   },
   {
-    "id": 830,
+    
     "productId": 7006,
     "categoryId": 8017,
     "title": "Whale Shark Card - 89",
@@ -4958,13 +4958,13 @@
     "description": "Official Rockstar code.",
     "price": 60.74,
     "quantityInStock": 28,
-"listingType": "AutoDelivery",
+"listingType": "AUTODELIVERY",
     "platformId": 18,
     "regionId": 66,
 "marketType": "INGAME"
   },
   {
-    "id": 831,
+    
     "productId": 7006,
     "categoryId": 8019,
     "title": "GTA V Premium Key - 22",
@@ -4973,13 +4973,13 @@
     "description": "Rockstar Launcher / Steam Key.",
     "price": 98.43,
     "quantityInStock": 14,
-"listingType": "AutoDelivery",
+"listingType": "AUTODELIVERY",
     "platformId": 18,
     "regionId": 65,
 "marketType": "INGAME"
   },
   {
-    "id": 832,
+    
     "productId": 7006,
     "categoryId": 8020,
     "title": "GTA V Steam Gift WW - 92",
@@ -4988,13 +4988,13 @@
     "description": "Steam inventory gift.",
     "price": 74.7,
     "quantityInStock": 7,
-"listingType": "AutoDelivery",
+"listingType": "AUTODELIVERY",
     "platformId": 19,
     "regionId": 65,
 "marketType": "INGAME"
   },
   {
-    "id": 833,
+    
     "productId": 7006,
     "categoryId": 8020,
     "title": "GTA Online Gift EU - 56",
@@ -5003,13 +5003,13 @@
     "description": "Steam inventory gift.",
     "price": 16.32,
     "quantityInStock": 45,
-"listingType": "AutoDelivery",
+"listingType": "AUTODELIVERY",
     "platformId": 19,
     "regionId": 66,
 "marketType": "INGAME"
   },
   {
-    "id": 834,
+    
     "productId": 7006,
     "categoryId": 8019,
     "title": "Criminal Enterprise Starter Pack - 45",
@@ -5018,13 +5018,13 @@
     "description": "Rockstar Launcher / Steam Key.",
     "price": 148.9,
     "quantityInStock": 14,
-"listingType": "AutoDelivery",
+"listingType": "AUTODELIVERY",
     "platformId": 19,
     "regionId": 66,
 "marketType": "INGAME"
   },
   {
-    "id": 835,
+    
     "productId": 7006,
     "categoryId": 8018,
     "title": "Bunker Ready Acc - 77",
@@ -5033,13 +5033,13 @@
     "description": "Safe from bans. Full access.",
     "price": 70.41,
     "quantityInStock": 39,
-"listingType": "InGameManualTrade",
+"listingType": "INGAMEMANUALTRADE",
     "platformId": 16,
     "regionId": 65,
 "marketType": "INGAME"
   },
   {
-    "id": 836,
+    
     "productId": 7006,
     "categoryId": 8018,
     "title": "Fresh Epic Games Account - 38",
@@ -5048,13 +5048,13 @@
     "description": "Safe from bans. Full access.",
     "price": 65.84,
     "quantityInStock": 10,
-"listingType": "InGameManualTrade",
+"listingType": "INGAMEMANUALTRADE",
     "platformId": 18,
     "regionId": 66,
 "marketType": "INGAME"
   },
   {
-    "id": 837,
+    
     "productId": 7006,
     "categoryId": 8020,
     "title": "GTA V Steam Gift WW - 8",
@@ -5063,13 +5063,13 @@
     "description": "Steam inventory gift.",
     "price": 79.27,
     "quantityInStock": 50,
-"listingType": "AutoDelivery",
+"listingType": "AUTODELIVERY",
     "platformId": 18,
     "regionId": 65,
 "marketType": "INGAME"
   },
   {
-    "id": 838,
+    
     "productId": 7006,
     "categoryId": 8018,
     "title": "Bunker Ready Acc - 88",
@@ -5078,13 +5078,13 @@
     "description": "Safe from bans. Full access.",
     "price": 37.4,
     "quantityInStock": 30,
-"listingType": "InGameManualTrade",
+"listingType": "INGAMEMANUALTRADE",
     "platformId": 19,
     "regionId": 65,
 "marketType": "INGAME"
   },
   {
-    "id": 839,
+    
     "productId": 7006,
     "categoryId": 8020,
     "title": "GTA Online Gift EU - 24",
@@ -5093,13 +5093,13 @@
     "description": "Steam inventory gift.",
     "price": 72.65,
     "quantityInStock": 36,
-"listingType": "AutoDelivery",
+"listingType": "AUTODELIVERY",
     "platformId": 19,
     "regionId": 65,
 "marketType": "INGAME"
   },
   {
-    "id": 840,
+    
     "productId": 7006,
     "categoryId": 8017,
     "title": "Whale Shark Card - 90",
@@ -5108,13 +5108,13 @@
     "description": "Official Rockstar code.",
     "price": 59.12,
     "quantityInStock": 19,
-"listingType": "AutoDelivery",
+"listingType": "AUTODELIVERY",
     "platformId": 16,
     "regionId": 66,
 "marketType": "INGAME"
   },
   {
-    "id": 841,
+    
     "productId": 7006,
     "categoryId": 8018,
     "title": "Level 1000 + Unlocks - 57",
@@ -5123,13 +5123,13 @@
     "description": "Safe from bans. Full access.",
     "price": 25.05,
     "quantityInStock": 37,
-"listingType": "InGameManualTrade",
+"listingType": "INGAMEMANUALTRADE",
     "platformId": 18,
     "regionId": 66,
 "marketType": "INGAME"
   },
   {
-    "id": 842,
+    
     "productId": 7006,
     "categoryId": 8018,
     "title": "Modded Account $1B - 38",
@@ -5138,13 +5138,13 @@
     "description": "Safe from bans. Full access.",
     "price": 117.17,
     "quantityInStock": 33,
-"listingType": "InGameManualTrade",
+"listingType": "INGAMEMANUALTRADE",
     "platformId": 19,
     "regionId": 65,
 "marketType": "INGAME"
   },
   {
-    "id": 843,
+    
     "productId": 7006,
     "categoryId": 8020,
     "title": "GTA Online Gift EU - 57",
@@ -5153,13 +5153,13 @@
     "description": "Steam inventory gift.",
     "price": 135.1,
     "quantityInStock": 38,
-"listingType": "AutoDelivery",
+"listingType": "AUTODELIVERY",
     "platformId": 17,
     "regionId": 66,
 "marketType": "INGAME"
   },
   {
-    "id": 844,
+    
     "productId": 7006,
     "categoryId": 8018,
     "title": "Bunker Ready Acc - 18",
@@ -5168,13 +5168,13 @@
     "description": "Safe from bans. Full access.",
     "price": 87.23,
     "quantityInStock": 1,
-"listingType": "InGameManualTrade",
+"listingType": "INGAMEMANUALTRADE",
     "platformId": 16,
     "regionId": 65,
 "marketType": "INGAME"
   },
   {
-    "id": 845,
+    
     "productId": 7006,
     "categoryId": 8020,
     "title": "GTA V Steam Gift WW - 75",
@@ -5183,13 +5183,13 @@
     "description": "Steam inventory gift.",
     "price": 21.54,
     "quantityInStock": 41,
-"listingType": "AutoDelivery",
+"listingType": "AUTODELIVERY",
     "platformId": 18,
     "regionId": 65,
 "marketType": "INGAME"
   },
   {
-    "id": 846,
+    
     "productId": 7006,
     "categoryId": 8019,
     "title": "Criminal Enterprise Starter Pack - 28",
@@ -5198,13 +5198,13 @@
     "description": "Rockstar Launcher / Steam Key.",
     "price": 119.53,
     "quantityInStock": 45,
-"listingType": "AutoDelivery",
+"listingType": "AUTODELIVERY",
     "platformId": 18,
     "regionId": 66,
 "marketType": "INGAME"
   },
   {
-    "id": 847,
+    
     "productId": 7006,
     "categoryId": 8019,
     "title": "GTA V Premium Key - 12",
@@ -5213,13 +5213,13 @@
     "description": "Rockstar Launcher / Steam Key.",
     "price": 51.53,
     "quantityInStock": 43,
-"listingType": "AutoDelivery",
+"listingType": "AUTODELIVERY",
     "platformId": 17,
     "regionId": 65,
 "marketType": "INGAME"
   },
   {
-    "id": 848,
+    
     "productId": 7006,
     "categoryId": 8018,
     "title": "Bunker Ready Acc - 12",
@@ -5228,13 +5228,13 @@
     "description": "Safe from bans. Full access.",
     "price": 30.31,
     "quantityInStock": 42,
-"listingType": "InGameManualTrade",
+"listingType": "INGAMEMANUALTRADE",
     "platformId": 18,
     "regionId": 66,
 "marketType": "INGAME"
   },
   {
-    "id": 849,
+    
     "productId": 7006,
     "categoryId": 8020,
     "title": "GTA V Steam Gift WW - 63",
@@ -5243,13 +5243,13 @@
     "description": "Steam inventory gift.",
     "price": 143.13,
     "quantityInStock": 9,
-"listingType": "AutoDelivery",
+"listingType": "AUTODELIVERY",
     "platformId": 19,
     "regionId": 66,
 "marketType": "INGAME"
   },
   {
-    "id": 850,
+    
     "productId": 7006,
     "categoryId": 8017,
     "title": "Megalodon Shark Card - 35",
@@ -5258,13 +5258,13 @@
     "description": "Official Rockstar code.",
     "price": 98.04,
     "quantityInStock": 30,
-"listingType": "AutoDelivery",
+"listingType": "AUTODELIVERY",
     "platformId": 19,
     "regionId": 65,
 "marketType": "INGAME"
   },
   {
-    "id": 851,
+    
     "productId": 7006,
     "categoryId": 8018,
     "title": "Level 1000 + Unlocks - 81",
@@ -5273,13 +5273,13 @@
     "description": "Safe from bans. Full access.",
     "price": 91.5,
     "quantityInStock": 38,
-"listingType": "InGameManualTrade",
+"listingType": "INGAMEMANUALTRADE",
     "platformId": 16,
     "regionId": 66,
 "marketType": "INGAME"
   },
   {
-    "id": 852,
+    
     "productId": 7007,
     "categoryId": 8027,
     "title": "Low Priority Removal - 94",
@@ -5288,13 +5288,13 @@
     "description": "High MMR boosters. Fast completion.",
     "price": 66.1,
     "quantityInStock": 28,
-"listingType": "InGameManualTrade",
+"listingType": "INGAMEMANUALTRADE",
     "platformId": 20,
     "regionId": 68,
 "marketType": "INGAME"
   },
   {
-    "id": 853,
+    
     "productId": 7007,
     "categoryId": 8022,
     "title": "Immortal Rank Draft Ready - 81",
@@ -5303,13 +5303,13 @@
     "description": "Phone number attached.",
     "price": 144.7,
     "quantityInStock": 15,
-"listingType": "InGameManualTrade",
+"listingType": "INGAMEMANUALTRADE",
     "platformId": 20,
     "regionId": 68,
 "marketType": "INGAME"
   },
   {
-    "id": 854,
+    
     "productId": 7007,
     "categoryId": 8021,
     "title": "Juggernaut Arcana - 14",
@@ -5318,13 +5318,13 @@
     "description": "Instant Steam trade offer.",
     "price": 16.4,
     "quantityInStock": 17,
-"listingType": "InGameManualTrade",
+"listingType": "INGAMEMANUALTRADE",
     "platformId": 20,
     "regionId": 68,
 "marketType": "INGAME"
   },
   {
-    "id": 855,
+    
     "productId": 7007,
     "categoryId": 8022,
     "title": "Immortal Rank Draft Ready - 97",
@@ -5333,13 +5333,13 @@
     "description": "Phone number attached.",
     "price": 129.4,
     "quantityInStock": 25,
-"listingType": "InGameManualTrade",
+"listingType": "INGAMEMANUALTRADE",
     "platformId": 20,
     "regionId": 67,
 "marketType": "INGAME"
   },
   {
-    "id": 856,
+    
     "productId": 7007,
     "categoryId": 8021,
     "title": "Mace of Aeons - 14",
@@ -5348,13 +5348,13 @@
     "description": "Instant Steam trade offer.",
     "price": 13.39,
     "quantityInStock": 29,
-"listingType": "InGameManualTrade",
+"listingType": "INGAMEMANUALTRADE",
     "platformId": 20,
     "regionId": 67,
 "marketType": "INGAME"
   },
   {
-    "id": 857,
+    
     "productId": 7007,
     "categoryId": 8022,
     "title": "High Behavior Score Acc - 14",
@@ -5363,13 +5363,13 @@
     "description": "Phone number attached.",
     "price": 16.89,
     "quantityInStock": 8,
-"listingType": "InGameManualTrade",
+"listingType": "INGAMEMANUALTRADE",
     "platformId": 20,
     "regionId": 67,
 "marketType": "INGAME"
   },
   {
-    "id": 858,
+    
     "productId": 7007,
     "categoryId": 8022,
     "title": "Immortal Rank Draft Ready - 91",
@@ -5378,13 +5378,13 @@
     "description": "Phone number attached.",
     "price": 55.23,
     "quantityInStock": 32,
-"listingType": "InGameManualTrade",
+"listingType": "INGAMEMANUALTRADE",
     "platformId": 20,
     "regionId": 68,
 "marketType": "INGAME"
   },
   {
-    "id": 859,
+    
     "productId": 7007,
     "categoryId": 8021,
     "title": "Golden Immortal Treasure - 97",
@@ -5393,13 +5393,13 @@
     "description": "Instant Steam trade offer.",
     "price": 126.81,
     "quantityInStock": 29,
-"listingType": "InGameManualTrade",
+"listingType": "INGAMEMANUALTRADE",
     "platformId": 20,
     "regionId": 67,
 "marketType": "INGAME"
   },
   {
-    "id": 860,
+    
     "productId": 7007,
     "categoryId": 8027,
     "title": "Calibration Matches - 52",
@@ -5408,13 +5408,13 @@
     "description": "High MMR boosters. Fast completion.",
     "price": 99.97,
     "quantityInStock": 29,
-"listingType": "InGameManualTrade",
+"listingType": "INGAMEMANUALTRADE",
     "platformId": 20,
     "regionId": 68,
 "marketType": "INGAME"
   },
   {
-    "id": 861,
+    
     "productId": 7007,
     "categoryId": 8021,
     "title": "Rubick Arcana - 37",
@@ -5423,13 +5423,13 @@
     "description": "Instant Steam trade offer.",
     "price": 117.02,
     "quantityInStock": 46,
-"listingType": "InGameManualTrade",
+"listingType": "INGAMEMANUALTRADE",
     "platformId": 20,
     "regionId": 67,
 "marketType": "INGAME"
   },
   {
-    "id": 862,
+    
     "productId": 7007,
     "categoryId": 8021,
     "title": "Juggernaut Arcana - 87",
@@ -5438,13 +5438,13 @@
     "description": "Instant Steam trade offer.",
     "price": 124.77,
     "quantityInStock": 43,
-"listingType": "InGameManualTrade",
+"listingType": "INGAMEMANUALTRADE",
     "platformId": 20,
     "regionId": 68,
 "marketType": "INGAME"
   },
   {
-    "id": 863,
+    
     "productId": 7007,
     "categoryId": 8022,
     "title": "High Behavior Score Acc - 55",
@@ -5453,13 +5453,13 @@
     "description": "Phone number attached.",
     "price": 109.78,
     "quantityInStock": 30,
-"listingType": "InGameManualTrade",
+"listingType": "INGAMEMANUALTRADE",
     "platformId": 20,
     "regionId": 67,
 "marketType": "INGAME"
   },
   {
-    "id": 864,
+    
     "productId": 7007,
     "categoryId": 8022,
     "title": "Herald Smurf Account - 67",
@@ -5468,13 +5468,13 @@
     "description": "Phone number attached.",
     "price": 147.42,
     "quantityInStock": 31,
-"listingType": "InGameManualTrade",
+"listingType": "INGAMEMANUALTRADE",
     "platformId": 20,
     "regionId": 68,
 "marketType": "INGAME"
   },
   {
-    "id": 865,
+    
     "productId": 7007,
     "categoryId": 8022,
     "title": "Immortal Rank Draft Ready - 91",
@@ -5483,13 +5483,13 @@
     "description": "Phone number attached.",
     "price": 135.71,
     "quantityInStock": 47,
-"listingType": "InGameManualTrade",
+"listingType": "INGAMEMANUALTRADE",
     "platformId": 20,
     "regionId": 68,
 "marketType": "INGAME"
   },
   {
-    "id": 866,
+    
     "productId": 7007,
     "categoryId": 8022,
     "title": "High Behavior Score Acc - 78",
@@ -5498,13 +5498,13 @@
     "description": "Phone number attached.",
     "price": 87.48,
     "quantityInStock": 7,
-"listingType": "InGameManualTrade",
+"listingType": "INGAMEMANUALTRADE",
     "platformId": 20,
     "regionId": 68,
 "marketType": "INGAME"
   },
   {
-    "id": 867,
+    
     "productId": 7007,
     "categoryId": 8022,
     "title": "Herald Smurf Account - 39",
@@ -5513,13 +5513,13 @@
     "description": "Phone number attached.",
     "price": 20.94,
     "quantityInStock": 38,
-"listingType": "InGameManualTrade",
+"listingType": "INGAMEMANUALTRADE",
     "platformId": 20,
     "regionId": 67,
 "marketType": "INGAME"
   },
   {
-    "id": 868,
+    
     "productId": 7007,
     "categoryId": 8022,
     "title": "Immortal Rank Draft Ready - 3",
@@ -5528,13 +5528,13 @@
     "description": "Phone number attached.",
     "price": 132.2,
     "quantityInStock": 9,
-"listingType": "InGameManualTrade",
+"listingType": "INGAMEMANUALTRADE",
     "platformId": 20,
     "regionId": 67,
 "marketType": "INGAME"
   },
   {
-    "id": 869,
+    
     "productId": 7007,
     "categoryId": 8021,
     "title": "Dragonclaw Hook - 82",
@@ -5543,13 +5543,13 @@
     "description": "Instant Steam trade offer.",
     "price": 88.12,
     "quantityInStock": 6,
-"listingType": "InGameManualTrade",
+"listingType": "INGAMEMANUALTRADE",
     "platformId": 20,
     "regionId": 67,
 "marketType": "INGAME"
   },
   {
-    "id": 870,
+    
     "productId": 7007,
     "categoryId": 8022,
     "title": "Immortal Rank Draft Ready - 36",
@@ -5558,13 +5558,13 @@
     "description": "Phone number attached.",
     "price": 142.17,
     "quantityInStock": 6,
-"listingType": "InGameManualTrade",
+"listingType": "INGAMEMANUALTRADE",
     "platformId": 20,
     "regionId": 68,
 "marketType": "INGAME"
   },
   {
-    "id": 871,
+    
     "productId": 7007,
     "categoryId": 8027,
     "title": "Battle Cup Win - 82",
@@ -5573,13 +5573,13 @@
     "description": "High MMR boosters. Fast completion.",
     "price": 89.64,
     "quantityInStock": 4,
-"listingType": "InGameManualTrade",
+"listingType": "INGAMEMANUALTRADE",
     "platformId": 20,
     "regionId": 67,
 "marketType": "INGAME"
   },
   {
-    "id": 872,
+    
     "productId": 7007,
     "categoryId": 8021,
     "title": "Mace of Aeons - 37",
@@ -5588,13 +5588,13 @@
     "description": "Instant Steam trade offer.",
     "price": 32.95,
     "quantityInStock": 18,
-"listingType": "InGameManualTrade",
+"listingType": "INGAMEMANUALTRADE",
     "platformId": 20,
     "regionId": 68,
 "marketType": "INGAME"
   },
   {
-    "id": 873,
+    
     "productId": 7007,
     "categoryId": 8027,
     "title": "Low Priority Removal - 21",
@@ -5603,13 +5603,13 @@
     "description": "High MMR boosters. Fast completion.",
     "price": 136.32,
     "quantityInStock": 43,
-"listingType": "InGameManualTrade",
+"listingType": "INGAMEMANUALTRADE",
     "platformId": 20,
     "regionId": 67,
 "marketType": "INGAME"
   },
   {
-    "id": 874,
+    
     "productId": 7007,
     "categoryId": 8022,
     "title": "Immortal Rank Draft Ready - 92",
@@ -5618,13 +5618,13 @@
     "description": "Phone number attached.",
     "price": 105.39,
     "quantityInStock": 25,
-"listingType": "InGameManualTrade",
+"listingType": "INGAMEMANUALTRADE",
     "platformId": 20,
     "regionId": 68,
 "marketType": "INGAME"
   },
   {
-    "id": 875,
+    
     "productId": 7007,
     "categoryId": 8022,
     "title": "Herald Smurf Account - 24",
@@ -5633,13 +5633,13 @@
     "description": "Phone number attached.",
     "price": 45.01,
     "quantityInStock": 36,
-"listingType": "InGameManualTrade",
+"listingType": "INGAMEMANUALTRADE",
     "platformId": 20,
     "regionId": 67,
 "marketType": "INGAME"
   },
   {
-    "id": 876,
+    
     "productId": 7007,
     "categoryId": 8021,
     "title": "Golden Immortal Treasure - 46",
@@ -5648,13 +5648,13 @@
     "description": "Instant Steam trade offer.",
     "price": 86.76,
     "quantityInStock": 31,
-"listingType": "InGameManualTrade",
+"listingType": "INGAMEMANUALTRADE",
     "platformId": 20,
     "regionId": 67,
 "marketType": "INGAME"
   },
   {
-    "id": 877,
+    
     "productId": 7007,
     "categoryId": 8021,
     "title": "Juggernaut Arcana - 4",
@@ -5663,13 +5663,13 @@
     "description": "Instant Steam trade offer.",
     "price": 30.54,
     "quantityInStock": 19,
-"listingType": "InGameManualTrade",
+"listingType": "INGAMEMANUALTRADE",
     "platformId": 20,
     "regionId": 68,
 "marketType": "INGAME"
   },
   {
-    "id": 878,
+    
     "productId": 7007,
     "categoryId": 8021,
     "title": "Juggernaut Arcana - 92",
@@ -5678,13 +5678,13 @@
     "description": "Instant Steam trade offer.",
     "price": 93.95,
     "quantityInStock": 2,
-"listingType": "InGameManualTrade",
+"listingType": "INGAMEMANUALTRADE",
     "platformId": 20,
     "regionId": 67,
 "marketType": "INGAME"
   },
   {
-    "id": 879,
+    
     "productId": 7007,
     "categoryId": 8022,
     "title": "High Behavior Score Acc - 59",
@@ -5693,13 +5693,13 @@
     "description": "Phone number attached.",
     "price": 105.84,
     "quantityInStock": 33,
-"listingType": "InGameManualTrade",
+"listingType": "INGAMEMANUALTRADE",
     "platformId": 20,
     "regionId": 67,
 "marketType": "INGAME"
   },
   {
-    "id": 880,
+    
     "productId": 7007,
     "categoryId": 8022,
     "title": "High Behavior Score Acc - 3",
@@ -5708,13 +5708,13 @@
     "description": "Phone number attached.",
     "price": 136.61,
     "quantityInStock": 2,
-"listingType": "InGameManualTrade",
+"listingType": "INGAMEMANUALTRADE",
     "platformId": 20,
     "regionId": 67,
 "marketType": "INGAME"
   },
   {
-    "id": 881,
+    
     "productId": 7007,
     "categoryId": 8021,
     "title": "Dragonclaw Hook - 7",
@@ -5723,13 +5723,13 @@
     "description": "Instant Steam trade offer.",
     "price": 83.04,
     "quantityInStock": 16,
-"listingType": "InGameManualTrade",
+"listingType": "INGAMEMANUALTRADE",
     "platformId": 20,
     "regionId": 67,
 "marketType": "INGAME"
   },
   {
-    "id": 882,
+    
     "productId": 7007,
     "categoryId": 8021,
     "title": "Juggernaut Arcana - 58",
@@ -5738,13 +5738,13 @@
     "description": "Instant Steam trade offer.",
     "price": 13.87,
     "quantityInStock": 32,
-"listingType": "InGameManualTrade",
+"listingType": "INGAMEMANUALTRADE",
     "platformId": 20,
     "regionId": 68,
 "marketType": "INGAME"
   },
   {
-    "id": 883,
+    
     "productId": 7007,
     "categoryId": 8021,
     "title": "Dragonclaw Hook - 14",
@@ -5753,13 +5753,13 @@
     "description": "Instant Steam trade offer.",
     "price": 104.24,
     "quantityInStock": 50,
-"listingType": "InGameManualTrade",
+"listingType": "INGAMEMANUALTRADE",
     "platformId": 20,
     "regionId": 67,
 "marketType": "INGAME"
   },
   {
-    "id": 884,
+    
     "productId": 7007,
     "categoryId": 8021,
     "title": "Juggernaut Arcana - 47",
@@ -5768,13 +5768,13 @@
     "description": "Instant Steam trade offer.",
     "price": 123.98,
     "quantityInStock": 14,
-"listingType": "InGameManualTrade",
+"listingType": "INGAMEMANUALTRADE",
     "platformId": 20,
     "regionId": 68,
 "marketType": "INGAME"
   },
   {
-    "id": 885,
+    
     "productId": 7007,
     "categoryId": 8022,
     "title": "High Behavior Score Acc - 2",
@@ -5783,13 +5783,13 @@
     "description": "Phone number attached.",
     "price": 14.56,
     "quantityInStock": 27,
-"listingType": "InGameManualTrade",
+"listingType": "INGAMEMANUALTRADE",
     "platformId": 20,
     "regionId": 68,
 "marketType": "INGAME"
   },
   {
-    "id": 886,
+    
     "productId": 7007,
     "categoryId": 8027,
     "title": "Battle Cup Win - 82",
@@ -5798,13 +5798,13 @@
     "description": "High MMR boosters. Fast completion.",
     "price": 32.89,
     "quantityInStock": 11,
-"listingType": "InGameManualTrade",
+"listingType": "INGAMEMANUALTRADE",
     "platformId": 20,
     "regionId": 68,
 "marketType": "INGAME"
   },
   {
-    "id": 887,
+    
     "productId": 7007,
     "categoryId": 8022,
     "title": "Herald Smurf Account - 43",
@@ -5813,13 +5813,13 @@
     "description": "Phone number attached.",
     "price": 10.83,
     "quantityInStock": 35,
-"listingType": "InGameManualTrade",
+"listingType": "INGAMEMANUALTRADE",
     "platformId": 20,
     "regionId": 67,
 "marketType": "INGAME"
   },
   {
-    "id": 888,
+    
     "productId": 7007,
     "categoryId": 8027,
     "title": "Battle Cup Win - 72",
@@ -5828,13 +5828,13 @@
     "description": "High MMR boosters. Fast completion.",
     "price": 10.78,
     "quantityInStock": 32,
-"listingType": "InGameManualTrade",
+"listingType": "INGAMEMANUALTRADE",
     "platformId": 20,
     "regionId": 67,
 "marketType": "INGAME"
   },
   {
-    "id": 889,
+    
     "productId": 7007,
     "categoryId": 8021,
     "title": "Mace of Aeons - 42",
@@ -5843,13 +5843,13 @@
     "description": "Instant Steam trade offer.",
     "price": 28.15,
     "quantityInStock": 3,
-"listingType": "InGameManualTrade",
+"listingType": "INGAMEMANUALTRADE",
     "platformId": 20,
     "regionId": 67,
 "marketType": "INGAME"
   },
   {
-    "id": 890,
+    
     "productId": 7007,
     "categoryId": 8027,
     "title": "MMR Boost +500 - 99",
@@ -5858,13 +5858,13 @@
     "description": "High MMR boosters. Fast completion.",
     "price": 74.32,
     "quantityInStock": 33,
-"listingType": "InGameManualTrade",
+"listingType": "INGAMEMANUALTRADE",
     "platformId": 20,
     "regionId": 67,
 "marketType": "INGAME"
   },
   {
-    "id": 891,
+    
     "productId": 7007,
     "categoryId": 8022,
     "title": "High Behavior Score Acc - 18",
@@ -5873,13 +5873,13 @@
     "description": "Phone number attached.",
     "price": 38.86,
     "quantityInStock": 13,
-"listingType": "InGameManualTrade",
+"listingType": "INGAMEMANUALTRADE",
     "platformId": 20,
     "regionId": 68,
 "marketType": "INGAME"
   },
   {
-    "id": 892,
+    
     "productId": 7007,
     "categoryId": 8021,
     "title": "Dragonclaw Hook - 41",
@@ -5888,13 +5888,13 @@
     "description": "Instant Steam trade offer.",
     "price": 12.15,
     "quantityInStock": 42,
-"listingType": "InGameManualTrade",
+"listingType": "INGAMEMANUALTRADE",
     "platformId": 20,
     "regionId": 67,
 "marketType": "INGAME"
   },
   {
-    "id": 893,
+    
     "productId": 7007,
     "categoryId": 8022,
     "title": "High Behavior Score Acc - 43",
@@ -5903,13 +5903,13 @@
     "description": "Phone number attached.",
     "price": 144.59,
     "quantityInStock": 22,
-"listingType": "InGameManualTrade",
+"listingType": "INGAMEMANUALTRADE",
     "platformId": 20,
     "regionId": 67,
 "marketType": "INGAME"
   },
   {
-    "id": 894,
+    
     "productId": 7007,
     "categoryId": 8022,
     "title": "High Behavior Score Acc - 77",
@@ -5918,13 +5918,13 @@
     "description": "Phone number attached.",
     "price": 19.88,
     "quantityInStock": 20,
-"listingType": "InGameManualTrade",
+"listingType": "INGAMEMANUALTRADE",
     "platformId": 20,
     "regionId": 67,
 "marketType": "INGAME"
   },
   {
-    "id": 895,
+    
     "productId": 7007,
     "categoryId": 8027,
     "title": "MMR Boost +500 - 82",
@@ -5933,13 +5933,13 @@
     "description": "High MMR boosters. Fast completion.",
     "price": 6.34,
     "quantityInStock": 3,
-"listingType": "InGameManualTrade",
+"listingType": "INGAMEMANUALTRADE",
     "platformId": 20,
     "regionId": 68,
 "marketType": "INGAME"
   },
   {
-    "id": 896,
+    
     "productId": 7007,
     "categoryId": 8022,
     "title": "High Behavior Score Acc - 14",
@@ -5948,13 +5948,13 @@
     "description": "Phone number attached.",
     "price": 59.95,
     "quantityInStock": 46,
-"listingType": "InGameManualTrade",
+"listingType": "INGAMEMANUALTRADE",
     "platformId": 20,
     "regionId": 68,
 "marketType": "INGAME"
   },
   {
-    "id": 897,
+    
     "productId": 7007,
     "categoryId": 8022,
     "title": "Immortal Rank Draft Ready - 99",
@@ -5963,13 +5963,13 @@
     "description": "Phone number attached.",
     "price": 15.48,
     "quantityInStock": 38,
-"listingType": "InGameManualTrade",
+"listingType": "INGAMEMANUALTRADE",
     "platformId": 20,
     "regionId": 68,
 "marketType": "INGAME"
   },
   {
-    "id": 898,
+    
     "productId": 7007,
     "categoryId": 8027,
     "title": "MMR Boost +500 - 20",
@@ -5978,13 +5978,13 @@
     "description": "High MMR boosters. Fast completion.",
     "price": 34.37,
     "quantityInStock": 14,
-"listingType": "InGameManualTrade",
+"listingType": "INGAMEMANUALTRADE",
     "platformId": 20,
     "regionId": 67,
 "marketType": "INGAME"
   },
   {
-    "id": 899,
+    
     "productId": 7007,
     "categoryId": 8027,
     "title": "Battle Cup Win - 19",
@@ -5993,13 +5993,13 @@
     "description": "High MMR boosters. Fast completion.",
     "price": 104.55,
     "quantityInStock": 33,
-"listingType": "InGameManualTrade",
+"listingType": "INGAMEMANUALTRADE",
     "platformId": 20,
     "regionId": 67,
 "marketType": "INGAME"
   },
   {
-    "id": 900,
+    
     "productId": 7007,
     "categoryId": 8022,
     "title": "High Behavior Score Acc - 36",
@@ -6008,13 +6008,13 @@
     "description": "Phone number attached.",
     "price": 31.5,
     "quantityInStock": 17,
-"listingType": "InGameManualTrade",
+"listingType": "INGAMEMANUALTRADE",
     "platformId": 20,
     "regionId": 67,
 "marketType": "INGAME"
   },
   {
-    "id": 901,
+    
     "productId": 7007,
     "categoryId": 8027,
     "title": "Battle Cup Win - 96",
@@ -6023,13 +6023,13 @@
     "description": "High MMR boosters. Fast completion.",
     "price": 10.94,
     "quantityInStock": 45,
-"listingType": "InGameManualTrade",
+"listingType": "INGAMEMANUALTRADE",
     "platformId": 20,
     "regionId": 68,
 "marketType": "INGAME"
   },
   {
-    "id": 902,
+    
     "productId": 7008,
     "categoryId": 8028,
     "title": "M249 + Ammo Drop - 15",
@@ -6038,13 +6038,13 @@
     "description": "Delivery on your specific server.",
     "price": 135.6,
     "quantityInStock": 11,
-"listingType": "InGameManualTrade",
+"listingType": "INGAMEMANUALTRADE",
     "platformId": 22,
     "regionId": 70,
 "marketType": "INGAME"
   },
   {
-    "id": 903,
+    
     "productId": 7008,
     "categoryId": 8024,
     "title": "Fresh Alt Account - 33",
@@ -6053,13 +6053,13 @@
     "description": "Never EAC banned. Clean IP.",
     "price": 48.78,
     "quantityInStock": 30,
-"listingType": "InGameManualTrade",
+"listingType": "INGAMEMANUALTRADE",
     "platformId": 22,
     "regionId": 70,
 "marketType": "INGAME"
   },
   {
-    "id": 904,
+    
     "productId": 7008,
     "categoryId": 8023,
     "title": "Twitch Drop Bundle - 90",
@@ -6068,13 +6068,13 @@
     "description": "Exclusive cosmetic skins.",
     "price": 56.65,
     "quantityInStock": 30,
-"listingType": "InGameManualTrade",
+"listingType": "INGAMEMANUALTRADE",
     "platformId": 22,
     "regionId": 70,
 "marketType": "INGAME"
   },
   {
-    "id": 905,
+    
     "productId": 7008,
     "categoryId": 8024,
     "title": "Rust Steam Account - 57",
@@ -6083,13 +6083,13 @@
     "description": "Never EAC banned. Clean IP.",
     "price": 106.19,
     "quantityInStock": 33,
-"listingType": "InGameManualTrade",
+"listingType": "INGAMEMANUALTRADE",
     "platformId": 22,
     "regionId": 70,
 "marketType": "INGAME"
   },
   {
-    "id": 906,
+    
     "productId": 7008,
     "categoryId": 8028,
     "title": "10k Scrap - 59",
@@ -6098,13 +6098,13 @@
     "description": "Delivery on your specific server.",
     "price": 38.87,
     "quantityInStock": 29,
-"listingType": "InGameManualTrade",
+"listingType": "INGAMEMANUALTRADE",
     "platformId": 22,
     "regionId": 69,
 "marketType": "INGAME"
   },
   {
-    "id": 907,
+    
     "productId": 7008,
     "categoryId": 8028,
     "title": "M249 + Ammo Drop - 34",
@@ -6113,13 +6113,13 @@
     "description": "Delivery on your specific server.",
     "price": 126.29,
     "quantityInStock": 29,
-"listingType": "InGameManualTrade",
+"listingType": "INGAMEMANUALTRADE",
     "platformId": 21,
     "regionId": 70,
 "marketType": "INGAME"
   },
   {
-    "id": 908,
+    
     "productId": 7008,
     "categoryId": 8028,
     "title": "Full Metal Base Kit - 88",
@@ -6128,13 +6128,13 @@
     "description": "Delivery on your specific server.",
     "price": 111.7,
     "quantityInStock": 27,
-"listingType": "InGameManualTrade",
+"listingType": "INGAMEMANUALTRADE",
     "platformId": 21,
     "regionId": 69,
 "marketType": "INGAME"
   },
   {
-    "id": 909,
+    
     "productId": 7008,
     "categoryId": 8023,
     "title": "Twitch Drop Bundle - 31",
@@ -6143,13 +6143,13 @@
     "description": "Exclusive cosmetic skins.",
     "price": 44.48,
     "quantityInStock": 9,
-"listingType": "InGameManualTrade",
+"listingType": "INGAMEMANUALTRADE",
     "platformId": 21,
     "regionId": 69,
 "marketType": "INGAME"
   },
   {
-    "id": 910,
+    
     "productId": 7008,
     "categoryId": 8024,
     "title": "1k Hours Vet Account - 15",
@@ -6158,13 +6158,13 @@
     "description": "Never EAC banned. Clean IP.",
     "price": 68.53,
     "quantityInStock": 34,
-"listingType": "InGameManualTrade",
+"listingType": "INGAMEMANUALTRADE",
     "platformId": 22,
     "regionId": 70,
 "marketType": "INGAME"
   },
   {
-    "id": 911,
+    
     "productId": 7008,
     "categoryId": 8024,
     "title": "Fresh Alt Account - 21",
@@ -6173,13 +6173,13 @@
     "description": "Never EAC banned. Clean IP.",
     "price": 19.22,
     "quantityInStock": 39,
-"listingType": "InGameManualTrade",
+"listingType": "INGAMEMANUALTRADE",
     "platformId": 21,
     "regionId": 69,
 "marketType": "INGAME"
   },
   {
-    "id": 912,
+    
     "productId": 7008,
     "categoryId": 8023,
     "title": "Glowing Door Skin - 30",
@@ -6188,13 +6188,13 @@
     "description": "Exclusive cosmetic skins.",
     "price": 107.71,
     "quantityInStock": 5,
-"listingType": "InGameManualTrade",
+"listingType": "INGAMEMANUALTRADE",
     "platformId": 21,
     "regionId": 70,
 "marketType": "INGAME"
   },
   {
-    "id": 913,
+    
     "productId": 7008,
     "categoryId": 8028,
     "title": "10k Scrap - 68",
@@ -6203,13 +6203,13 @@
     "description": "Delivery on your specific server.",
     "price": 58.62,
     "quantityInStock": 7,
-"listingType": "InGameManualTrade",
+"listingType": "INGAMEMANUALTRADE",
     "platformId": 22,
     "regionId": 70,
 "marketType": "INGAME"
   },
   {
-    "id": 914,
+    
     "productId": 7008,
     "categoryId": 8024,
     "title": "Fresh Alt Account - 24",
@@ -6218,13 +6218,13 @@
     "description": "Never EAC banned. Clean IP.",
     "price": 140.45,
     "quantityInStock": 19,
-"listingType": "InGameManualTrade",
+"listingType": "INGAMEMANUALTRADE",
     "platformId": 22,
     "regionId": 70,
 "marketType": "INGAME"
   },
   {
-    "id": 915,
+    
     "productId": 7008,
     "categoryId": 8023,
     "title": "Tempered Facemask - 70",
@@ -6233,13 +6233,13 @@
     "description": "Exclusive cosmetic skins.",
     "price": 44.66,
     "quantityInStock": 48,
-"listingType": "InGameManualTrade",
+"listingType": "INGAMEMANUALTRADE",
     "platformId": 22,
     "regionId": 69,
 "marketType": "INGAME"
   },
   {
-    "id": 916,
+    
     "productId": 7008,
     "categoryId": 8024,
     "title": "1k Hours Vet Account - 45",
@@ -6248,13 +6248,13 @@
     "description": "Never EAC banned. Clean IP.",
     "price": 34.53,
     "quantityInStock": 39,
-"listingType": "InGameManualTrade",
+"listingType": "INGAMEMANUALTRADE",
     "platformId": 22,
     "regionId": 69,
 "marketType": "INGAME"
   },
   {
-    "id": 917,
+    
     "productId": 7008,
     "categoryId": 8024,
     "title": "Fresh Alt Account - 28",
@@ -6263,13 +6263,13 @@
     "description": "Never EAC banned. Clean IP.",
     "price": 40.58,
     "quantityInStock": 23,
-"listingType": "InGameManualTrade",
+"listingType": "INGAMEMANUALTRADE",
     "platformId": 21,
     "regionId": 70,
 "marketType": "INGAME"
   },
   {
-    "id": 918,
+    
     "productId": 7008,
     "categoryId": 8024,
     "title": "1k Hours Vet Account - 71",
@@ -6278,13 +6278,13 @@
     "description": "Never EAC banned. Clean IP.",
     "price": 11.23,
     "quantityInStock": 43,
-"listingType": "InGameManualTrade",
+"listingType": "INGAMEMANUALTRADE",
     "platformId": 21,
     "regionId": 69,
 "marketType": "INGAME"
   },
   {
-    "id": 919,
+    
     "productId": 7008,
     "categoryId": 8024,
     "title": "1k Hours Vet Account - 72",
@@ -6293,13 +6293,13 @@
     "description": "Never EAC banned. Clean IP.",
     "price": 20.23,
     "quantityInStock": 9,
-"listingType": "InGameManualTrade",
+"listingType": "INGAMEMANUALTRADE",
     "platformId": 21,
     "regionId": 69,
 "marketType": "INGAME"
   },
   {
-    "id": 920,
+    
     "productId": 7008,
     "categoryId": 8028,
     "title": "10k Scrap - 44",
@@ -6308,13 +6308,13 @@
     "description": "Delivery on your specific server.",
     "price": 43.77,
     "quantityInStock": 41,
-"listingType": "InGameManualTrade",
+"listingType": "INGAMEMANUALTRADE",
     "platformId": 22,
     "regionId": 70,
 "marketType": "INGAME"
   },
   {
-    "id": 921,
+    
     "productId": 7008,
     "categoryId": 8028,
     "title": "Full Metal Base Kit - 90",
@@ -6323,13 +6323,13 @@
     "description": "Delivery on your specific server.",
     "price": 95.83,
     "quantityInStock": 43,
-"listingType": "InGameManualTrade",
+"listingType": "INGAMEMANUALTRADE",
     "platformId": 22,
     "regionId": 69,
 "marketType": "INGAME"
   },
   {
-    "id": 922,
+    
     "productId": 7008,
     "categoryId": 8023,
     "title": "Twitch Drop Bundle - 42",
@@ -6338,13 +6338,13 @@
     "description": "Exclusive cosmetic skins.",
     "price": 77.27,
     "quantityInStock": 32,
-"listingType": "InGameManualTrade",
+"listingType": "INGAMEMANUALTRADE",
     "platformId": 21,
     "regionId": 69,
 "marketType": "INGAME"
   },
   {
-    "id": 923,
+    
     "productId": 7008,
     "categoryId": 8028,
     "title": "Full Metal Base Kit - 66",
@@ -6353,13 +6353,13 @@
     "description": "Delivery on your specific server.",
     "price": 114.19,
     "quantityInStock": 20,
-"listingType": "InGameManualTrade",
+"listingType": "INGAMEMANUALTRADE",
     "platformId": 21,
     "regionId": 70,
 "marketType": "INGAME"
   },
   {
-    "id": 924,
+    
     "productId": 7008,
     "categoryId": 8024,
     "title": "Rust Steam Account - 8",
@@ -6368,13 +6368,13 @@
     "description": "Never EAC banned. Clean IP.",
     "price": 139.29,
     "quantityInStock": 20,
-"listingType": "InGameManualTrade",
+"listingType": "INGAMEMANUALTRADE",
     "platformId": 22,
     "regionId": 70,
 "marketType": "INGAME"
   },
   {
-    "id": 925,
+    
     "productId": 7008,
     "categoryId": 8023,
     "title": "Twitch Drop Bundle - 72",
@@ -6383,13 +6383,13 @@
     "description": "Exclusive cosmetic skins.",
     "price": 93.38,
     "quantityInStock": 34,
-"listingType": "InGameManualTrade",
+"listingType": "INGAMEMANUALTRADE",
     "platformId": 21,
     "regionId": 70,
 "marketType": "INGAME"
   },
   {
-    "id": 926,
+    
     "productId": 7008,
     "categoryId": 8023,
     "title": "Alien Red AK-47 - 53",
@@ -6398,13 +6398,13 @@
     "description": "Exclusive cosmetic skins.",
     "price": 98,
     "quantityInStock": 10,
-"listingType": "InGameManualTrade",
+"listingType": "INGAMEMANUALTRADE",
     "platformId": 21,
     "regionId": 70,
 "marketType": "INGAME"
   },
   {
-    "id": 927,
+    
     "productId": 7008,
     "categoryId": 8023,
     "title": "Twitch Drop Bundle - 67",
@@ -6413,13 +6413,13 @@
     "description": "Exclusive cosmetic skins.",
     "price": 99.7,
     "quantityInStock": 41,
-"listingType": "InGameManualTrade",
+"listingType": "INGAMEMANUALTRADE",
     "platformId": 22,
     "regionId": 69,
 "marketType": "INGAME"
   },
   {
-    "id": 928,
+    
     "productId": 7008,
     "categoryId": 8023,
     "title": "Tempered Facemask - 63",
@@ -6428,13 +6428,13 @@
     "description": "Exclusive cosmetic skins.",
     "price": 135.51,
     "quantityInStock": 46,
-"listingType": "InGameManualTrade",
+"listingType": "INGAMEMANUALTRADE",
     "platformId": 22,
     "regionId": 69,
 "marketType": "INGAME"
   },
   {
-    "id": 929,
+    
     "productId": 7008,
     "categoryId": 8024,
     "title": "Fresh Alt Account - 78",
@@ -6443,13 +6443,13 @@
     "description": "Never EAC banned. Clean IP.",
     "price": 82.74,
     "quantityInStock": 34,
-"listingType": "InGameManualTrade",
+"listingType": "INGAMEMANUALTRADE",
     "platformId": 21,
     "regionId": 69,
 "marketType": "INGAME"
   },
   {
-    "id": 930,
+    
     "productId": 7008,
     "categoryId": 8028,
     "title": "10k Scrap - 31",
@@ -6458,13 +6458,13 @@
     "description": "Delivery on your specific server.",
     "price": 121.49,
     "quantityInStock": 18,
-"listingType": "InGameManualTrade",
+"listingType": "INGAMEMANUALTRADE",
     "platformId": 22,
     "regionId": 70,
 "marketType": "INGAME"
   },
   {
-    "id": 931,
+    
     "productId": 7008,
     "categoryId": 8028,
     "title": "M249 + Ammo Drop - 69",
@@ -6473,13 +6473,13 @@
     "description": "Delivery on your specific server.",
     "price": 108.28,
     "quantityInStock": 44,
-"listingType": "InGameManualTrade",
+"listingType": "INGAMEMANUALTRADE",
     "platformId": 22,
     "regionId": 70,
 "marketType": "INGAME"
   },
   {
-    "id": 932,
+    
     "productId": 7008,
     "categoryId": 8028,
     "title": "Full Metal Base Kit - 46",
@@ -6488,13 +6488,13 @@
     "description": "Delivery on your specific server.",
     "price": 97.85,
     "quantityInStock": 20,
-"listingType": "InGameManualTrade",
+"listingType": "INGAMEMANUALTRADE",
     "platformId": 21,
     "regionId": 69,
 "marketType": "INGAME"
   },
   {
-    "id": 933,
+    
     "productId": 7008,
     "categoryId": 8028,
     "title": "Wipe Day Starter Kit - 74",
@@ -6503,13 +6503,13 @@
     "description": "Delivery on your specific server.",
     "price": 19.33,
     "quantityInStock": 33,
-"listingType": "InGameManualTrade",
+"listingType": "INGAMEMANUALTRADE",
     "platformId": 21,
     "regionId": 69,
 "marketType": "INGAME"
   },
   {
-    "id": 934,
+    
     "productId": 7008,
     "categoryId": 8023,
     "title": "Alien Red AK-47 - 53",
@@ -6518,13 +6518,13 @@
     "description": "Exclusive cosmetic skins.",
     "price": 108.57,
     "quantityInStock": 24,
-"listingType": "InGameManualTrade",
+"listingType": "INGAMEMANUALTRADE",
     "platformId": 22,
     "regionId": 70,
 "marketType": "INGAME"
   },
   {
-    "id": 935,
+    
     "productId": 7008,
     "categoryId": 8028,
     "title": "Wipe Day Starter Kit - 47",
@@ -6533,13 +6533,13 @@
     "description": "Delivery on your specific server.",
     "price": 31.52,
     "quantityInStock": 2,
-"listingType": "InGameManualTrade",
+"listingType": "INGAMEMANUALTRADE",
     "platformId": 22,
     "regionId": 69,
 "marketType": "INGAME"
   },
   {
-    "id": 936,
+    
     "productId": 7008,
     "categoryId": 8028,
     "title": "10k Scrap - 80",
@@ -6548,13 +6548,13 @@
     "description": "Delivery on your specific server.",
     "price": 13.83,
     "quantityInStock": 11,
-"listingType": "InGameManualTrade",
+"listingType": "INGAMEMANUALTRADE",
     "platformId": 22,
     "regionId": 70,
 "marketType": "INGAME"
   },
   {
-    "id": 937,
+    
     "productId": 7008,
     "categoryId": 8028,
     "title": "Full Metal Base Kit - 12",
@@ -6563,13 +6563,13 @@
     "description": "Delivery on your specific server.",
     "price": 19.39,
     "quantityInStock": 49,
-"listingType": "InGameManualTrade",
+"listingType": "INGAMEMANUALTRADE",
     "platformId": 22,
     "regionId": 69,
 "marketType": "INGAME"
   },
   {
-    "id": 938,
+    
     "productId": 7008,
     "categoryId": 8028,
     "title": "Wipe Day Starter Kit - 93",
@@ -6578,13 +6578,13 @@
     "description": "Delivery on your specific server.",
     "price": 78.22,
     "quantityInStock": 1,
-"listingType": "InGameManualTrade",
+"listingType": "INGAMEMANUALTRADE",
     "platformId": 22,
     "regionId": 69,
 "marketType": "INGAME"
   },
   {
-    "id": 939,
+    
     "productId": 7008,
     "categoryId": 8023,
     "title": "Alien Red AK-47 - 91",
@@ -6593,13 +6593,13 @@
     "description": "Exclusive cosmetic skins.",
     "price": 19.91,
     "quantityInStock": 10,
-"listingType": "InGameManualTrade",
+"listingType": "INGAMEMANUALTRADE",
     "platformId": 21,
     "regionId": 70,
 "marketType": "INGAME"
   },
   {
-    "id": 940,
+    
     "productId": 7008,
     "categoryId": 8028,
     "title": "Wipe Day Starter Kit - 6",
@@ -6608,13 +6608,13 @@
     "description": "Delivery on your specific server.",
     "price": 134.88,
     "quantityInStock": 3,
-"listingType": "InGameManualTrade",
+"listingType": "INGAMEMANUALTRADE",
     "platformId": 22,
     "regionId": 69,
 "marketType": "INGAME"
   },
   {
-    "id": 941,
+    
     "productId": 7008,
     "categoryId": 8028,
     "title": "10k Scrap - 3",
@@ -6623,13 +6623,13 @@
     "description": "Delivery on your specific server.",
     "price": 104.44,
     "quantityInStock": 8,
-"listingType": "InGameManualTrade",
+"listingType": "INGAMEMANUALTRADE",
     "platformId": 21,
     "regionId": 70,
 "marketType": "INGAME"
   },
   {
-    "id": 942,
+    
     "productId": 7008,
     "categoryId": 8028,
     "title": "10k Scrap - 48",
@@ -6638,13 +6638,13 @@
     "description": "Delivery on your specific server.",
     "price": 98.18,
     "quantityInStock": 25,
-"listingType": "InGameManualTrade",
+"listingType": "INGAMEMANUALTRADE",
     "platformId": 21,
     "regionId": 70,
 "marketType": "INGAME"
   },
   {
-    "id": 943,
+    
     "productId": 7008,
     "categoryId": 8028,
     "title": "Wipe Day Starter Kit - 27",
@@ -6653,13 +6653,13 @@
     "description": "Delivery on your specific server.",
     "price": 67.41,
     "quantityInStock": 20,
-"listingType": "InGameManualTrade",
+"listingType": "INGAMEMANUALTRADE",
     "platformId": 21,
     "regionId": 69,
 "marketType": "INGAME"
   },
   {
-    "id": 944,
+    
     "productId": 7008,
     "categoryId": 8023,
     "title": "Alien Red AK-47 - 51",
@@ -6668,13 +6668,13 @@
     "description": "Exclusive cosmetic skins.",
     "price": 107.49,
     "quantityInStock": 15,
-"listingType": "InGameManualTrade",
+"listingType": "INGAMEMANUALTRADE",
     "platformId": 21,
     "regionId": 70,
 "marketType": "INGAME"
   },
   {
-    "id": 945,
+    
     "productId": 7008,
     "categoryId": 8028,
     "title": "10k Scrap - 35",
@@ -6683,13 +6683,13 @@
     "description": "Delivery on your specific server.",
     "price": 113.42,
     "quantityInStock": 12,
-"listingType": "InGameManualTrade",
+"listingType": "INGAMEMANUALTRADE",
     "platformId": 21,
     "regionId": 70,
 "marketType": "INGAME"
   },
   {
-    "id": 946,
+    
     "productId": 7008,
     "categoryId": 8024,
     "title": "Rust Steam Account - 78",
@@ -6698,13 +6698,13 @@
     "description": "Never EAC banned. Clean IP.",
     "price": 56.34,
     "quantityInStock": 28,
-"listingType": "InGameManualTrade",
+"listingType": "INGAMEMANUALTRADE",
     "platformId": 22,
     "regionId": 70,
 "marketType": "INGAME"
   },
   {
-    "id": 947,
+    
     "productId": 7008,
     "categoryId": 8023,
     "title": "Alien Red AK-47 - 67",
@@ -6713,13 +6713,13 @@
     "description": "Exclusive cosmetic skins.",
     "price": 23.72,
     "quantityInStock": 40,
-"listingType": "InGameManualTrade",
+"listingType": "INGAMEMANUALTRADE",
     "platformId": 21,
     "regionId": 70,
 "marketType": "INGAME"
   },
   {
-    "id": 948,
+    
     "productId": 7008,
     "categoryId": 8024,
     "title": "1k Hours Vet Account - 64",
@@ -6728,13 +6728,13 @@
     "description": "Never EAC banned. Clean IP.",
     "price": 11.89,
     "quantityInStock": 30,
-"listingType": "InGameManualTrade",
+"listingType": "INGAMEMANUALTRADE",
     "platformId": 22,
     "regionId": 69,
 "marketType": "INGAME"
   },
   {
-    "id": 949,
+    
     "productId": 7008,
     "categoryId": 8023,
     "title": "Alien Red AK-47 - 70",
@@ -6743,13 +6743,13 @@
     "description": "Exclusive cosmetic skins.",
     "price": 73.23,
     "quantityInStock": 42,
-"listingType": "InGameManualTrade",
+"listingType": "INGAMEMANUALTRADE",
     "platformId": 21,
     "regionId": 69,
 "marketType": "INGAME"
   },
   {
-    "id": 950,
+    
     "productId": 7008,
     "categoryId": 8024,
     "title": "Fresh Alt Account - 3",
@@ -6758,13 +6758,13 @@
     "description": "Never EAC banned. Clean IP.",
     "price": 73.53,
     "quantityInStock": 43,
-"listingType": "InGameManualTrade",
+"listingType": "INGAMEMANUALTRADE",
     "platformId": 21,
     "regionId": 69,
 "marketType": "INGAME"
   },
   {
-    "id": 951,
+    
     "productId": 7008,
     "categoryId": 8028,
     "title": "Full Metal Base Kit - 58",
@@ -6773,7 +6773,7 @@
     "description": "Delivery on your specific server.",
     "price": 53.46,
     "quantityInStock": 13,
-"listingType": "InGameManualTrade",
+"listingType": "INGAMEMANUALTRADE",
     "platformId": 21,
     "regionId": 69,
 "marketType": "INGAME"

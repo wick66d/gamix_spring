@@ -12,7 +12,6 @@ import java.util.UUID;
 @Getter
 @Setter
 public class ListingSeedDTO {
-    private Long id;
     private Long productId;
     private Long categoryId;
     private UUID sellerId;

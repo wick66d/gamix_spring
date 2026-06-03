@@ -11,6 +11,6 @@ import java.util.UUID;
 
 public record UpdateListingDTO(@Size(min = 3, max = 100)String title, @Size(max = 1000) String description,
                                @Min(value = 0) @Max(value = 1_000_000) BigDecimal price,
-                               Long platformId, Long regionId, @Min(value = 1) int quantityInStock)
+                               Long platformId, Long regionId, @Min(value = 1) Integer quantityInStock)
 {
 }

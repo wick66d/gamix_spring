@@ -2,6 +2,15 @@ logging:
   level:
     org.springframework.security: DEBUG
 
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+  endpoint:
+    health:
+      show-details: always
+
 jwt:
   secret: my-super-secret-key-at-least-32-chars
   access-expiration: 600000
@@ -20,6 +29,7 @@ spring:
       hibernate:
         format_sql: true
     show-sql: true
+
 
   rabbitmq:
     host: localhost

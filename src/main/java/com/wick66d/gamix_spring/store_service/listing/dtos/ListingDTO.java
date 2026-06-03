@@ -8,10 +8,10 @@ import java.math.BigDecimal;
 import java.util.UUID;
 
 public record ListingDTO(Long id, String title, String description, BigDecimal price,
-                        int quantityInStock, Long categoryId, ListingType ListingType,
-                        String categoryName, CategoryType categoryType, Long productId,
+                        int quantityInStock, Long categoryId, String categoryName,
+                         ListingType listingType, CategoryType categoryType, Long productId,
                         UUID sellerId, String sellerName, String productName, MarketType marketType,
-                         Long platformId, Long regionId, String regionName)
+                         Long platformId, String platformName, Long regionId, String regionName)
 {
 
 }

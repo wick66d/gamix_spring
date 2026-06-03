@@ -21,6 +21,11 @@ public class ListingController {
         this.listingService = listingService;
     }
 
+    @GetMapping("/{id}")
+    public ResponseEntity<ListingDTO> getListingById(@PathVariable Long id){
+        return ResponseEntity.ok().body(this.listingService.getById(id));
+    }
+
 
     @PostMapping("/create-listing")
     public ResponseEntity<ListingDTO> createListing(@RequestBody CreateListingDTO dto){

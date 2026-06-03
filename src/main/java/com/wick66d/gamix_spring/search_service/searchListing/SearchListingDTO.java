@@ -8,11 +8,10 @@ import jakarta.persistence.Id;
 import java.math.BigDecimal;
 import java.util.UUID;
 
-public record SearchListingDTO(Long id,String title, String description, UUID sellerId, String sellerName,
-                               Long productId, String productName, Long categoryId,
-                               String categoryName, CategoryType categoryType, MarketType marketType,
-                               BigDecimal price, int quantityInStock, Long platformId, String platformName,
-                               Long regionId, Long regionName,
-                               ListingType listingType)
+public record SearchListingDTO(Long id, Long productId, String productName, Long categoryId, String categoryName,
+                               UUID sellerId, String sellerName, Long platformId, String platformName, Long regionId, String regionName,
+                               String title, String description, BigDecimal price, int quantityInStock, ListingType listingType,
+                               CategoryType categoryType, MarketType marketType
+                               )
 {
 }

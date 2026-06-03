@@ -145,7 +145,6 @@ public class StoreSeeder implements CommandLineRunner {
 
             User seller = userRepository.findById(dto.getSellerId()).orElseThrow();
             Listing listing = new Listing();
-            listing.setId(dto.getId());
             listing.setTitle(dto.getTitle());
             listing.setDescription(dto.getDescription());
             listing.setPrice(dto.getPrice());

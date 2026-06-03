@@ -19,6 +19,7 @@ import java.util.UUID;
 @Entity
 public class Listing {
     @Id
+    @GeneratedValue
     private Long id;
 
     private String title;

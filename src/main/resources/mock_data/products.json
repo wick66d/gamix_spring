@@ -2,7 +2,10 @@
   {
     "id": 7001,
     "name": "World of Warcraft",
-    "keyWords": "wow, blizzard, mmo, gold, warcraft, dragonflight",
+    "marketType": "INGAME",
+    "keywords": [
+      "wow", "blizzard", "mmo", "gold", "warcraft", "dragonflight"
+    ],
     "categories": [
       { "id": 8001, "name": "Gold", "categoryType": "CURRENCY" },
       { "id": 8002, "name": "Boosting", "categoryType": "SERVICE" },
@@ -14,7 +17,8 @@
   {
     "id": 7002,
     "name": "Elden Ring",
-    "keyWords": "elden, souls, fromsoft, runes, malenia, tarnished",
+    "marketType": "INGAME",
+    "keywords": ["elden", "souls", "fromsoft", "runes", "malenia", "tarnished"],
     "categories": [
       { "id": 8005, "name": "Runes", "categoryType": "CURRENCY" },
       { "id": 8006, "name": "Items", "categoryType": "ITEMS" },
@@ -26,7 +30,8 @@
   {
     "id": 7003,
     "name": "Lineage 2",
-    "keyWords": "l2, lineage, adena, ncsoft, interlude",
+    "marketType": "INGAME",
+    "keywords": ["l2", "lineage", "adena", "ncsoft", "interlude"],
     "categories": [
       { "id": 8009, "name": "Adena", "categoryType": "CURRENCY" },
       { "id": 8010, "name": "Items", "categoryType": "ITEMS" },
@@ -37,7 +42,8 @@
   {
     "id": 7004,
     "name": "Counter-Strike 2",
-    "keyWords": "cs2, csgo, valve, skins, knife, steam",
+    "marketType": "INGAME",
+    "keywords": ["cs2", "csgo", "valve", "skins", "knife", "steam"],
     "categories": [
       { "id": 8012, "name": "Skins", "categoryType": "ITEMS" },
       { "id": 8013, "name": "Accounts", "categoryType": "ACCOUNT" },
@@ -48,7 +54,8 @@
   {
     "id": 7005,
     "name": "Cyberpunk 2077",
-    "keyWords": "cyberpunk, cdpr, night city, phantom liberty, gog",
+    "marketType": "INGAME",
+    "keywords": ["cyberpunk", "cdpr", "night city", "phantom liberty", "gog"],
     "categories": [
       { "id": 8015, "name": "Topups", "categoryType": "TOPUPS" },
       { "id": 8016, "name": "Steam Gift", "categoryType": "GAMES" },
@@ -58,7 +65,8 @@
   {
     "id": 7006,
     "name": "GTA V",
-    "keyWords": "gta, rockstar, grand theft auto, shark card, online",
+    "marketType": "INGAME",
+    "keywords": ["gta", "rockstar", "grand theft auto", "shark card", "online"],
     "categories": [
       { "id": 8017, "name": "Shark Cards", "categoryType": "TOPUPS" },
       { "id": 8018, "name": "Accounts", "categoryType": "ACCOUNT" },
@@ -69,7 +77,8 @@
   {
     "id": 7007,
     "name": "Dota 2",
-    "keyWords": "dota, valve, arcana, immortal, steam, moba",
+    "marketType": "INGAME",
+    "keywords": ["dota", "valve", "arcana", "immortal", "steam", "moba"],
     "categories": [
       { "id": 8021, "name": "Items", "categoryType": "ITEMS" },
       { "id": 8022, "name": "Accounts", "categoryType": "ACCOUNT" },
@@ -79,7 +88,8 @@
   {
     "id": 7008,
     "name": "Rust",
-    "keyWords": "rust, facepunch, survival, skin, steam",
+    "marketType": "INGAME",
+    "keywords": ["rust", "facepunch", "survival", "skin", "steam"],
     "categories": [
       { "id": 8023, "name": "Skins", "categoryType": "ITEMS" },
       { "id": 8024, "name": "Accounts", "categoryType": "ACCOUNT" },
@@ -89,7 +99,8 @@
   {
     "id": 7009,
     "name": "Udemy",
-    "keyWords": "udemy, learn, teach",
+    "marketType": "DIGITAL",
+    "keywords": ["udemy", "learn", "teach"],
     "categories": [
       { "id": 8040, "name": "Software", "categoryType": "SOFTWARE" },
       { "id": 8041, "name": "Gift Cards", "categoryType": "GIFTCARDS" },

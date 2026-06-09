@@ -67,7 +67,8 @@ public class StoreSeeder implements CommandLineRunner {
             Product product = new Product();
             product.setId(dto.getId());
             product.setName(dto.getName());
-            product.setKeyWords(dto.getKeyWords());
+            product.setMarketType(dto.getMarketType());
+            product.setKeywords(dto.getKeywords());
             List<Category> categories = dto.getCategories()
                     .stream().map(categorySeedDTO -> {
                         Category category = new Category();

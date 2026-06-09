@@ -1,4 +1,4 @@
-package com.wick66d.gamix_spring.store_service.listing;
+package com.wick66d.gamix_spring.store_service.mapper;
 
 import com.wick66d.gamix_spring.events.ListingCreatedEvent;
 import com.wick66d.gamix_spring.events.ListingUpdatedEvent;

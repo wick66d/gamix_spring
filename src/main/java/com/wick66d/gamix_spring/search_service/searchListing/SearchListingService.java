@@ -1,13 +1,10 @@
 package com.wick66d.gamix_spring.search_service.searchListing;
 
-import com.wick66d.gamix_spring.search_service.SearchMapper;
+import com.wick66d.gamix_spring.global_enums.MarketType;
+import com.wick66d.gamix_spring.search_service.mappers.SearchMapper;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
-import org.springframework.web.bind.annotation.RequestParam;
-
-import java.util.List;
-import java.util.UUID;
 
 @Service
 public class SearchListingService {
@@ -19,8 +16,9 @@ public class SearchListingService {
         this.mapper = mapper;
     }
 
-    public Page<SearchListingDTO> getListingsByCategoryId(Long categoryId, Pageable pageable){
-        return this.searchListingRepository.getSearchListingsByCategoryId(categoryId, pageable).map(mapper::toDto);
+    public Page<SearchListingDTO> getListings(MarketType marketType, Long productId, Long categoryId, Pageable pageable){
+        return this.searchListingRepository.getSearchListingsByMarketTypeAndProductIdAndCategoryId(
+                marketType, productId, categoryId, pageable).map(mapper::toDto);
     }
 
     public SearchListingDTO getListingById(Long id){

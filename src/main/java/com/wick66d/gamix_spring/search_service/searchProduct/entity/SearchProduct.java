@@ -1,6 +1,7 @@
-package com.wick66d.gamix_spring.search_service.catalog;
+package com.wick66d.gamix_spring.search_service.searchProduct.entity;
 
 import com.wick66d.gamix_spring.global_enums.MarketType;
+import com.wick66d.gamix_spring.search_service.searchProduct.searchCategory.SearchCategory;
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
@@ -10,27 +11,23 @@ import org.hibernate.annotations.JdbcTypeCode;
 import org.hibernate.type.SqlTypes;
 
 import java.util.List;
-import java.util.UUID;
+
 @Entity
 @Getter
 @Setter
 @NoArgsConstructor
 @AllArgsConstructor
-public class Catalog {
+public class SearchProduct {
     @Id
-
     private Long id;
-
-    @Column(unique = true)
-    private Long productId;
-
-    private String productName;
-
+    private String name;
     @Enumerated(EnumType.STRING)
     private MarketType marketType;
-
     @JdbcTypeCode(SqlTypes.JSON)
     @Column(columnDefinition = "jsonb")
-    private List<Category> categories;
+    private List<String> keywords;
+    @JdbcTypeCode(SqlTypes.JSON)
+    @Column(columnDefinition = "jsonb")
+    private List<SearchCategory> categories;
 }
 

@@ -1,4 +1,4 @@
-package com.wick66d.gamix_spring.store_service.listing;
+package com.wick66d.gamix_spring.store_service.mapper;
 
 import com.wick66d.gamix_spring.store_service.listing.dtos.CreateListingDTO;
 import com.wick66d.gamix_spring.store_service.listing.dtos.ListingDTO;
@@ -25,4 +25,7 @@ public interface StoreMapper {
     @Mapping(target = "regionId", source = "region.id")
     @Mapping(target = "regionName", source = "region.name")
     ListingDTO toDto(Listing listing);
+
+
+
 }

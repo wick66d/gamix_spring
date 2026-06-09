@@ -1,5 +1,6 @@
 package com.wick66d.gamix_spring.search_service.searchRegion;
 
+import com.wick66d.gamix_spring.global_enums.MarketType;
 import org.springframework.stereotype.Service;
 import org.springframework.web.bind.annotation.RequestParam;
 
@@ -15,4 +16,5 @@ public class SearchRegionService {
     public List<SearchRegion> getActiveRegions(@RequestParam Long productId){
         return this.searchRegionRepository.getSearchRegionByProductId(productId);
     }
+
 }

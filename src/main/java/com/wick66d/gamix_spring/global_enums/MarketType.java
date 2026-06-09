@@ -1,11 +1,15 @@
 package com.wick66d.gamix_spring.global_enums;
 
-import java.util.List;
+import lombok.Getter;
 
+import java.util.List;
+import java.util.Set;
+
+@Getter
 public enum MarketType {
 
     INGAME(
-            List.of(
+            Set.of(
                     CategoryType.ACCOUNT,
                     CategoryType.CURRENCY,
                     CategoryType.ITEMS,
@@ -14,7 +18,7 @@ public enum MarketType {
     ),
 
     DIGITAL(
-            List.of(
+            Set.of(
                     CategoryType.GAMES,
                     CategoryType.SOFTWARE,
                     CategoryType.GIFTCARDS,
@@ -23,19 +27,15 @@ public enum MarketType {
             )
     );
 
-    private final List<CategoryType>
+    private final Set<CategoryType>
             allowedCategories;
 
     MarketType(
-            List<CategoryType>
+            Set<CategoryType>
                     allowedCategories
     ) {
         this.allowedCategories =
                 allowedCategories;
     }
 
-    public List<CategoryType>
-    getAllowedCategories() {
-        return allowedCategories;
-    }
 }

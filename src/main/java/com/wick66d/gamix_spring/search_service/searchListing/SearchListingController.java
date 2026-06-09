@@ -1,11 +1,9 @@
 package com.wick66d.gamix_spring.search_service.searchListing;
 
-import org.mapstruct.Mapper;
+import com.wick66d.gamix_spring.global_enums.MarketType;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.web.bind.annotation.*;
-
-import java.util.UUID;
 
 @RestController
 @RequestMapping("/search")
@@ -17,12 +15,13 @@ public class SearchListingController {
     }
 
     @GetMapping("/listings")
-    public Page<SearchListingDTO> getListingsByCategoryId(@RequestParam Long categoryId, Pageable pageable){
-        return this.searchListingService.getListingsByCategoryId(categoryId, pageable);
+    public Page<SearchListingDTO> getListings(@RequestParam MarketType marketType, @RequestParam Long productId,
+                                              @RequestParam Long categoryId, Pageable pageable){
+        return this.searchListingService.getListings(marketType, productId, categoryId, pageable);
     }
 
     @GetMapping("/listing/{listingId}")
-    public SearchListingDTO getListing(@PathVariable Long listingId){
+    public SearchListingDTO getListingById(@PathVariable Long listingId){
         return this.searchListingService.getListingById(listingId);
     }
 }

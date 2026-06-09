@@ -12,15 +12,25 @@ management:
       show-details: always
 
 jwt:
-  secret: my-super-secret-key-at-least-32-chars
-  access-expiration: 600000
-  refresh-expiration: 2592000000
+  auth:
+    converter:
+      resource-id:
+      principle-attribute:
 
 spring:
+  docker:
+    compose:
+      enabled: false
   datasource:
     url: jdbc:postgresql://localhost:5432/store_db
     username: postgres
     password: postgrespw
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          issuer-uri: http://localhost:8085/realms/gamix
+          jwk-set-uri: http://localhost:8085/realms/gamix/protocol/openid-connect/certs
 
   jpa:
     hibernate:

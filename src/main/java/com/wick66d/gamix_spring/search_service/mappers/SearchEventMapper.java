@@ -1,4 +1,4 @@
-package com.wick66d.gamix_spring.search_service;
+package com.wick66d.gamix_spring.search_service.mappers;
 
 import com.wick66d.gamix_spring.events.ListingCreatedEvent;
 import com.wick66d.gamix_spring.events.ListingUpdatedEvent;

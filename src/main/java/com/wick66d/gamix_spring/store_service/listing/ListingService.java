@@ -33,11 +33,10 @@ public class ListingService {
     private final RegionRepository regionRepository;
     private final StoreMapper mapper;
     private final StoreEventMapper eventMapper;
-    private final ListingEventPublisher publisher;
     private final OutboxService outboxService;
 
     public ListingService(ListingRepository listingRepository, PlatformRepository platformRepository, RegionRepository regionRepository,
-                          ProductRepository productRepository, CategoryRepository categoryRepository, StoreMapper mapper, StoreEventMapper eventMapper, ListingEventPublisher publisher, OutboxService outboxService) {
+                          ProductRepository productRepository, CategoryRepository categoryRepository, StoreMapper mapper, StoreEventMapper eventMapper, OutboxService outboxService) {
         this.listingRepository = listingRepository;
         this.platformRepository = platformRepository;
         this.regionRepository = regionRepository;
@@ -45,7 +44,6 @@ public class ListingService {
         this.categoryRepository = categoryRepository;
         this.mapper = mapper;
         this.eventMapper = eventMapper;
-        this.publisher = publisher;
         this.outboxService = outboxService;
     }
 
@@ -74,12 +72,6 @@ public class ListingService {
         );
 
         return mapper.toDto(listing);
-    }
-
-    public ListingDTO getById(Long id){
-        return mapper
-                .toDto(this.listingRepository.findById(id)
-                        .orElseThrow(() -> new ListingNotFoundException("Listing with specified id not found")));
     }
 
     @Transactional

@@ -15,7 +15,7 @@ public record CategoryDTO(Long id,
         Long productId,
         String productName,
         String name,
-        CategoryType categoryType, Product product, List<Listing> listings)
+        CategoryType categoryType)
 {
 }
 

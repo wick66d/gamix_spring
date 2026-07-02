@@ -1,34 +1,26 @@
 [
   { "id": 1, "name": "PC", "productId": 7001 },
   { "id": 2, "name": "Xbox", "productId": 7001 },
-
   { "id": 3, "name": "PC", "productId": 7002 },
   { "id": 4, "name": "PS5", "productId": 7002 },
   { "id": 5, "name": "PS4", "productId": 7002 },
   { "id": 6, "name": "Xbox Series X", "productId": 7002 },
   { "id": 7, "name": "Steam", "productId": 7002 },
-
   { "id": 8, "name": "PC", "productId": 7003 },
-
   { "id": 9, "name": "Steam", "productId": 7004 },
   { "id": 10, "name": "PC", "productId": 7004 },
-
   { "id": 11, "name": "Steam", "productId": 7005 },
   { "id": 12, "name": "GOG", "productId": 7005 },
   { "id": 13, "name": "Epic Games", "productId": 7005 },
   { "id": 14, "name": "PS5", "productId": 7005 },
   { "id": 15, "name": "Xbox", "productId": 7005 },
-
   { "id": 16, "name": "Steam", "productId": 7006 },
   { "id": 17, "name": "Epic Games", "productId": 7006 },
   { "id": 18, "name": "PS5", "productId": 7006 },
   { "id": 19, "name": "Xbox", "productId": 7006 },
-
   { "id": 20, "name": "Steam", "productId": 7007 },
-
   { "id": 21, "name": "Steam", "productId": 7008 },
   { "id": 22, "name": "PC", "productId": 7008 },
-
   { "id": 23, "name": "Web", "productId": 7009 },
   { "id": 24, "name": "Android", "productId": 7009 },
   { "id": 25, "name": "iOS", "productId": 7009 }

@@ -21,6 +21,10 @@ public class SearchListingService {
                 marketType, productId, categoryId, pageable).map(mapper::toDto);
     }
 
+    public Page<SearchListingDTO> getAllListings(MarketType marketType, Pageable pageable){
+        return this.searchListingRepository.getSearchListingsByMarketType(marketType, pageable).map(mapper::toDto);
+    }
+
     public SearchListingDTO getListingById(Long id){
         var listing = this.searchListingRepository.getSearchListingById(id);
         return mapper.toDto(listing);

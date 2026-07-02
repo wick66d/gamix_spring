@@ -15,6 +15,7 @@ import java.util.UUID;
 @Setter
 public class Category {
     @Id
+    @GeneratedValue
     private Long id;
     private String name;
     @Enumerated(EnumType.STRING)
@@ -22,4 +23,11 @@ public class Category {
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "product_id")
     private Product product;
+
+    public Category(String name, CategoryType type, Product product) {
+    }
+
+    public Category() {
+
+    }
 }

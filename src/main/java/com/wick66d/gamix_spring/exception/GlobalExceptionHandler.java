@@ -22,8 +22,17 @@ public class GlobalExceptionHandler {
         return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(ex.getMessage());
     }
 
+    @ExceptionHandler(DuplicatePlatformException.class)
+    public ResponseEntity<String> handleDuplicatePlatform(DuplicatePlatformException ex){
+        return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(ex.getMessage());
+    }
+
     @ExceptionHandler(RegionNotSupportedException.class)
     public ResponseEntity<String> handleRegionNotSupported(RegionNotSupportedException ex){
+        return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(ex.getMessage());
+    }
+    @ExceptionHandler(DuplicateRegionException.class)
+    public ResponseEntity<String> handleDuplicateRegion(DuplicateRegionException ex){
         return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(ex.getMessage());
     }
 

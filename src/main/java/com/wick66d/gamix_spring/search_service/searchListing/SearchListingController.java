@@ -20,6 +20,11 @@ public class SearchListingController {
         return this.searchListingService.getListings(marketType, productId, categoryId, pageable);
     }
 
+    @GetMapping("/alllistings")
+    public Page<SearchListingDTO> getAllListings(@RequestParam MarketType marketType, Pageable pageable){
+        return this.searchListingService.getAllListings(marketType, pageable);
+    }
+
     @GetMapping("/listing/{listingId}")
     public SearchListingDTO getListingById(@PathVariable Long listingId){
         return this.searchListingService.getListingById(listingId);

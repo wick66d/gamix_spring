@@ -38,6 +38,17 @@ public class OutboxPublisher {
             case "ListingCreatedEvent" -> RabbitMqConfig.LISTING_CREATED_KEY;
             case "ListingUpdatedEvent" -> RabbitMqConfig.LISTING_UPDATED_KEY;
             case "ListingDeletedEvent" -> RabbitMqConfig.LISTING_DELETED_KEY;
+            case "CategoryCreatedEvent" -> RabbitMqConfig.CATEGORY_CREATED_KEY;
+            case "CategoryUpdatedEvent" -> RabbitMqConfig.CATEGORY_UPDATED_KEY;
+            case "CategoryDeletedEvent" -> RabbitMqConfig.CATEGORY_DELETED_KEY;
+            case "PlatformCreatedEvent" -> RabbitMqConfig.PLATFORM_CREATED_KEY;
+            case "PlatformUpdatedEvent" -> RabbitMqConfig.PLATFORM_UPDATED_KEY;
+            case "PlatformDeletedEvent" -> RabbitMqConfig.PLATFORM_DELETED_KEY;
+            case "RegionCreatedEvent" -> RabbitMqConfig.REGION_CREATED_KEY;
+            case "RegionUpdatedEvent" -> RabbitMqConfig.REGION_UPDATED_KEY;
+            case "RegionDeletedEvent" -> RabbitMqConfig.REGION_DELETED_KEY;
+
+
             default -> throw new IllegalArgumentException("Unknown event type : " + eventType);
         };
     }

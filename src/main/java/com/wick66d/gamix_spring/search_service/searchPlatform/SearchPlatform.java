@@ -18,4 +18,5 @@ public class SearchPlatform {
     private Long id;
     private String name;
     private Long productId;
+    private String productName;
 }

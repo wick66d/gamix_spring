@@ -10,6 +10,6 @@ import java.util.UUID;
 @Repository
 public interface SearchListingRepository extends JpaRepository<SearchListing, Long> {
     Page<SearchListing> getSearchListingsByMarketTypeAndProductIdAndCategoryId(MarketType marketType, Long productId, Long categoryId, Pageable pageable);
-
+    Page<SearchListing> getSearchListingsByMarketType(MarketType marketType, Pageable pageable);
     SearchListing getSearchListingById(Long id);
 }

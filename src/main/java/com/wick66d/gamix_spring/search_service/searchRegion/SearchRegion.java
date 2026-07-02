@@ -18,5 +18,5 @@ public class SearchRegion {
     private Long id;
     private String name;
     private Long productId;
-
+    private String productName;
 }

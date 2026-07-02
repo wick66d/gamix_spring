@@ -21,7 +21,9 @@ import tools.jackson.databind.ObjectMapper;
 
 
 import java.io.InputStream;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 
 @Component
@@ -34,6 +36,11 @@ public class StoreSeeder implements CommandLineRunner {
     private final ObjectMapper objectMapper;
     private final ListingRepository listingRepository;
     private final UserRepository userRepository;
+    // seed-label -> persisted entity (real PKs live inside the entities)
+    private final Map<Long, Product> productsBySeedId = new HashMap<>();
+    private final Map<Long, Category> categoriesBySeedId = new HashMap<>();
+    private final Map<Long, Platform> platformsBySeedId = new HashMap<>();
+    private final Map<Long, Region> regionsBySeedId = new HashMap<>();
 
     public StoreSeeder(ProductRepository productRepository, CategoryRepository categoryRepository, PlatformRepository platformRepository, RegionRepository regionRepository, ObjectMapper objectMapper, ListingRepository listingRepository, UserRepository userRepository) {
         this.productRepository = productRepository;
@@ -65,22 +72,22 @@ public class StoreSeeder implements CommandLineRunner {
 
         for(ProductSeedDTO dto : products){
             Product product = new Product();
-            product.setId(dto.getId());
             product.setName(dto.getName());
             product.setMarketType(dto.getMarketType());
             product.setKeywords(dto.getKeywords());
             List<Category> categories = dto.getCategories()
                     .stream().map(categorySeedDTO -> {
                         Category category = new Category();
-                        category.setId(categorySeedDTO.getId());
                         category.setName(categorySeedDTO.getName());
                         category.setCategoryType(categorySeedDTO.getCategoryType());
                         category.setProduct(product);
-
+                        categoriesBySeedId.put(categorySeedDTO.getId(), category);
                         return category;
                     }).toList();
             product.setCategories(categories);
-            productRepository.save(product);
+
+            Product savedProduct = productRepository.save(product);
+            productsBySeedId.put(dto.getId(), savedProduct);
         }
     }
 
@@ -93,10 +100,10 @@ public class StoreSeeder implements CommandLineRunner {
 
         for(PlatformSeedDTO dto : platforms){
             Platform platform = new Platform();
-            platform.setId(dto.getId());
             platform.setName(dto.getName());
-            platform.setProduct(productRepository.findById(dto.getProductId()).orElseThrow());
+            platform.setProduct(productsBySeedId.get(dto.getProductId()));
             platformRepository.save(platform);
+            platformsBySeedId.put(dto.getId(), platform);
         }
     }
 
@@ -108,10 +115,10 @@ public class StoreSeeder implements CommandLineRunner {
 
         for(RegionSeedDTO dto : regions){
             Region region = new Region();
-            region.setId(dto.getId());
             region.setName(dto.getName());
-            region.setProduct(productRepository.findById(dto.getProductId()).orElseThrow());
+            region.setProduct(productsBySeedId.get(dto.getProductId()));
             regionRepository.save(region);
+            regionsBySeedId.put(dto.getId(), region);
         }
     }
 
@@ -139,12 +146,37 @@ public class StoreSeeder implements CommandLineRunner {
         });
 
         for (ListingSeedDTO dto : listings) {
-            Product product = productRepository.findById(dto.getProductId()).orElseThrow();
-            Category category = categoryRepository.findById(dto.getCategoryId()).orElseThrow();
-            Platform platform = platformRepository.findById(dto.getPlatformId()).orElseThrow();
-            Region region = regionRepository.findById(dto.getRegionId()).orElseThrow();
+
+            Platform platform = platformsBySeedId.get(dto.getPlatformId());
+            Region region = regionsBySeedId.get(dto.getRegionId());
+            Product product = productsBySeedId.get(dto.getProductId());
+            Category category = categoriesBySeedId.get(dto.getCategoryId());
+
+            if (product == null) {
+                throw new IllegalStateException("Unknown product seed id " + dto.getProductId() + " for listing " + dto.getTitle());
+            }
+            if (platform == null) {
+                throw new IllegalStateException("Unknown platform seed id " + dto.getPlatformId() + " for listing " + dto.getTitle());
+            }
+            if (region == null) {
+                throw new IllegalStateException("Unknown region seed id " + dto.getRegionId() + " for listing " + dto.getTitle());
+            }
+            if (category == null) {
+                throw new IllegalStateException("Unknown category seed id " + dto.getCategoryId() + " for listing " + dto.getTitle());
+            }
+            if (!platform.getProduct().getId().equals(product.getId())) {
+                throw new IllegalStateException("Platform does not belong to product for listing " + dto.getTitle());
+            }
+            if (!region.getProduct().getId().equals(product.getId())) {
+                throw new IllegalStateException("Region does not belong to product for listing " + dto.getTitle());
+            }
+            if (!category.getProduct().getId().equals(product.getId())) {
+                throw new IllegalStateException("Category does not belong to product for listing " + dto.getTitle());
+            }
 
             User seller = userRepository.findById(dto.getSellerId()).orElseThrow();
+
+
             Listing listing = new Listing();
             listing.setTitle(dto.getTitle());
             listing.setDescription(dto.getDescription());

@@ -26,9 +26,6 @@ public class SecurityConfig {
                         .requestMatchers("/search/**").permitAll()
                         .requestMatchers("/internal/**").permitAll()
                         .requestMatchers("/auth/**").permitAll()
-                        .requestMatchers("/listings/create-listing").hasRole("SELLER")
-                        .requestMatchers("/listings/delete-listing/**").hasRole("ADMIN")
-                        .requestMatchers("/api/v1/user/**").hasRole("USER")
                         .anyRequest().authenticated()).sessionManagement(session -> session
                         .sessionCreationPolicy(SessionCreationPolicy.STATELESS)).oauth2ResourceServer(oauth2 -> oauth2
                         .jwt(jwt -> jwt.jwtAuthenticationConverter(jwtAuthenticationConverter())));

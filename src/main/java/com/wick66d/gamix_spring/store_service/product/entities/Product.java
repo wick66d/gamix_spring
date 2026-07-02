@@ -15,6 +15,7 @@ import java.util.UUID;
 @Setter
 public class Product {
     @Id
+    @GeneratedValue
     private Long id;
     private String name;
     @Enumerated(EnumType.STRING)

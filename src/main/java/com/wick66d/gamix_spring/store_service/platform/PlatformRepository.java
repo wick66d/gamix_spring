@@ -12,4 +12,6 @@ public interface PlatformRepository extends JpaRepository<Platform, Long> {
     // for map to SearchPlatform
     @EntityGraph(attributePaths = "product") //when loading platforms, also load product.
     List<Platform> findAll();
+
+    boolean existsPlatformByName(String name);
 }

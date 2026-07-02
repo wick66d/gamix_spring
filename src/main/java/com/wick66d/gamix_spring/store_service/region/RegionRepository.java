@@ -13,4 +13,6 @@ public interface RegionRepository extends JpaRepository<Region, Long> {
     // for map to SearchRegion
     @EntityGraph(attributePaths = "product") //when loading regions, also load product.
     List<Region> findAll();
+
+    boolean existsRegionByName(String name);
 }

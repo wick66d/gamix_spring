@@ -3,18 +3,10 @@ package com.wick66d.gamix_spring.store_service.platform;
 import com.wick66d.gamix_spring.events.*;
 import com.wick66d.gamix_spring.exception.*;
 import com.wick66d.gamix_spring.rabbitMQ.OutboxService;
-import com.wick66d.gamix_spring.store_service.category.CategoryRepository;
-import com.wick66d.gamix_spring.store_service.category.dtos.CategoryDTO;
-import com.wick66d.gamix_spring.store_service.category.dtos.CreateCategoryDTO;
-import com.wick66d.gamix_spring.store_service.category.entities.Category;
-import com.wick66d.gamix_spring.store_service.listing.dtos.ListingDTO;
-import com.wick66d.gamix_spring.store_service.listing.dtos.UpdateListingDTO;
-import com.wick66d.gamix_spring.store_service.listing.entities.Listing;
 import com.wick66d.gamix_spring.store_service.mapper.StoreEventMapper;
 import com.wick66d.gamix_spring.store_service.mapper.StoreMapper;
 import com.wick66d.gamix_spring.store_service.product.ProductRepository;
 import com.wick66d.gamix_spring.store_service.product.entities.Product;
-import com.wick66d.gamix_spring.store_service.region.Region;
 import jakarta.transaction.Transactional;
 import org.springframework.stereotype.Service;
 

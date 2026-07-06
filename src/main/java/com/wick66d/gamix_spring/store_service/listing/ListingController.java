@@ -1,16 +1,11 @@
 package com.wick66d.gamix_spring.store_service.listing;
 
-import com.wick66d.gamix_spring.store_service.category.CategoryRepository;
 import com.wick66d.gamix_spring.store_service.listing.dtos.CreateListingDTO;
 import com.wick66d.gamix_spring.store_service.listing.dtos.ListingDTO;
 import com.wick66d.gamix_spring.store_service.listing.dtos.UpdateListingDTO;
-import com.wick66d.gamix_spring.store_service.platform.PlatformRepository;
-import com.wick66d.gamix_spring.store_service.product.ProductRepository;
-import com.wick66d.gamix_spring.store_service.region.RegionRepository;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 @RestController

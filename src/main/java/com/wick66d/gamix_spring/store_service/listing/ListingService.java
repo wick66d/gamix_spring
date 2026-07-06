@@ -114,9 +114,9 @@ public class ListingService {
 
     @Transactional
     public void deleteListing(Long id){
-        Listing listing = this.listingRepository
-                .findById(id)
-                .orElseThrow(() -> new ListingNotFoundException("Listing with the specified id was not found."));
+        if(this.listingRepository.findById(id).isEmpty()){
+            throw new ListingNotFoundException("Listing with the specified id was not found.");
+        }
         this.listingRepository.deleteById(id);
         ListingDeletedEvent event = new ListingDeletedEvent(id);
         outboxService.saveEvent(

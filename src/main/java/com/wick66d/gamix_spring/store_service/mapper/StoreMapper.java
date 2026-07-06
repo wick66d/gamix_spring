@@ -1,7 +1,6 @@
 package com.wick66d.gamix_spring.store_service.mapper;
 
 import com.wick66d.gamix_spring.store_service.category.dtos.CategoryDTO;
-import com.wick66d.gamix_spring.store_service.category.dtos.CreateCategoryDTO;
 import com.wick66d.gamix_spring.store_service.category.entities.Category;
 import com.wick66d.gamix_spring.store_service.listing.dtos.CreateListingDTO;
 import com.wick66d.gamix_spring.store_service.listing.dtos.ListingDTO;

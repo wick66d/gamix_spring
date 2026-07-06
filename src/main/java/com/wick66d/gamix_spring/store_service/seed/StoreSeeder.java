@@ -24,13 +24,11 @@ import java.io.InputStream;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.UUID;
 
 @Component
 @Transactional
 public class StoreSeeder implements CommandLineRunner {
     private final ProductRepository productRepository;
-    private final CategoryRepository categoryRepository;
     private final PlatformRepository platformRepository;
     private final RegionRepository regionRepository;
     private final ObjectMapper objectMapper;
@@ -42,9 +40,8 @@ public class StoreSeeder implements CommandLineRunner {
     private final Map<Long, Platform> platformsBySeedId = new HashMap<>();
     private final Map<Long, Region> regionsBySeedId = new HashMap<>();
 
-    public StoreSeeder(ProductRepository productRepository, CategoryRepository categoryRepository, PlatformRepository platformRepository, RegionRepository regionRepository, ObjectMapper objectMapper, ListingRepository listingRepository, UserRepository userRepository) {
+    public StoreSeeder(ProductRepository productRepository, PlatformRepository platformRepository, RegionRepository regionRepository, ObjectMapper objectMapper, ListingRepository listingRepository, UserRepository userRepository) {
         this.productRepository = productRepository;
-        this.categoryRepository = categoryRepository;
         this.platformRepository = platformRepository;
         this.regionRepository = regionRepository;
         this.objectMapper = objectMapper;

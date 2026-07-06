@@ -1,9 +1,7 @@
 package com.wick66d.gamix_spring.search_service.consumers;
 
-import com.wick66d.gamix_spring.events.ListingDeletedEvent;
 import com.wick66d.gamix_spring.events.PlatformDeletedEvent;
 import com.wick66d.gamix_spring.rabbitMQ.RabbitMqConfig;
-import com.wick66d.gamix_spring.search_service.searchListing.SearchListingRepository;
 import com.wick66d.gamix_spring.search_service.searchPlatform.SearchPlatformRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.amqp.rabbit.annotation.RabbitListener;

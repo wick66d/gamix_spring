@@ -51,9 +51,9 @@ public class CategoryService {
 
     @Transactional
     public void deleteCategory(Long id){
-        Category category = this.categoryRepository
-                .findById(id)
-                .orElseThrow(() -> new CategoryMismatchException("Category with the specified id was not found."));
+        if(this.categoryRepository.findById(id).isEmpty()){
+            throw new CategoryMismatchException("Category with the specified id was not found.");
+        }
         this.categoryRepository.deleteById(id);
         CategoryDeletedEvent event = new CategoryDeletedEvent(id);
         outboxService.saveEvent(

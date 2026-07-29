@@ -2,6 +2,7 @@ package com.wick66d.gamix_spring.exception;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.orm.ObjectOptimisticLockingFailureException;
 import org.springframework.web.bind.annotation.ControllerAdvice;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 
@@ -85,6 +86,38 @@ public class GlobalExceptionHandler {
     public ResponseEntity<String> handleUnauthorizedException(UnauthorizedException ex){
         return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(ex.getMessage());
     }
+
+    @ExceptionHandler(QuantityTooLargeException.class)
+    public ResponseEntity<String> handleQuantityTooLarge(QuantityTooLargeException ex){
+        return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(ex.getMessage());
+    }
+
+    @ExceptionHandler(InvalidPurchaseQuantityException.class)
+    public ResponseEntity<String> handleInvalidPurchaseQuantity(InvalidPurchaseQuantityException ex){
+        return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(ex.getMessage());
+    }
+
+    @ExceptionHandler(ListingUnavailableException.class)
+    public ResponseEntity<String> handleListingUnavailableException(ListingUnavailableException ex){
+        return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(ex.getMessage());
+    }
+
+    @ExceptionHandler(SelfPurchaseNotAllowedException.class)
+    public ResponseEntity<String> handleSelfPurchaseNotAllowedException(SelfPurchaseNotAllowedException ex){
+        return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(ex.getMessage());
+    }
+
+    @ExceptionHandler(OrderNotFoundException.class)
+    public ResponseEntity<String> handleOrderNotFoundException(OrderNotFoundException ex){
+        return ResponseEntity.status(HttpStatus.NOT_FOUND).body(ex.getMessage());
+    }
+
+    @ExceptionHandler(ObjectOptimisticLockingFailureException.class)
+    public ResponseEntity<?> handleConcurrentUpdate(){
+        return ResponseEntity.status(HttpStatus.CONFLICT).body("Listing availability changed. Please try again");
+    }
+
+
 
 }
 

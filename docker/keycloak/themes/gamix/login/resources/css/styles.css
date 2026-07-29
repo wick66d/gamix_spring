@@ -1,0 +1,202 @@
+:root {
+    --gamix-bg: #12051f;
+    --gamix-panel: #21172d;
+    --gamix-panel-strong: #2b2138;
+    --gamix-border: #4b3f5c;
+    --gamix-text: #ffffff;
+    --gamix-muted: #b8aec6;
+    --gamix-accent: #00d4ff;
+    --gamix-green: #00b894;
+    --gamix-green-hover: #00a884;
+    --gamix-danger: #ff5c5c;
+}
+
+/* Whole Keycloak page */
+body,
+.login-pf {
+    min-height: 100vh;
+    background:
+            radial-gradient(circle at top, rgba(0, 212, 255, 0.12), transparent 32rem),
+            linear-gradient(180deg, #180725 0%, #08030d 100%);
+    color: var(--gamix-text);
+    font-family: Arial, sans-serif;
+}
+
+/* Main page wrapper */
+.login-pf-page {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 40px 16px;
+}
+
+/* GAMIX title area */
+#kc-header {
+    margin-bottom: 24px;
+}
+
+#kc-header-wrapper {
+    font-size: 30px;
+    font-weight: 800;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: var(--gamix-text);
+}
+
+/* The actual login/register card */
+.card-pf,
+#kc-form-card {
+    width: 100%;
+    max-width: 460px;
+    background: var(--gamix-panel);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-top: 3px solid var(--gamix-accent);
+    border-radius: 8px;
+    padding: 36px 40px;
+    box-shadow: 0 24px 80px rgba(0, 0, 0, 0.45);
+}
+
+/* Page title: Sign in / Register */
+#kc-page-title {
+    margin: 0 0 28px;
+    text-align: center;
+    font-size: 24px;
+    font-weight: 700;
+    color: var(--gamix-text);
+}
+
+/* Form rows */
+.form-group,
+.pf-c-form__group,
+.pf-v5-c-form__group {
+    margin-bottom: 18px;
+}
+
+/* Labels */
+label,
+.pf-c-form__label,
+.pf-v5-c-form__label {
+    display: block;
+    margin-bottom: 8px;
+    color: var(--gamix-text);
+    font-size: 14px;
+    font-weight: 700;
+}
+
+/* Inputs */
+input[type="text"],
+input[type="password"],
+input[type="email"],
+.form-control,
+.pf-c-form-control,
+.pf-v5-c-form-control {
+    width: 100%;
+    min-height: 44px;
+    background: var(--gamix-panel-strong);
+    color: var(--gamix-text);
+    border: 1px solid var(--gamix-border);
+    border-radius: 6px;
+    padding: 10px 12px;
+    font-size: 15px;
+    outline: none;
+    box-sizing: border-box;
+}
+
+/* Input focus */
+input[type="text"]:focus,
+input[type="password"]:focus,
+input[type="email"]:focus,
+.form-control:focus,
+.pf-c-form-control:focus,
+.pf-v5-c-form-control:focus {
+    border-color: var(--gamix-accent);
+    box-shadow: 0 0 0 3px rgba(0, 212, 255, 0.16);
+}
+
+/* Password eye button area */
+.pf-c-input-group,
+.pf-v5-c-input-group {
+    display: flex;
+}
+
+.pf-c-input-group input,
+.pf-v5-c-input-group input {
+    border-top-right-radius: 0;
+    border-bottom-right-radius: 0;
+}
+
+.pf-c-input-group button,
+.pf-v5-c-input-group button,
+#passwordVisibilityToggle {
+    min-width: 46px;
+    background: var(--gamix-panel-strong);
+    color: var(--gamix-text);
+    border: 1px solid var(--gamix-border);
+    border-left: 0;
+    border-radius: 0 6px 6px 0;
+}
+
+/* Main submit button */
+input[type="submit"],
+#kc-login,
+.pf-c-button.pf-m-primary,
+.pf-v5-c-button.pf-m-primary {
+    width: 100%;
+    min-height: 46px;
+    margin-top: 10px;
+    background: var(--gamix-green);
+    color: white;
+    border: none;
+    border-radius: 6px;
+    font-size: 15px;
+    font-weight: 800;
+    cursor: pointer;
+}
+
+input[type="submit"]:hover,
+#kc-login:hover,
+.pf-c-button.pf-m-primary:hover,
+.pf-v5-c-button.pf-m-primary:hover {
+    background: var(--gamix-green-hover);
+}
+
+/* Register/login link section */
+#kc-registration,
+#kc-form-options,
+#kc-info,
+#kc-info-wrapper {
+    margin-top: 24px;
+    text-align: center;
+    color: var(--gamix-muted);
+}
+
+a {
+    color: var(--gamix-accent);
+    text-decoration: none;
+}
+
+a:hover {
+    text-decoration: underline;
+}
+
+/* Error messages */
+.kc-feedback-text,
+.pf-c-alert,
+.pf-v5-c-alert {
+    color: var(--gamix-danger);
+}
+
+/* Mobile */
+@media (max-width: 520px) {
+    .card-pf,
+    #kc-form-card {
+        max-width: none;
+        padding: 28px 20px;
+    }
+
+    #kc-header-wrapper {
+        font-size: 24px;
+    }
+}

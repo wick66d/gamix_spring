@@ -38,10 +38,11 @@ public class OrderServiceTest {
     private ListingRepository listingRepository;
 
     private OrderService orderService;
+    private OrderMapper orderMapper;
 
     @BeforeEach
     void setUp(){
-        orderService = new OrderService(orderRepository, listingRepository);
+        orderService = new OrderService(orderRepository, listingRepository, orderMapper);
     }
 
     @Test
@@ -54,19 +55,19 @@ public class OrderServiceTest {
                 .thenAnswer(invocation -> invocation.getArgument(0));
 
 //        Act
-        Order result = orderService.buyNow(BUYER_ID, 1L, 2L);
+        OrderResponse result = orderService.buyNow(BUYER_ID, 1L, 2L);
 
 //        Assert : order state
-        assertEquals(BUYER_ID, result.getBuyerId());
-        assertEquals(OrderStatus.PENDING_PAYMENT, result.getOrderStatus());
-        assertEquals(PaymentStatus.NOT_STARTED, result.getPaymentStatus());
+        assertEquals(BUYER_ID, result.buyerId());
+        assertEquals(OrderStatus.PENDING_PAYMENT, result.orderStatus());
+        assertEquals(PaymentStatus.NOT_STARTED, result.paymentStatus());
 //        Assert : listing stock
         assertEquals(8L, listing.getQuantityInStock());
 
 //        Assert : immutable item snapshot
-        assertEquals(1L, result.getOrderItem().getListingId());
-        assertEquals(2L, result.getOrderItem().getQuantity());
-        assertEquals(new BigDecimal("20.00"), result.getOrderItem().getLineTotal());
+        assertEquals(1L, result.orderItem().listingId());
+        assertEquals(2L, result.orderItem().quantity());
+        assertEquals(new BigDecimal("20.00"), result.orderItem().lineTotal());
 
 //        Assert : repository interactions
         verify(listingRepository).findById(1L);
@@ -98,7 +99,12 @@ public class OrderServiceTest {
 
         Listing listing = activeListing(8L);
 
-        OrderItem item = new OrderItem(1L, "Test listing", SELLER_ID, "seller", 2L,
+        OrderItem item = new OrderItem(1L, "Test listing",  SELLER_ID, "seller",
+                1L, "World of Warcraft",
+                1L, "PC",
+                1L, "EU",
+                1L, "Gold",
+                2L,
                 new BigDecimal("10.00"), new BigDecimal("20.00"), FulfillmentState.NOT_STARTED);
 
         Order order = new Order();

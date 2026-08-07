@@ -1,5 +1,6 @@
 package com.wick66d.gamix_spring.order;
 
+import com.wick66d.gamix_spring.exception.UnauthorizedException;
 import com.wick66d.gamix_spring.global_enums.Currency;
 import com.wick66d.gamix_spring.global_enums.FulfillmentState;
 import com.wick66d.gamix_spring.global_enums.OrderStatus;
@@ -48,6 +49,8 @@ public class Order {
 
     private Instant createdAt;
     private Instant expiresAt;
+    private Instant paidAt;
+    private Instant deliveredAt;
     private Instant completedAt;
 
     public void assignItem(OrderItem item){
@@ -68,6 +71,55 @@ public class Order {
 
         orderStatus = OrderStatus.EXPIRED;
         fulfillmentStatus = FulfillmentState.CANCELLED;
+    }
+
+    public void markPaymentCaptured(Instant capturedAt){
+        if(orderStatus != OrderStatus.PENDING_PAYMENT || paymentStatus != PaymentStatus.PROCESSING){
+            throw new IllegalStateException("Order is not awaiting payment");
+        }
+
+        paymentStatus = PaymentStatus.CAPTURED;
+        orderStatus = OrderStatus.CONFIRMED;
+        fulfillmentStatus = FulfillmentState.AWAITING_SELLER;
+        paidAt = capturedAt;
+    }
+
+    public void markPaymentFailed(){
+        if(orderStatus != OrderStatus.PENDING_PAYMENT || paymentStatus != PaymentStatus.PROCESSING){
+            throw new IllegalStateException("Order is not awaiting a payment result");
+        }
+
+        paymentStatus = PaymentStatus.FAILED;
+    }
+
+    public void beginPayment(UUID authenticatedBuyerId, Instant now){
+        if(!buyerId.equals(authenticatedBuyerId)){
+            throw new UnauthorizedException("This order belongs to a different buyer");
+        }
+
+        if(orderStatus != OrderStatus.PENDING_PAYMENT){
+            throw new IllegalStateException("Order is not awaiting payment");
+        }
+
+        if(!expiresAt.isAfter(now)){
+            throw new IllegalStateException("Order has expired");
+        }
+
+        if(paymentStatus != PaymentStatus.NOT_STARTED && paymentStatus != PaymentStatus.FAILED){
+            throw new IllegalStateException("A payment is already processing");
+        }
+
+        paymentStatus = PaymentStatus.PROCESSING;
+    }
+
+    public void complete(Instant now){
+        if(orderStatus != OrderStatus.DELIVERED || fulfillmentStatus != FulfillmentState.DELIVERED){
+            throw new IllegalStateException("Only a delivered order can be completed");
+        }
+
+        orderStatus = OrderStatus.COMPLETED;
+        fulfillmentStatus = FulfillmentState.ACCEPTED;
+        completedAt = now;
     }
 
 }

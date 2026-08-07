@@ -1,5 +1,6 @@
 package com.wick66d.gamix_spring.search.searchListing;
 
+import com.wick66d.gamix_spring.global_enums.ListingStatus;
 import com.wick66d.gamix_spring.global_enums.ListingType;
 import com.wick66d.gamix_spring.global_enums.MarketType;
 import com.wick66d.gamix_spring.global_enums.CategoryType;
@@ -37,6 +38,9 @@ public class SearchListing {
 
     private BigDecimal price;
     private int quantityInStock;
+
+    @Enumerated(EnumType.STRING)
+    private ListingStatus status;
 
     @Enumerated(EnumType.STRING)
     private ListingType listingType;

@@ -1,9 +1,11 @@
 package com.wick66d.gamix_spring.order;
 
+import com.wick66d.gamix_spring.events.PaymentCapturedEvent;
 import com.wick66d.gamix_spring.exception.*;
 import com.wick66d.gamix_spring.global_enums.*;
 import com.wick66d.gamix_spring.store.listing.ListingRepository;
 import com.wick66d.gamix_spring.store.listing.entities.Listing;
+import org.springframework.context.event.EventListener;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -18,13 +20,16 @@ public class OrderService {
     private final BigDecimal platformFee = BigDecimal.valueOf(2); //Change later!
     private final OrderRepository orderRepository;
     private final ListingRepository listingRepository;
-    public OrderService(OrderRepository orderRepository, ListingRepository listingRepository) {
+    private final OrderMapper orderMapper;
+    public OrderService(OrderRepository orderRepository, ListingRepository listingRepository, OrderMapper orderMapper) {
         this.orderRepository = orderRepository;
         this.listingRepository = listingRepository;
+        this.orderMapper = orderMapper;
     }
 
     @Transactional
-    public Order buyNow(UUID buyerId, Long listingId, Long quantity) {
+    public OrderResponse buyNow(UUID buyerId, Long listingId, Long quantity) {
+
         Listing listing = getAndValidateListing(listingId, buyerId);
 
         listing.reserveStock(quantity);
@@ -34,7 +39,40 @@ public class OrderService {
 
         Order order = createPendingOrder(listing, quantity, now, expiresAt ,buyerId);
 
-        return orderRepository.save(order);
+        Order savedOrder = orderRepository.save(order);
+
+        return orderMapper.toResponse(savedOrder);
+    }
+
+    @Transactional
+    public PayableOrder beginPayment(UUID orderId, UUID buyerId, Instant now){
+        Order order = orderRepository.findById(orderId)
+                .orElseThrow(() -> new OrderNotFoundException("The specified order has not been found"));
+
+        order.beginPayment(buyerId, now);
+
+        return new PayableOrder(
+                order.getId(),
+                order.getBuyerId(),
+                order.getTotalAmount(),
+                order.getCurrency()
+        );
+    }
+
+    @Transactional
+    public void markPaymentCaptured(UUID orderId, Instant capturedAt){
+        Order order = orderRepository.findById(orderId)
+                .orElseThrow(() -> new OrderNotFoundException("Order hasn't been found"));
+
+        order.markPaymentCaptured(capturedAt);
+    }
+
+    @Transactional
+    public void markPaymentFailed(UUID orderId){
+        Order order = orderRepository.findById(orderId)
+                .orElseThrow(() -> new OrderNotFoundException("Order hasn't been found"));
+
+        order.markPaymentFailed();
     }
 
     @Transactional
@@ -81,6 +119,10 @@ public class OrderService {
         Order order = new Order();
         OrderItem item = new OrderItem(listing.getId(), listing.getTitle(),
                 listing.getSeller().getId(), listing.getSeller().getUsername(),
+                listing.getProduct().getId(), listing.getProduct().getName(),
+                listing.getPlatform().getId(), listing.getPlatform().getName(),
+                listing.getRegion().getId(), listing.getRegion().getName(),
+                listing.getCategory().getId(), listing.getCategory().getName(),
                 quantity, listing.getPrice(),
                 listing.getPrice().multiply(BigDecimal.valueOf(quantity)),
                 FulfillmentState.NOT_STARTED

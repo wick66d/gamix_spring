@@ -38,7 +38,6 @@ public class RabbitMqConfig {
     public static final String REGION_UPDATED_QUEUE = "search.region-updated";
     public static final String REGION_DELETED_KEY = "region.deleted";
     public static final String REGION_DELETED_QUEUE = "search.region-deleted";
-
     @Bean
     public TopicExchange gamixExchange(){
         return new TopicExchange(EXCHANGE);

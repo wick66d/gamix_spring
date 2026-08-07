@@ -1,0 +1,34 @@
+package com.wick66d.gamix_spring.order;
+
+import org.mapstruct.Mapper;
+import org.mapstruct.Mapping;
+
+@Mapper(componentModel = "spring")
+public interface OrderMapper {
+    OrderResponse toResponse(Order order);
+    @Mapping(
+            target = "listingTitle",
+            source = "listingTitleSnapshot"
+    )
+    @Mapping(
+            target = "sellerName",
+            source = "sellerNameSnapshot"
+    )
+    @Mapping(
+            target = "productName",
+            source = "productNameSnapshot"
+    )
+    @Mapping(
+            target = "categoryName",
+            source = "categoryNameSnapshot"
+    )
+    @Mapping(
+            target = "platformName",
+            source = "platformNameSnapshot"
+    )
+    @Mapping(
+            target = "regionName",
+            source = "regionNameSnapshot"
+    )
+    OrderItemResponse toItemResponse(OrderItem orderItem);
+}

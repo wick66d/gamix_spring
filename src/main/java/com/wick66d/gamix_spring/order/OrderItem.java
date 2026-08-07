@@ -32,6 +32,7 @@ public class OrderItem {
     private String regionNameSnapshot;
 
 
+
     private Long quantity;
     private BigDecimal unitPrice;
     private BigDecimal lineTotal;
@@ -43,11 +44,28 @@ public class OrderItem {
     @JoinColumn(name = "order_id", nullable = false, unique = true)
     private Order order;
 
-    public OrderItem(Long listingId, String listingTitleSnapshot, UUID sellerId, String sellerNameSnapshot, Long quantity, BigDecimal unitPrice, BigDecimal lineTotal, FulfillmentState fulfillmentState) {
+    public OrderItem(Long listingId, String listingTitleSnapshot,
+                     UUID sellerId, String sellerNameSnapshot,
+                     Long productId, String productNameSnapshot,
+                     Long platformId, String platformNameSnapshot,
+                     Long regionId, String regionNameSnapshot,
+                     Long categoryId, String categoryNameSnapshot,
+                     Long quantity, BigDecimal unitPrice, BigDecimal lineTotal, FulfillmentState fulfillmentState) {
         this.listingId = listingId;
         this.listingTitleSnapshot = listingTitleSnapshot;
+
         this.sellerId = sellerId;
         this.sellerNameSnapshot = sellerNameSnapshot;
+
+        this.productId = productId;
+        this.productNameSnapshot = productNameSnapshot;
+        this.platformId = platformId;
+        this.platformNameSnapshot = platformNameSnapshot;
+        this.regionId = regionId;
+        this.regionNameSnapshot = regionNameSnapshot;
+        this.categoryId = categoryId;
+        this.categoryNameSnapshot = categoryNameSnapshot;
+
         this.quantity = quantity;
         this.unitPrice = unitPrice;
         this.lineTotal = lineTotal;

@@ -1,0 +1,27 @@
+package com.wick66d.gamix_spring.payment;
+
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
+import org.springframework.stereotype.Component;
+
+import java.util.UUID;
+
+@Component
+@ConditionalOnProperty(name = "gamix.payment.provider", havingValue = "mock")
+public class MockPaymentGateway implements PaymentGateway {
+
+    @Override
+    public String providerName(){
+        return "MOCK";
+    }
+
+    @Override
+    public PaymentGatewaySession createSession(PaymentGatewayRequest request) {
+        String providerPaymentId = "mock_" + UUID.randomUUID();
+
+        String checkoutUrl = "/payments/mock/checkout/" + providerPaymentId;
+
+        return new PaymentGatewaySession(providerPaymentId, checkoutUrl);
+    }
+
+
+}

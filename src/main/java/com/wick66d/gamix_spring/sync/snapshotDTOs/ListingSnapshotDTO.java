@@ -1,6 +1,7 @@
 package com.wick66d.gamix_spring.sync.snapshotDTOs;
 
 import com.wick66d.gamix_spring.global_enums.CategoryType;
+import com.wick66d.gamix_spring.global_enums.ListingStatus;
 import com.wick66d.gamix_spring.global_enums.ListingType;
 import com.wick66d.gamix_spring.global_enums.MarketType;
 
@@ -24,6 +25,7 @@ public record ListingSnapshotDTO(
         BigDecimal price,
         Integer quantityInStock,
         ListingType listingType,
+        ListingStatus status,
         CategoryType categoryType,
         MarketType marketType
 )

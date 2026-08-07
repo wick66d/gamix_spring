@@ -13,6 +13,7 @@ import com.wick66d.gamix_spring.store.region.Region;
 import com.wick66d.gamix_spring.store.region.RegionRepository;
 import jakarta.transaction.Transactional;
 import org.springframework.boot.CommandLineRunner;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.core.io.ClassPathResource;
 import org.springframework.stereotype.Component;
 import tools.jackson.core.type.TypeReference;
@@ -25,6 +26,11 @@ import java.util.List;
 import java.util.Map;
 
 @Component
+@ConditionalOnProperty(
+        name = "gamix.store.seeding.enabled",
+        havingValue = "true",
+        matchIfMissing = true
+)
 @Transactional
 public class StoreSeeder implements CommandLineRunner {
     private final ProductRepository productRepository;
@@ -186,6 +192,8 @@ public class StoreSeeder implements CommandLineRunner {
             listing.setPlatform(platform);
             listing.setRegion(region);
             listing.setSeller(seller);
+            listing.setStatus(dto.getStatus());
+            listing.setMinimumQuantity(dto.getMinimumQuantity());
 
             listingRepository.save(listing);
         }

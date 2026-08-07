@@ -1,5 +1,6 @@
 package com.wick66d.gamix_spring.store.seed;
 
+import com.wick66d.gamix_spring.global_enums.ListingStatus;
 import com.wick66d.gamix_spring.global_enums.ListingType;
 import com.wick66d.gamix_spring.global_enums.MarketType;
 import jakarta.persistence.EnumType;
@@ -26,5 +27,7 @@ public class ListingSeedDTO {
     private ListingType listingType;
     @Enumerated(EnumType.STRING)
     private MarketType marketType;
-
+    @Enumerated(EnumType.STRING)
+    private ListingStatus status;
+    private Integer minimumQuantity;
 }

@@ -1,6 +1,7 @@
 package com.wick66d.gamix_spring.events;
 
 import com.wick66d.gamix_spring.global_enums.CategoryType;
+import com.wick66d.gamix_spring.global_enums.ListingStatus;
 import com.wick66d.gamix_spring.global_enums.ListingType;
 import com.wick66d.gamix_spring.global_enums.MarketType;
 
@@ -19,6 +20,7 @@ public record ListingCreatedEvent(
         String description,
         BigDecimal price,
         Integer quantityInStock,
+        ListingStatus status,
         ListingType listingType,
         CategoryType categoryType,
         MarketType marketType,

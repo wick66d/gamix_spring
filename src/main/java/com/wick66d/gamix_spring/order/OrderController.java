@@ -18,19 +18,21 @@ public class OrderController {
     }
 
     @PostMapping("/buy-now")
-    public ResponseEntity<Order> buyNow(@AuthenticationPrincipal Jwt jwt, @Valid @RequestBody BuyNowRequest request){
+    public ResponseEntity<OrderResponse> buyNow(@AuthenticationPrincipal Jwt jwt, @Valid @RequestBody BuyNowRequest request){
         UUID buyerId = UUID.fromString(jwt.getSubject());
 
-        return ResponseEntity.ok(this.orderService.buyNow(buyerId, request.listingId(), request.quantity()));
+        return ResponseEntity.ok(orderService.buyNow(buyerId, request.listingId(), request.quantity()));
     }
 
-    @GetMapping("{orderId}")
-    public ResponseEntity<Order> getOrder(){
-        return ResponseEntity.ok(new Order());
-    }
+
 
     @GetMapping("/my-purchases")
     public ResponseEntity<Order> myPurchases(){
+        return ResponseEntity.ok(new Order());
+    }
+
+    @GetMapping("/{orderId}")
+    public ResponseEntity<Order> getOrder(@PathVariable UUID orderId){
         return ResponseEntity.ok(new Order());
     }
 

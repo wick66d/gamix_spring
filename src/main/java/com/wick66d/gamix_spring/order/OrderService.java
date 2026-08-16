@@ -1,11 +1,11 @@
 package com.wick66d.gamix_spring.order;
 
-import com.wick66d.gamix_spring.events.PaymentCapturedEvent;
 import com.wick66d.gamix_spring.exception.*;
 import com.wick66d.gamix_spring.global_enums.*;
 import com.wick66d.gamix_spring.store.listing.ListingRepository;
 import com.wick66d.gamix_spring.store.listing.entities.Listing;
-import org.springframework.context.event.EventListener;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -27,6 +27,7 @@ public class OrderService {
         this.orderMapper = orderMapper;
     }
 
+//    reserve stock for a listing and create a pending order with an expiration of 15mins.
     @Transactional
     public OrderResponse buyNow(UUID buyerId, Long listingId, Long quantity) {
 
@@ -44,6 +45,7 @@ public class OrderService {
         return orderMapper.toResponse(savedOrder);
     }
 
+//    begin payment of a reserved order
     @Transactional
     public PayableOrder beginPayment(UUID orderId, UUID buyerId, Instant now){
         Order order = orderRepository.findById(orderId)
@@ -59,6 +61,71 @@ public class OrderService {
         );
     }
 
+    public OrderResponse getBuyerOrder(UUID orderId, UUID buyerId){
+        Order order = orderRepository.findByIdAndBuyerId(orderId, buyerId)
+                .orElseThrow(() -> new OrderNotFoundException("The specified order has not been found"));
+
+        return orderMapper.toResponse(order);
+    }
+
+    public OrderResponse getSellerOrder(UUID orderId, UUID sellerId){
+        Order order = orderRepository.findByOrderItem_SellerIdAndId(sellerId, orderId)
+                .orElseThrow(() -> new OrderNotFoundException("The specified order has not been found"));
+
+        return orderMapper.toResponse(order);
+    }
+
+//  when payment is done - order is confirmed, seller part - to start fulfillment of the order that was paid for.
+    @Transactional
+    public void startFulfillment(UUID orderId, UUID sellerId){
+        Order order = orderRepository.findById(orderId)
+                .orElseThrow(() -> new OrderNotFoundException("Order hasn't been found"));
+        if(sellerId.equals(order.getOrderItem().getSellerId())) {
+            order.startFulfillment();
+        } else throw new IllegalStateException("Only the seller can fulfill his listing");
+    }
+
+//  used to mark an order as delivered
+    @Transactional
+    public void deliverOrder(UUID orderId, UUID sellerId){
+        Order order = orderRepository.findById(orderId)
+                .orElseThrow(() -> new OrderNotFoundException("Order hasn't been found"));
+        if(sellerId.equals(order.getOrderItem().getSellerId())) {
+            order.deliver(Instant.now());
+        } else throw new UnauthorizedException("Only seller can deliver order");
+    }
+
+//  used to complete a delivered order
+    @Transactional
+    public void confirmDelivery(UUID orderId, UUID buyerId, Instant now){
+        Order order = orderRepository.findById(orderId)
+                .orElseThrow(() -> new OrderNotFoundException("Order hasn't been found"));
+        if(buyerId.equals(order.getBuyerId())){
+            if(order.getOrderStatus() == OrderStatus.DELIVERED
+                    && order.getFulfillmentStatus() == FulfillmentState.DELIVERED){
+                order.complete(now);
+            } else throw new IllegalStateException("Only delivered orders can be confirmed.");
+        } else throw new IllegalStateException("Only the buyer can confirm the delivered order.");
+    }
+
+    public Page<OrderResponse> getMyPurchases(UUID buyerId, Pageable pageable){
+       return orderRepository.findByBuyerIdOrderByCreatedAtDesc(buyerId, pageable)
+               .map(orderMapper::toResponse);
+    }
+
+    public Page<OrderResponse> getMySales(UUID sellerId, Pageable pageable){
+        return orderRepository.findByOrderItem_SellerIdAndFulfillmentStatusAndOrderStatusOrderByCreatedAtDesc(sellerId, FulfillmentState.ACCEPTED, OrderStatus.COMPLETED ,pageable)
+                .map(orderMapper::toResponse);
+    }
+
+    public Page<OrderResponse> getAwaitingSellerFulfillmentSales(UUID sellerId, Pageable pageable){
+        return orderRepository.findByOrderItem_SellerIdAndFulfillmentStatusAndOrderStatusOrderByCreatedAtDesc(sellerId, FulfillmentState.AWAITING_SELLER, OrderStatus.IN_FULFILLMENT, pageable)
+                .map(orderMapper::toResponse);
+    }
+
+//    EVENT HANDLER METHODS
+
+//    marks an order payment as accepted - event handler method
     @Transactional
     public void markPaymentCaptured(UUID orderId, Instant capturedAt){
         Order order = orderRepository.findById(orderId)
@@ -67,6 +134,7 @@ public class OrderService {
         order.markPaymentCaptured(capturedAt);
     }
 
+//    marks an order payment as failed - event handler method
     @Transactional
     public void markPaymentFailed(UUID orderId){
         Order order = orderRepository.findById(orderId)
@@ -74,7 +142,8 @@ public class OrderService {
 
         order.markPaymentFailed();
     }
-
+//    OrderExpirationJob.java METHODS
+//    Used to expire expired orders
     @Transactional
     public void expire(Instant now, UUID id){
         Order order = orderRepository.findById(id)
@@ -93,6 +162,18 @@ public class OrderService {
         order.markExpired(now);
     }
 
+    //  Method to find expired orders and expire them.
+    public List<UUID> findExpiredOrders(Instant now){
+        return this.orderRepository.findTop100ByOrderStatusAndExpiresAtLessThanEqualOrderByExpiresAtAsc(OrderStatus.PENDING_PAYMENT, now)
+                .stream()
+                .map(Order::getId)
+                .toList();
+    }
+
+//  HELPER METHODS
+
+//    For buyNow() methods :
+//    validates listing if available to buynow()
     private Listing getAndValidateListing(Long listingId, UUID buyerId){
         Listing listing = this.listingRepository.findById(listingId)
                 .orElseThrow(() -> new ListingNotFoundException("Listing is not found"));
@@ -108,13 +189,7 @@ public class OrderService {
         return listing;
     }
 
-    public List<UUID> findExpiredOrders(Instant now){
-        return this.orderRepository.findTop100ByOrderStatusAndExpiresAtLessThanEqualOrderByExpiresAtAsc(OrderStatus.PENDING_PAYMENT, now)
-                .stream()
-                .map(Order::getId)
-                .toList();
-    }
-
+    //    Creates a pending order for buyNow() method
     private Order createPendingOrder(Listing listing, Long quantity, Instant now, Instant expiresAt, UUID buyerId){
         Order order = new Order();
         OrderItem item = new OrderItem(listing.getId(), listing.getTitle(),
@@ -124,8 +199,7 @@ public class OrderService {
                 listing.getRegion().getId(), listing.getRegion().getName(),
                 listing.getCategory().getId(), listing.getCategory().getName(),
                 quantity, listing.getPrice(),
-                listing.getPrice().multiply(BigDecimal.valueOf(quantity)),
-                FulfillmentState.NOT_STARTED
+                listing.getPrice().multiply(BigDecimal.valueOf(quantity))
         );
         order.setBuyerId(buyerId);
         order.setOrderStatus(OrderStatus.PENDING_PAYMENT);
@@ -141,4 +215,6 @@ public class OrderService {
 
         return order;
     }
+
+
 }

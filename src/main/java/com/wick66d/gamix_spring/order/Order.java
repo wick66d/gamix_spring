@@ -58,6 +58,8 @@ public class Order {
         item.setOrder(this);
     }
 
+
+
     public boolean canExpireAt(Instant now){
         return orderStatus == OrderStatus.PENDING_PAYMENT &&
                 paymentStatus != PaymentStatus.CAPTURED &&
@@ -112,6 +114,24 @@ public class Order {
         paymentStatus = PaymentStatus.PROCESSING;
     }
 
+    public void startFulfillment(){
+        if(paymentStatus == PaymentStatus.CAPTURED && orderStatus == OrderStatus.CONFIRMED
+                && fulfillmentStatus == FulfillmentState.AWAITING_SELLER){
+            orderStatus = OrderStatus.IN_FULFILLMENT;
+            fulfillmentStatus = FulfillmentState.IN_PROGRESS;
+        } else throw new IllegalStateException("Only confirmed orders can be fulfilled");
+    }
+
+    public void deliver(Instant now){
+        if(orderStatus == OrderStatus.IN_FULFILLMENT
+                && fulfillmentStatus == FulfillmentState.IN_PROGRESS){
+            orderStatus = OrderStatus.DELIVERED;
+            fulfillmentStatus = FulfillmentState.DELIVERED;
+            deliveredAt = now;
+        } else throw new IllegalStateException("Only confirmed orders can be fulfilled");
+    }
+
+
     public void complete(Instant now){
         if(orderStatus != OrderStatus.DELIVERED || fulfillmentStatus != FulfillmentState.DELIVERED){
             throw new IllegalStateException("Only a delivered order can be completed");
@@ -121,6 +141,7 @@ public class Order {
         fulfillmentStatus = FulfillmentState.ACCEPTED;
         completedAt = now;
     }
+
 
 }
 

@@ -105,7 +105,7 @@ public class OrderServiceTest {
                 1L, "EU",
                 1L, "Gold",
                 2L,
-                new BigDecimal("10.00"), new BigDecimal("20.00"), FulfillmentState.NOT_STARTED);
+                new BigDecimal("10.00"), new BigDecimal("20.00"));
 
         Order order = new Order();
         order.setOrderStatus(OrderStatus.PENDING_PAYMENT);

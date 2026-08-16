@@ -1,6 +1,5 @@
 package com.wick66d.gamix_spring.order;
 
-import com.wick66d.gamix_spring.global_enums.FulfillmentState;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
@@ -37,8 +36,7 @@ public class OrderItem {
     private BigDecimal unitPrice;
     private BigDecimal lineTotal;
 
-    @Enumerated(EnumType.STRING)
-    private FulfillmentState fulfillmentState;
+
 
     @OneToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "order_id", nullable = false, unique = true)
@@ -50,7 +48,7 @@ public class OrderItem {
                      Long platformId, String platformNameSnapshot,
                      Long regionId, String regionNameSnapshot,
                      Long categoryId, String categoryNameSnapshot,
-                     Long quantity, BigDecimal unitPrice, BigDecimal lineTotal, FulfillmentState fulfillmentState) {
+                     Long quantity, BigDecimal unitPrice, BigDecimal lineTotal) {
         this.listingId = listingId;
         this.listingTitleSnapshot = listingTitleSnapshot;
 
@@ -69,7 +67,6 @@ public class OrderItem {
         this.quantity = quantity;
         this.unitPrice = unitPrice;
         this.lineTotal = lineTotal;
-        this.fulfillmentState = fulfillmentState;
     }
 
     public OrderItem() {

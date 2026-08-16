@@ -3,6 +3,7 @@ package com.wick66d.gamix_spring.order;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
 
+
 @Mapper(componentModel = "spring")
 public interface OrderMapper {
     OrderResponse toResponse(Order order);

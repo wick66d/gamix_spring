@@ -119,7 +119,7 @@ public class OrderService {
     }
 
     public Page<OrderResponse> getAwaitingSellerFulfillmentSales(UUID sellerId, Pageable pageable){
-        return orderRepository.findByOrderItem_SellerIdAndFulfillmentStatusAndOrderStatusOrderByCreatedAtDesc(sellerId, FulfillmentState.AWAITING_SELLER, OrderStatus.IN_FULFILLMENT, pageable)
+        return orderRepository.findByOrderItem_SellerIdAndFulfillmentStatusAndOrderStatusOrderByCreatedAtDesc(sellerId, FulfillmentState.AWAITING_SELLER, OrderStatus.CONFIRMED, pageable)
                 .map(orderMapper::toResponse);
     }
 

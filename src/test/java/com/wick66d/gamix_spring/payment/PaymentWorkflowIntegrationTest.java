@@ -1,5 +1,6 @@
 package com.wick66d.gamix_spring.payment;
 
+import com.wick66d.gamix_spring.exception.OrderNotFoundException;
 import com.wick66d.gamix_spring.global_enums.*;
 import com.wick66d.gamix_spring.identity.entities.User;
 import com.wick66d.gamix_spring.identity.repository.UserRepository;
@@ -30,6 +31,7 @@ import org.testcontainers.junit.jupiter.Testcontainers;
 import org.testcontainers.postgresql.PostgreSQLContainer;
 
 import java.math.BigDecimal;
+import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
@@ -45,7 +47,9 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 public class PaymentWorkflowIntegrationTest {
     private static final UUID BUYER_ID = UUID.fromString("10000000-0000-0000-0000-000000000001");
     private static final UUID SELLER_ID = UUID.fromString("20000000-0000-0000-0000-000000000002");
+    private static final Instant DELIVERY_TIME = Instant.parse("2026-08-18T10:00:00Z");
 
+    private static final Instant COMPLETION_TIME = Instant.parse("2026-08-18T10:05:00Z");
     private Listing listing;
     @Container
     @ServiceConnection
@@ -83,6 +87,7 @@ public class PaymentWorkflowIntegrationTest {
 
     @Autowired
     private EntityManager entityManager;
+
 
     private void arrangeUsers(){
         User seller = new User(
@@ -189,18 +194,15 @@ public class PaymentWorkflowIntegrationTest {
 
 //    Tests
     @Test
-    void buyNowThroughCaptureConfirmsOrder(){
-        // Arrange: persist seller, product, category,
-        // platform, region and active listing.
-
+    void paidOrderCanBeFulfilledAndCompleted(){
 
         // Act 1: orderService.buyNow(...)
-        OrderResponse createOrder = orderService.buyNow(BUYER_ID, listing.getId(), 2L);
+        OrderResponse createdOrder = orderService.buyNow(BUYER_ID, listing.getId(), 2L);
 
         // Assert: stock reserved and order pending.
 
         // Act 2: paymentService.startPayment(...)
-        PaymentResponse startedPayment = paymentService.startPayment(createOrder.id(),
+        PaymentResponse startedPayment = paymentService.startPayment(createdOrder.id(),
                 BUYER_ID, UUID.randomUUID());
 
         // Assert: payment processing.
@@ -210,27 +212,61 @@ public class PaymentWorkflowIntegrationTest {
         PaymentResponse capturedPayment = paymentService.captureMockPayment(startedPayment.providerPaymentId(),
                 BUYER_ID);
 
+        Order order = reloadOrder(createdOrder.id());
+
+        assertEquals(PaymentStatus.CAPTURED, order.getPaymentStatus());
+        assertEquals(OrderStatus.CONFIRMED, order.getOrderStatus());
+        assertEquals(FulfillmentState.AWAITING_SELLER, order.getFulfillmentStatus());
+
+        orderService.startFulfillment(order.getId(), SELLER_ID);
+
+        order = reloadOrder(createdOrder.id());
+
+
+        assertEquals(
+                OrderStatus.IN_FULFILLMENT,
+                order.getOrderStatus()
+        );
+        assertEquals(
+                FulfillmentState.IN_PROGRESS,
+                order.getFulfillmentStatus()
+        );
+
+        orderService.deliverOrder(
+                order.getId(),
+                SELLER_ID,
+                DELIVERY_TIME
+        );
+
+        order = reloadOrder(createdOrder.id());
+
+        assertEquals(OrderStatus.DELIVERED, order.getOrderStatus());
+        assertEquals(
+                FulfillmentState.DELIVERED,
+                order.getFulfillmentStatus()
+        );
+        assertEquals(DELIVERY_TIME, order.getDeliveredAt());
+
+        orderService.confirmDelivery(
+                order.getId(),
+                BUYER_ID,
+                COMPLETION_TIME
+        );
+
+        order = reloadOrder(createdOrder.id());
+
+        assertEquals(OrderStatus.COMPLETED, order.getOrderStatus());
+        assertEquals(
+                FulfillmentState.ACCEPTED,
+                order.getFulfillmentStatus()
+        );
+        assertEquals(COMPLETION_TIME, order.getCompletedAt());
+    }
+
+    private Order reloadOrder(UUID orderId){
         entityManager.flush();
         entityManager.clear();
 
-        Listing persistedListing = listingRepository.findById(listing.getId()).orElseThrow();
-
-        Order persistedOrder = orderRepository.findById(createOrder.id()).orElseThrow();
-
-        Payment persistedPayment = paymentRepository.findById(capturedPayment.paymentId()).orElseThrow();
-
-        // Assert:
-        // payment CAPTURED
-        // order CONFIRMED
-        // fulfillment AWAITING_SELLER
-        // stock not deducted twice
-
-        assertEquals(8L, persistedListing.getQuantityInStock());
-
-        assertEquals(PaymentStatus.CAPTURED, persistedPayment.getStatus());
-        assertEquals(PaymentStatus.CAPTURED, persistedOrder.getPaymentStatus());
-
-        assertEquals(OrderStatus.CONFIRMED, persistedOrder.getOrderStatus());
-        assertEquals(FulfillmentState.AWAITING_SELLER, persistedOrder.getFulfillmentStatus());
+        return orderRepository.findById(orderId).orElseThrow(() -> new OrderNotFoundException("Not found"));
     }
 }

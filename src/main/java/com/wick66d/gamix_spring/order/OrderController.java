@@ -77,10 +77,10 @@ public class OrderController {
         orderService.deliverOrder(orderId, sellerId);
         return ResponseEntity.ok("Starting delivery");
     }
-    @PostMapping("/{orderId}/delivery/confirm")
-    public ResponseEntity<?> confirmDelivery(@AuthenticationPrincipal Jwt jwt, @PathVariable UUID orderId){
+    @PostMapping("/{orderId}/confirm")
+    public ResponseEntity<?> confirmOrder(@AuthenticationPrincipal Jwt jwt, @PathVariable UUID orderId){
         UUID buyerId = UUID.fromString(jwt.getSubject());
-        orderService.confirmDelivery(orderId, buyerId, Instant.now());
+        orderService.confirmOrder(orderId, buyerId, Instant.now());
         return ResponseEntity.ok("Confirmed delivery");
     }
 

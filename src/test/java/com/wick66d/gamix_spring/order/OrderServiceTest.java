@@ -6,11 +6,16 @@ import com.wick66d.gamix_spring.global_enums.ListingStatus;
 import com.wick66d.gamix_spring.global_enums.OrderStatus;
 import com.wick66d.gamix_spring.global_enums.PaymentStatus;
 import com.wick66d.gamix_spring.identity.entities.User;
+import com.wick66d.gamix_spring.store.category.entities.Category;
 import com.wick66d.gamix_spring.store.listing.ListingRepository;
 import com.wick66d.gamix_spring.store.listing.entities.Listing;
+import com.wick66d.gamix_spring.store.platform.Platform;
+import com.wick66d.gamix_spring.store.product.entities.Product;
+import com.wick66d.gamix_spring.store.region.Region;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.mapstruct.factory.Mappers;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
@@ -38,10 +43,11 @@ public class OrderServiceTest {
     private ListingRepository listingRepository;
 
     private OrderService orderService;
-    private OrderMapper orderMapper;
 
     @BeforeEach
     void setUp(){
+        OrderMapper orderMapper = Mappers.getMapper(OrderMapper.class);
+
         orderService = new OrderService(orderRepository, listingRepository, orderMapper);
     }
 
@@ -156,6 +162,25 @@ public class OrderServiceTest {
     private Listing activeListing(long stock){
         User seller = new User(SELLER_ID, "seller@example.com", "seller", "unused-test-hash");
 
+        Product product = new Product();
+        product.setId(10L);
+        product.setName("World of Warcraft");
+
+        Platform platform = new Platform();
+        platform.setId(20L);
+        platform.setName("PC");
+        platform.setProduct(product);
+
+        Region region = new Region();
+        region.setId(30L);
+        region.setName("EU");
+        region.setProduct(product);
+
+        Category category = new Category();
+        category.setId(40L);
+        category.setName("Gold");
+        category.setProduct(product);
+
         Listing listing = new Listing();
         listing.setId(1L);
         listing.setTitle("Test listing");
@@ -165,6 +190,12 @@ public class OrderServiceTest {
         listing.setStatus(ListingStatus.ACTIVE);
         listing.setSeller(seller);
 
+        listing.setProduct(product);
+        listing.setPlatform(platform);
+        listing.setRegion(region);
+        listing.setCategory(category);
+
         return listing;
+
     }
 }

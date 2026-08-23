@@ -8,10 +8,7 @@ import org.testcontainers.junit.jupiter.Testcontainers;
 import org.testcontainers.postgresql.PostgreSQLContainer;
 
 @Testcontainers
-@SpringBootTest(properties = {
-        "gamix.store.seeding.enabled=false",
-        "gamix.search.startup-sync.enabled=false"
-})
+@SpringBootTest
 class GamixSpringApplicationTests {
     @Container
     @ServiceConnection

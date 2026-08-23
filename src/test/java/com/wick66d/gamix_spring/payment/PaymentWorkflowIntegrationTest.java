@@ -38,9 +38,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 
 
 @Testcontainers
-@SpringBootTest(properties = {"gamix.payment.provider=mock",
-        "gamix.store.seeding.enabled=false"}
-    )
+@SpringBootTest
 @Transactional
 public class PaymentWorkflowIntegrationTest {
     private static final UUID BUYER_ID = UUID.fromString("10000000-0000-0000-0000-000000000001");

@@ -29,7 +29,7 @@ import java.util.Map;
 @ConditionalOnProperty(
         name = "gamix.store.seeding.enabled",
         havingValue = "true",
-        matchIfMissing = true
+        matchIfMissing = false
 )
 @Transactional
 public class StoreSeeder implements CommandLineRunner {

@@ -1,0 +1,10 @@
+gamix:
+  store:
+    seeding:
+      enabled: true
+
+spring:
+  datasource:
+    url: jdbc:postgresql://localhost:5432/store_db_flyway
+    username: postgres
+    password: postgrespw

@@ -24,11 +24,20 @@ spring:
 
   jpa:
     hibernate:
-      ddl-auto: update
+      ddl-auto: validate
     properties:
       hibernate:
         format_sql: true
     show-sql: true
+
+  flyway:
+    enabled: true
+    locations: classpath:db/migration
+
+gamix:
+  store:
+    seeding:
+      enabled: false
 
 
   rabbitmq:

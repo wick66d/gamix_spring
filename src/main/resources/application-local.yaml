@@ -1,10 +1,49 @@
+spring:
+  datasource:
+    url: jdbc:postgresql://localhost:5432/store_db
+    username: postgres
+    password: postgrespw
+
+  rabbitmq:
+    host: localhost
+    port: 5672
+    username: guest
+    password: guest
+
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          issuer-uri: http://localhost:8085/realms/gamix
+          jwk-set-uri: http://localhost:8085/realms/gamix/protocol/openid-connect/certs
+
+  jpa:
+    show-sql: false
+    properties:
+      hibernate:
+        format_sql: true
+  web:
+    error:
+      include-message: always
+      include-stacktrace: always
+
+management:
+  endpoint:
+    health:
+      show-details: always
+
+logging:
+  level:
+    org.springframework.security: DEBUG
+    org.springframework.web: DEBUG
+    org.hibernate.SQL: DEBUG
+
 gamix:
+  payment:
+    provider: mock
   store:
     seeding:
       enabled: true
-
-spring:
-  datasource:
-    url: jdbc:postgresql://localhost:5432/store_db_flyway
-    username: postgres
-    password: postgrespw
+  search:
+    startup-sync:
+      enabled: true

@@ -20,6 +20,7 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
+import org.springframework.security.test.context.support.WithMockUser;
 
 import java.time.Clock;
 import java.time.Instant;
@@ -161,6 +162,7 @@ class SellerProfileServiceTest {
     }
 
     @Test
+    @WithMockUser(username = "integration-admin", roles = "ADMIN")
     void verifyProfilePublishesSellerVerifiedEvent(){
         SellerProfile profile = profileWithStatus(SellerOnboardingStatus.VERIFIED);
         when(profile.getVerifiedAt()).thenReturn(NOW);
@@ -180,6 +182,7 @@ class SellerProfileServiceTest {
     }
 
     @Test
+    @WithMockUser(username = "integration-admin", roles = "ADMIN")
     void rejectProfilePublishesSellerRejectedEvent(){
         String reason = "Missing required information";
         SellerProfile profile = profileWithStatus(SellerOnboardingStatus.REJECTED);
@@ -202,6 +205,7 @@ class SellerProfileServiceTest {
     }
 
     @Test
+    @WithMockUser(username = "integration-admin", roles = "ADMIN")
     void suspendProfilePublishesSellerSuspendedEvent(){
         String reason = "Fraudulent activity";
         SellerProfile profile = profileWithStatus(SellerOnboardingStatus.SUSPENDED);

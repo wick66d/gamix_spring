@@ -4,7 +4,10 @@ import com.wick66d.gamix_spring.events.ListingCreatedEvent;
 import com.wick66d.gamix_spring.events.ListingDeletedEvent;
 import com.wick66d.gamix_spring.events.ListingUpdatedEvent;
 import com.wick66d.gamix_spring.exception.*;
+import com.wick66d.gamix_spring.identity.entities.User;
+import com.wick66d.gamix_spring.identity.repository.UserRepository;
 import com.wick66d.gamix_spring.rabbitMQ.OutboxService;
+import com.wick66d.gamix_spring.seller.SellerEligibility;
 import com.wick66d.gamix_spring.store.category.CategoryRepository;
 import com.wick66d.gamix_spring.store.category.entities.Category;
 import com.wick66d.gamix_spring.store.listing.dtos.CreateListingDTO;
@@ -23,6 +26,8 @@ import jakarta.transaction.Transactional;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 
+import java.util.UUID;
+
 @Slf4j
 @Service
 public class ListingService {
@@ -31,17 +36,21 @@ public class ListingService {
     private final CategoryRepository categoryRepository;
     private final PlatformRepository platformRepository;
     private final RegionRepository regionRepository;
+    private final UserRepository userRepository;
+    private final SellerEligibility sellerEligibility;
     private final StoreMapper mapper;
     private final StoreEventMapper eventMapper;
     private final OutboxService outboxService;
 
     public ListingService(ListingRepository listingRepository, PlatformRepository platformRepository, RegionRepository regionRepository,
-                          ProductRepository productRepository, CategoryRepository categoryRepository, StoreMapper mapper, StoreEventMapper eventMapper, OutboxService outboxService) {
+                          ProductRepository productRepository, CategoryRepository categoryRepository, UserRepository userRepository, SellerEligibility sellerEligibility, StoreMapper mapper, StoreEventMapper eventMapper, OutboxService outboxService) {
         this.listingRepository = listingRepository;
         this.platformRepository = platformRepository;
         this.regionRepository = regionRepository;
         this.productRepository = productRepository;
         this.categoryRepository = categoryRepository;
+        this.userRepository = userRepository;
+        this.sellerEligibility = sellerEligibility;
         this.mapper = mapper;
         this.eventMapper = eventMapper;
         this.outboxService = outboxService;
@@ -49,18 +58,22 @@ public class ListingService {
 
     @Transactional
     //Role Seller only
-    public ListingDTO createListing(CreateListingDTO dto){
+    public ListingDTO createListing(CreateListingDTO dto, UUID sellerId){
+        sellerEligibility.requireVerifiedSeller(sellerId);
+
+        User seller = userRepository.getReferenceById(sellerId);
+
         Product product = getProduct(dto.productId());
         Category category = getCategory(dto.categoryId());
         Platform platform = getPlatform(dto.platformId());
         Region region = getRegion(dto.regionId());
 
         Listing listing = mapper.toEntity(dto);
+        listing.setSeller(seller);
         listing.setProduct(product);
         listing.setCategory(category);
         listing.setPlatform(platform);
         listing.setRegion(region);
-        // Should set user based on JWT
         Listing savedListing = listingRepository.save(listing);
         ListingCreatedEvent event = eventMapper.toListingCreatedEvent(savedListing);
 
@@ -71,13 +84,16 @@ public class ListingService {
                 event
         );
 
-        return mapper.toDto(listing);
+        return mapper.toDto(savedListing);
     }
 
     @Transactional
-    public ListingDTO updateListing(Long id, UpdateListingDTO dto){
+    public ListingDTO updateListing(UUID sellerId, Long id, UpdateListingDTO dto){
+        sellerEligibility.requireVerifiedSeller(sellerId);
+
+
         Listing listing = this.listingRepository
-                    .findById(id)
+                    .findByIdAndSeller_Id(id, sellerId)
                         .orElseThrow(() -> new ListingNotFoundException("Listing to update not found."));
 
         if(dto.title() != null && !dto.title().equals(listing.getTitle())){
@@ -113,10 +129,11 @@ public class ListingService {
     }
 
     @Transactional
-    public void deleteListing(Long id){
-        if(this.listingRepository.findById(id).isEmpty()){
-            throw new ListingNotFoundException("Listing with the specified id was not found.");
-        }
+    public void deleteListing(UUID sellerId, Long id){
+        Listing listing = this.listingRepository
+                .findByIdAndSeller_Id(id, sellerId)
+                .orElseThrow(() -> new ListingNotFoundException("Listing to delete not found."));
+
         this.listingRepository.deleteById(id);
         ListingDeletedEvent event = new ListingDeletedEvent(id);
         outboxService.saveEvent(

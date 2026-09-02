@@ -228,7 +228,7 @@ public class OrderServiceTest {
         when(orderRepository.findById(orderId)).thenReturn(Optional.of(order));
         Instant now = Instant.parse("2026-07-29T19:30:00Z");
 
-        orderService.confirmOrder(orderId, BUYER_ID, now);
+        orderService.confirmDelivery(orderId, BUYER_ID, now);
 
         assertEquals(FulfillmentState.ACCEPTED, order.getFulfillmentStatus());
         assertEquals(OrderStatus.COMPLETED, order.getOrderStatus());
@@ -249,7 +249,7 @@ public class OrderServiceTest {
         when(orderRepository.findById(orderId)).thenReturn(Optional.of(order));
         Instant now = Instant.parse("2026-07-29T19:30:00Z");
 
-        assertThrows(UnauthorizedException.class, () -> orderService.confirmOrder(orderId, otherBuyer, now));
+        assertThrows(UnauthorizedException.class, () -> orderService.confirmDelivery(orderId, otherBuyer, now));
 
         assertEquals(FulfillmentState.DELIVERED, order.getFulfillmentStatus());
         assertEquals(OrderStatus.DELIVERED, order.getOrderStatus());

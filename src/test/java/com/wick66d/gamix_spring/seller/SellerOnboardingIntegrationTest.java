@@ -18,6 +18,7 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.test.context.support.WithMockUser;
+import org.springframework.test.context.ActiveProfiles;
 import org.springframework.transaction.annotation.Transactional;
 import org.testcontainers.junit.jupiter.Container;
 import org.testcontainers.junit.jupiter.Testcontainers;
@@ -27,7 +28,7 @@ import java.time.*;
 import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.*;
-
+@ActiveProfiles("test")
 @Testcontainers
 @SpringBootTest
 @Transactional
@@ -79,7 +80,7 @@ public class SellerOnboardingIntegrationTest {
     @Test
     @WithMockUser(username = "integration-admin", roles = "ADMIN")
     void fullOnboardingWorkflowPersistsVerifiedSeller(){
-        createdAndSubmittedProfile(USER_ID);
+        createdAndSubmittedProfile();
 
         sellerProfileService.verifyProfile(USER_ID);
 
@@ -140,7 +141,7 @@ public class SellerOnboardingIntegrationTest {
     @Test
     @WithMockUser(username = "integration-admin", roles = "ADMIN")
     void rejectedSellerCanCorrectAndResubmitProfile(){
-        createdAndSubmittedProfile(USER_ID);
+        createdAndSubmittedProfile();
 
         String rejectionReason = "Invalid credentials";
         sellerProfileService.rejectProfile(USER_ID, rejectionReason);
@@ -173,7 +174,7 @@ public class SellerOnboardingIntegrationTest {
     @Test
     @WithMockUser(username = "integration-admin", roles = "ADMIN")
     void suspensionReasonAndTimestampArePersisted(){
-        createdAndSubmittedProfile(USER_ID);
+        createdAndSubmittedProfile();
 
         sellerProfileService.verifyProfile(USER_ID);
         flushAndClear();
@@ -287,7 +288,7 @@ public class SellerOnboardingIntegrationTest {
 @Test
 @WithMockUser(username = "integration-customer", roles = "CUSTOMER")
 void customerCantVerifySeller(){
-    createdAndSubmittedProfile(USER_ID);
+    createdAndSubmittedProfile();
 
     assertThrows(AccessDeniedException.class, () -> sellerProfileService.verifyProfile(USER_ID));
     flushAndClear();
@@ -299,20 +300,20 @@ void customerCantVerifySeller(){
 
 //    HELPER METHODS
 
-    private void createdAndSubmittedProfile(UUID id) {
-        sellerProfileService.createProfile(id);
+    private void createdAndSubmittedProfile() {
+        sellerProfileService.createProfile(SellerOnboardingIntegrationTest.USER_ID);
         flushAndClear();
 
-        SellerProfile persistedCreatedSellerProfile = sellerProfileRepository.findById(id).orElseThrow();
+        SellerProfile persistedCreatedSellerProfile = sellerProfileRepository.findById(SellerOnboardingIntegrationTest.USER_ID).orElseThrow();
 
         assertEquals(SellerOnboardingStatus.DRAFT, persistedCreatedSellerProfile.getStatus());
         assertEquals(NOW,persistedCreatedSellerProfile.getCreatedAt());
         entityManager.clear();
 
-        sellerProfileService.submitForReview(id);
+        sellerProfileService.submitForReview(SellerOnboardingIntegrationTest.USER_ID);
         flushAndClear();
 
-        SellerProfile persistedSubmittedSellerProfile = sellerProfileRepository.findById(id).orElseThrow();
+        SellerProfile persistedSubmittedSellerProfile = sellerProfileRepository.findById(SellerOnboardingIntegrationTest.USER_ID).orElseThrow();
         assertEquals(SellerOnboardingStatus.PENDING_REVIEW, persistedSubmittedSellerProfile.getStatus());
         assertEquals(NOW, persistedSubmittedSellerProfile.getSubmittedAt());
         assertEquals(NOW, persistedSubmittedSellerProfile.getUpdatedAt());
@@ -340,10 +341,6 @@ void customerCantVerifySeller(){
 
         void setInstant(Instant newInstant){
             this.currentInstant = newInstant;
-        }
-
-        void advance(Duration duration){
-            this.currentInstant = currentInstant.plus(duration);
         }
 
         @Override

@@ -72,16 +72,16 @@ public class OrderController {
     }
 
     @PostMapping("/{orderId}/fulfillment/deliver")
-    public ResponseEntity<?> deliverOrder(@AuthenticationPrincipal Jwt jwt, @PathVariable UUID orderId){
+    public ResponseEntity<Void> deliverOrder(@AuthenticationPrincipal Jwt jwt, @PathVariable UUID orderId){
         UUID sellerId = UUID.fromString(jwt.getSubject());
-        orderService.deliverOrder(orderId, sellerId);
-        return ResponseEntity.ok("Starting delivery");
+        orderService.deliverOrder(orderId, sellerId, Instant.now());
+        return ResponseEntity.noContent().build();
     }
-    @PostMapping("/{orderId}/confirm")
-    public ResponseEntity<?> confirmOrder(@AuthenticationPrincipal Jwt jwt, @PathVariable UUID orderId){
+    @PostMapping("/{orderId}/delivery/confirm")
+    public ResponseEntity<Void> confirmDelivery(@AuthenticationPrincipal Jwt jwt, @PathVariable UUID orderId){
         UUID buyerId = UUID.fromString(jwt.getSubject());
-        orderService.confirmOrder(orderId, buyerId, Instant.now());
-        return ResponseEntity.ok("Confirmed delivery");
+        orderService.confirmDelivery(orderId, buyerId, Instant.now());
+        return ResponseEntity.noContent().build();
     }
 
 }

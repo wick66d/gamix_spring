@@ -82,30 +82,30 @@ public class OrderService {
                 .orElseThrow(() -> new OrderNotFoundException("Order hasn't been found"));
         if(sellerId.equals(order.getOrderItem().getSellerId())) {
             order.startFulfillment();
-        } else throw new UnauthorizedException("Only the seller can fulfill his listing");
+        } else throw new IllegalStateException("Only the seller can fulfill his listing");
     }
 
 //  used to mark an order as delivered
     @Transactional
-    public void deliverOrder(UUID orderId, UUID sellerId){
+    public void deliverOrder(UUID orderId, UUID sellerId, Instant deliveredAt){
         Order order = orderRepository.findById(orderId)
                 .orElseThrow(() -> new OrderNotFoundException("Order hasn't been found"));
         if(sellerId.equals(order.getOrderItem().getSellerId())) {
-            order.deliver(Instant.now());
+            order.deliver(deliveredAt);
         } else throw new UnauthorizedException("Only seller can deliver order");
     }
 
 //  used to complete a delivered order
     @Transactional
-    public void confirmOrder(UUID orderId, UUID buyerId, Instant now){
+    public void confirmDelivery(UUID orderId, UUID buyerId, Instant completedAt){
         Order order = orderRepository.findById(orderId)
                 .orElseThrow(() -> new OrderNotFoundException("Order hasn't been found"));
         if(buyerId.equals(order.getBuyerId())){
             if(order.getOrderStatus() == OrderStatus.DELIVERED
                     && order.getFulfillmentStatus() == FulfillmentState.DELIVERED){
-                order.complete(now);
+                order.complete(completedAt);
             } else throw new IllegalStateException("Only delivered orders can be confirmed.");
-        } else throw new UnauthorizedException("Only the buyer can confirm the delivered order.");
+        } else throw new IllegalStateException("Only the buyer can confirm the delivered order.");
     }
 
     public Page<OrderResponse> getMyPurchases(UUID buyerId, Pageable pageable){
@@ -119,7 +119,7 @@ public class OrderService {
     }
 
     public Page<OrderResponse> getAwaitingSellerFulfillmentSales(UUID sellerId, Pageable pageable){
-        return orderRepository.findByOrderItem_SellerIdAndFulfillmentStatusAndOrderStatusOrderByCreatedAtDesc(sellerId, FulfillmentState.AWAITING_SELLER, OrderStatus.CONFIRMED, pageable)
+        return orderRepository.findByOrderItem_SellerIdAndFulfillmentStatusAndOrderStatusOrderByCreatedAtDesc(sellerId, FulfillmentState.AWAITING_SELLER, OrderStatus.IN_FULFILLMENT, pageable)
                 .map(orderMapper::toResponse);
     }
 

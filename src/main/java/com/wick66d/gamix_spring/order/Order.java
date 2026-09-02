@@ -122,24 +122,24 @@ public class Order {
         } else throw new IllegalStateException("Only confirmed orders can be fulfilled");
     }
 
-    public void deliver(Instant now){
+    public void deliver(Instant deliveredAt){
         if(orderStatus == OrderStatus.IN_FULFILLMENT
                 && fulfillmentStatus == FulfillmentState.IN_PROGRESS){
             orderStatus = OrderStatus.DELIVERED;
             fulfillmentStatus = FulfillmentState.DELIVERED;
-            deliveredAt = now;
+            this.deliveredAt = deliveredAt;
         } else throw new IllegalStateException("Only confirmed orders can be fulfilled");
     }
 
 
-    public void complete(Instant now){
+    public void complete(Instant completedAt){
         if(orderStatus != OrderStatus.DELIVERED || fulfillmentStatus != FulfillmentState.DELIVERED){
             throw new IllegalStateException("Only a delivered order can be completed");
         }
 
         orderStatus = OrderStatus.COMPLETED;
         fulfillmentStatus = FulfillmentState.ACCEPTED;
-        completedAt = now;
+        this.completedAt = completedAt;
     }
 
 

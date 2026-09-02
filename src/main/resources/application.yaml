@@ -1,3 +1,27 @@
+spring:
+  application:
+    name: Gamix_Spring
+
+  docker:
+    compose:
+      enabled: false
+
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    show-sql: false
+    properties:
+      hibernate:
+        format_sql: false
+
+  flyway:
+    enabled: true
+    locations: classpath:db/migration
+  web:
+    error:
+      include-message: never
+      include-stacktrace: never
+
 management:
   endpoints:
     web:
@@ -5,43 +29,12 @@ management:
         include: health,info
   endpoint:
     health:
-      show-details: always
-
-spring:
-  docker:
-    compose:
-      enabled: false
-  datasource:
-    url: jdbc:postgresql://localhost:5432/store_db
-    username: postgres
-    password: postgrespw
-  security:
-    oauth2:
-      resourceserver:
-        jwt:
-          issuer-uri: http://localhost:8085/realms/gamix
-          jwk-set-uri: http://localhost:8085/realms/gamix/protocol/openid-connect/certs
-
-  jpa:
-    hibernate:
-      ddl-auto: validate
-    properties:
-      hibernate:
-        format_sql: true
-    show-sql: true
-
-  flyway:
-    enabled: true
-    locations: classpath:db/migration
+      show-details: never
 
 gamix:
   store:
     seeding:
       enabled: false
-
-
-  rabbitmq:
-    host: localhost
-    port: 5672
-    username: guest
-    password: guest
+  search:
+    startup-sync:
+      enabled: false

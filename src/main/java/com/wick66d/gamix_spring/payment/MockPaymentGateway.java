@@ -1,10 +1,12 @@
 package com.wick66d.gamix_spring.payment;
 
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
+import org.springframework.context.annotation.Profile;
 import org.springframework.stereotype.Component;
 
 import java.util.UUID;
 
+@Profile({"local", "test"})
 @Component
 @ConditionalOnProperty(name = "gamix.payment.provider", havingValue = "mock")
 public class MockPaymentGateway implements PaymentGateway {

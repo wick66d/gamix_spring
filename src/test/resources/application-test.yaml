@@ -1,0 +1,17 @@
+spring:
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          issuer-uri: https://issuer.gamix.test
+          jwk-set-uri: https://issuer.gamix.test/jwks
+
+gamix:
+  payment:
+    provider: mock
+  store:
+    seeding:
+      enabled: false
+  search:
+    startup-sync:
+      enabled: false

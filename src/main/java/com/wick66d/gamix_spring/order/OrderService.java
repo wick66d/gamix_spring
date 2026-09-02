@@ -82,7 +82,7 @@ public class OrderService {
                 .orElseThrow(() -> new OrderNotFoundException("Order hasn't been found"));
         if(sellerId.equals(order.getOrderItem().getSellerId())) {
             order.startFulfillment();
-        } else throw new IllegalStateException("Only the seller can fulfill his listing");
+        } else throw new UnauthorizedException("Only the seller can fulfill his listing");
     }
 
 //  used to mark an order as delivered
@@ -97,7 +97,7 @@ public class OrderService {
 
 //  used to complete a delivered order
     @Transactional
-    public void confirmDelivery(UUID orderId, UUID buyerId, Instant now){
+    public void confirmOrder(UUID orderId, UUID buyerId, Instant now){
         Order order = orderRepository.findById(orderId)
                 .orElseThrow(() -> new OrderNotFoundException("Order hasn't been found"));
         if(buyerId.equals(order.getBuyerId())){
@@ -105,7 +105,7 @@ public class OrderService {
                     && order.getFulfillmentStatus() == FulfillmentState.DELIVERED){
                 order.complete(now);
             } else throw new IllegalStateException("Only delivered orders can be confirmed.");
-        } else throw new IllegalStateException("Only the buyer can confirm the delivered order.");
+        } else throw new UnauthorizedException("Only the buyer can confirm the delivered order.");
     }
 
     public Page<OrderResponse> getMyPurchases(UUID buyerId, Pageable pageable){

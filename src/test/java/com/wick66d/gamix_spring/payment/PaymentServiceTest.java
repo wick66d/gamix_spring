@@ -16,7 +16,9 @@ import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.test.util.ReflectionTestUtils;
 
 import java.math.BigDecimal;
+import java.time.Clock;
 import java.time.Instant;
+import java.time.ZoneOffset;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -45,13 +47,17 @@ public class PaymentServiceTest {
 
     private PaymentService paymentService;
 
+    private static final Instant NOW =
+            Instant.parse("2026-08-29T09:00:00Z");
+
     @BeforeEach
-    void setUp(){
-        paymentService = new PaymentService(paymentRepository, paymentGateway, orderService, eventPublisher);
+    void setUp() {
+        Clock fixedClock = Clock.fixed(NOW, ZoneOffset.UTC);
+        paymentService = new PaymentService(paymentRepository, paymentGateway, orderService, eventPublisher, fixedClock);
     }
 
     @Test
-    void startPaymentCreatesProviderSessionFromOrder(){
+    void startPaymentCreatesProviderSessionFromOrder() {
         UUID orderId = UUID.randomUUID();
         UUID buyerId = UUID.randomUUID();
         UUID idempotencyKey = UUID.randomUUID();
@@ -93,7 +99,7 @@ public class PaymentServiceTest {
     }
 
     @Test
-    void repeatedIdempotencyKeyReturnsExistingPayment(){
+    void repeatedIdempotencyKeyReturnsExistingPayment() {
         UUID orderId = UUID.randomUUID();
         UUID buyerId = UUID.randomUUID();
         UUID idempotencyKey = UUID.randomUUID();
@@ -108,22 +114,22 @@ public class PaymentServiceTest {
                 Instant.now()
         );
 
-          existing.startProcessing("mock-provider-1",
-                  "/payments/mock/checkout/mock-provider-1");
+        existing.startProcessing("mock-provider-1",
+                "/payments/mock/checkout/mock-provider-1");
 
-          when(paymentRepository.findByIdempotencyKey(idempotencyKey)).thenReturn(Optional.of(existing));
+        when(paymentRepository.findByIdempotencyKey(idempotencyKey)).thenReturn(Optional.of(existing));
 
-          PaymentResponse response = paymentService.startPayment(orderId, buyerId, idempotencyKey);
+        PaymentResponse response = paymentService.startPayment(orderId, buyerId, idempotencyKey);
 
-          assertEquals(PaymentStatus.PROCESSING, response.status());
+        assertEquals(PaymentStatus.PROCESSING, response.status());
 
-          verifyNoInteractions(orderService);
+        verifyNoInteractions(orderService);
 
-          verify(paymentGateway, never()).createSession(any());
+        verify(paymentGateway, never()).createSession(any());
     }
 
     @Test
-    void capturingPaymentPublishesCapturedEvent(){
+    void capturingPaymentPublishesCapturedEvent() {
         Payment payment = processingPayment();
 
         when(paymentRepository.findByProviderAndProviderPaymentId("MOCK", "mock-provider-1"))
@@ -142,7 +148,7 @@ public class PaymentServiceTest {
     }
 
     @Test
-    void failingPaymentPublishesFailedEvent(){
+    void failingPaymentPublishesFailedEvent() {
         Payment payment = processingPayment();
 
         when(paymentRepository.findByProviderAndProviderPaymentId("MOCK", "mock-provider-1"))
@@ -161,7 +167,7 @@ public class PaymentServiceTest {
     }
 
     @Test
-    void duplicateCaptureDoesNotPublishEvent(){
+    void duplicateCaptureDoesNotPublishEvent() {
         Payment payment = processingPayment();
 
         payment.markCaptured(Instant.now());
@@ -175,8 +181,6 @@ public class PaymentServiceTest {
 
         verifyNoInteractions(eventPublisher);
     }
-
-
 
 
     private Payment newPayment() {

@@ -1,10 +1,14 @@
 package com.wick66d.gamix_spring.store.seed;
 
+import com.wick66d.gamix_spring.global_enums.Role;
 import com.wick66d.gamix_spring.identity.entities.User;
 import com.wick66d.gamix_spring.identity.repository.UserRepository;
+import com.wick66d.gamix_spring.seller.SellerProfile;
+import com.wick66d.gamix_spring.seller.SellerProfileRepository;
 import com.wick66d.gamix_spring.store.category.entities.Category;
-import com.wick66d.gamix_spring.store.listing.ListingRepository;
+import com.wick66d.gamix_spring.store.listing.ListingTextNormalizer;
 import com.wick66d.gamix_spring.store.listing.entities.Listing;
+import com.wick66d.gamix_spring.store.listing.repositories.ListingRepository;
 import com.wick66d.gamix_spring.store.platform.Platform;
 import com.wick66d.gamix_spring.store.platform.PlatformRepository;
 import com.wick66d.gamix_spring.store.product.ProductRepository;
@@ -12,6 +16,8 @@ import com.wick66d.gamix_spring.store.product.entities.Product;
 import com.wick66d.gamix_spring.store.region.Region;
 import com.wick66d.gamix_spring.store.region.RegionRepository;
 import jakarta.transaction.Transactional;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.core.io.ClassPathResource;
@@ -19,185 +25,166 @@ import org.springframework.stereotype.Component;
 import tools.jackson.core.type.TypeReference;
 import tools.jackson.databind.ObjectMapper;
 
-
+import java.io.IOException;
 import java.io.InputStream;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
+import java.time.Clock;
+import java.time.Instant;
+import java.util.*;
 
 @Component
 @ConditionalOnProperty(
         name = "gamix.store.seeding.enabled",
-        havingValue = "true",
-        matchIfMissing = false
+        havingValue = "true"
 )
 @Transactional
 public class StoreSeeder implements CommandLineRunner {
+    private static final long RANDOM_SEED = 42L;
+    private static final int LISTING_COUNT = 400;
+
+    private static final String UNUSED_PASSWORD_HASH =
+            "not-used-keycloak-handles-login";
+    private static final Logger log = LoggerFactory.getLogger(StoreSeeder.class);
+
     private final ProductRepository productRepository;
     private final PlatformRepository platformRepository;
     private final RegionRepository regionRepository;
     private final ObjectMapper objectMapper;
     private final ListingRepository listingRepository;
     private final UserRepository userRepository;
-    // seed-label -> persisted entity (real PKs live inside the entities)
-    private final Map<Long, Product> productsBySeedId = new HashMap<>();
-    private final Map<Long, Category> categoriesBySeedId = new HashMap<>();
-    private final Map<Long, Platform> platformsBySeedId = new HashMap<>();
-    private final Map<Long, Region> regionsBySeedId = new HashMap<>();
+    private final SellerProfileRepository sellerProfileRepository;
+    private final Clock clock;
+    private final ListingTextNormalizer textNormalizer;
 
-    public StoreSeeder(ProductRepository productRepository, PlatformRepository platformRepository, RegionRepository regionRepository, ObjectMapper objectMapper, ListingRepository listingRepository, UserRepository userRepository) {
+    public StoreSeeder(ProductRepository productRepository, PlatformRepository platformRepository, RegionRepository regionRepository, ObjectMapper objectMapper, ListingRepository listingRepository, UserRepository userRepository, SellerProfileRepository sellerProfileRepository, Clock clock, ListingTextNormalizer textNormalizer) {
         this.productRepository = productRepository;
         this.platformRepository = platformRepository;
         this.regionRepository = regionRepository;
         this.objectMapper = objectMapper;
         this.listingRepository = listingRepository;
         this.userRepository = userRepository;
+        this.sellerProfileRepository = sellerProfileRepository;
+        this.clock = clock;
+        this.textNormalizer = textNormalizer;
     }
 
     @Override
     public void run(String... args) throws Exception {
         if (productRepository.count() > 0) {
+            log.info("Store already contains data, skipping seeding");
             return;
         }
-        seedUsers();
-        seedProducts();
-        seedPlatforms();
-        seedRegions();
-        seedListings();
+
+        Instant now = clock.instant();
+
+        List<User> users = seedUsers();
+        List<User> sellers = users.stream().filter(user ->
+                user.getRole() == Role.SELLER).toList();
+        UUID adminId = users.stream()
+                .filter(user -> user.getRole() == Role.ADMIN)
+                .map(User::getId)
+                .findFirst()
+                .orElseThrow(() -> new
+                        IllegalStateException("users.json must contain at least one ADMIN"));
+        if (sellers.isEmpty()) {
+            throw new IllegalStateException("users.json must contain at least one SELLER");
+        }
+        seedVerifiedSellerProfiles(sellers, now);
+
+        List<SeededProduct> catalog = seedCatalog();
+
+        ListingSeedGenerator generator = new ListingSeedGenerator(
+                new Random(RANDOM_SEED), textNormalizer, now, adminId
+        );
+        List<Listing> listings = generator.generate(catalog, sellers,
+                LISTING_COUNT);
+        listingRepository.saveAll(listings);
+
+        log.info("Seeded {} users ({} sellers), {} products and {} listings",
+                users.size(), sellers.size(), catalog.size(), listings.size());
     }
 
-    private void seedProducts() throws Exception{
-        InputStream inputStream = new ClassPathResource("mock_data/products.json").getInputStream();
-
-        List<ProductSeedDTO> products = objectMapper.readValue(inputStream, new TypeReference<>() {
+    private List<User> seedUsers() throws Exception {
+        List<UserSeedDTO> seeds = read("users.json", new TypeReference<>() {
         });
 
-        for(ProductSeedDTO dto : products){
-            Product product = new Product();
-            product.setName(dto.getName());
-            product.setMarketType(dto.getMarketType());
-            product.setKeywords(dto.getKeywords());
-            List<Category> categories = dto.getCategories()
-                    .stream().map(categorySeedDTO -> {
-                        Category category = new Category();
-                        category.setName(categorySeedDTO.getName());
-                        category.setCategoryType(categorySeedDTO.getCategoryType());
-                        category.setProduct(product);
-                        categoriesBySeedId.put(categorySeedDTO.getId(), category);
-                        return category;
-                    }).toList();
-            product.setCategories(categories);
+        List<User> saved = new ArrayList<>();
+        for (UserSeedDTO seed : seeds) {
+            User user = new User(seed.getId(), seed.getEmail(), seed.getUsername(), UNUSED_PASSWORD_HASH);
+            user.setRole(seed.getRole());
+            saved.add(userRepository.save(user));
+        }
 
-            Product savedProduct = productRepository.save(product);
-            productsBySeedId.put(dto.getId(), savedProduct);
+        return saved;
+    }
+
+    private void seedVerifiedSellerProfiles(List<User> sellers, Instant now) {
+        for (User seller : sellers) {
+            SellerProfile profile = new SellerProfile(seller, now);
+            profile.submitForReview(now);
+            profile.verify(now);
+            sellerProfileRepository.save(profile);
         }
     }
 
+    private List<SeededProduct> seedCatalog() throws IOException {
+        Map<Long, SeededProduct> bySeedId = new LinkedHashMap<>();
 
-    private void seedPlatforms() throws Exception{
-        InputStream inputStream = new ClassPathResource("mock_data/platforms.json").getInputStream();
-
-        List<PlatformSeedDTO> platforms = objectMapper.readValue(inputStream, new TypeReference<>() {
+        List<ProductSeedDTO> productSeeds = read("products.json", new TypeReference<>() {
         });
+        for (ProductSeedDTO seed : productSeeds) {
+            Product product = new Product(seed.getName(), seed.getMarketType(), seed.getKeywords());
 
-        for(PlatformSeedDTO dto : platforms){
-            Platform platform = new Platform();
-            platform.setName(dto.getName());
-            platform.setProduct(productsBySeedId.get(dto.getProductId()));
-            platformRepository.save(platform);
-            platformsBySeedId.put(dto.getId(), platform);
+            List<Category> categories = new ArrayList<>();
+            for (CategorySeedDTO categorySeed : seed.getCategories()) {
+                categories.add(product.addCategory(categorySeed.getName(),
+                        categorySeed.getCategoryType()));
+            }
+
+            productRepository.save(product);
+            bySeedId.put(seed.getId(), new SeededProduct(product, categories, new ArrayList<>(), new ArrayList<>()));
         }
-    }
 
-    private void seedRegions() throws Exception{
-        InputStream inputStream = new ClassPathResource("mock_data/regions.json").getInputStream();
-
-        List<RegionSeedDTO> regions = objectMapper.readValue(inputStream, new TypeReference<>() {
+        List<PlatformSeedDTO> platformSeeds = read("platforms.json", new TypeReference<>() {
         });
-
-        for(RegionSeedDTO dto : regions){
-            Region region = new Region();
-            region.setName(dto.getName());
-            region.setProduct(productsBySeedId.get(dto.getProductId()));
-            regionRepository.save(region);
-            regionsBySeedId.put(dto.getId(), region);
+        for (PlatformSeedDTO seed : platformSeeds) {
+            SeededProduct owner = productFor(bySeedId, seed.getProductId(),
+                    "platform '" + seed.getName() + "'");
+            Platform platform = platformRepository.save(new Platform(seed.getName(), owner.product()));
+            owner.platforms().add(platform);
         }
-    }
 
-    private void seedUsers() throws Exception{
-        InputStream inputStream = new ClassPathResource("mock_data/users.json").getInputStream();
-
-        List<UserSeedDTO> users = objectMapper.readValue(inputStream, new TypeReference<>() {});
-
-        for(UserSeedDTO dto : users){
-            User user = new User();
-            user.setId(dto.getId());
-            user.setEmail(dto.getEmail());
-            user.setUsername(dto.getUsername());
-            user.setPasswordHash(dto.getPasswordHash());
-            user.setRole(dto.getRole());
-
-            userRepository.save(user);
-        }
-    }
-
-    private void seedListings() throws Exception{
-        InputStream inputStream = new ClassPathResource("mock_data/listings.json").getInputStream();
-
-        List<ListingSeedDTO> listings = objectMapper.readValue(inputStream, new TypeReference<>() {
+        List<RegionSeedDTO> regionSeeds = read("regions.json", new TypeReference<>() {
         });
-
-        for (ListingSeedDTO dto : listings) {
-
-            Platform platform = platformsBySeedId.get(dto.getPlatformId());
-            Region region = regionsBySeedId.get(dto.getRegionId());
-            Product product = productsBySeedId.get(dto.getProductId());
-            Category category = categoriesBySeedId.get(dto.getCategoryId());
-
-            if (product == null) {
-                throw new IllegalStateException("Unknown product seed id " + dto.getProductId() + " for listing " + dto.getTitle());
-            }
-            if (platform == null) {
-                throw new IllegalStateException("Unknown platform seed id " + dto.getPlatformId() + " for listing " + dto.getTitle());
-            }
-            if (region == null) {
-                throw new IllegalStateException("Unknown region seed id " + dto.getRegionId() + " for listing " + dto.getTitle());
-            }
-            if (category == null) {
-                throw new IllegalStateException("Unknown category seed id " + dto.getCategoryId() + " for listing " + dto.getTitle());
-            }
-            if (!platform.getProduct().getId().equals(product.getId())) {
-                throw new IllegalStateException("Platform does not belong to product for listing " + dto.getTitle());
-            }
-            if (!region.getProduct().getId().equals(product.getId())) {
-                throw new IllegalStateException("Region does not belong to product for listing " + dto.getTitle());
-            }
-            if (!category.getProduct().getId().equals(product.getId())) {
-                throw new IllegalStateException("Category does not belong to product for listing " + dto.getTitle());
-            }
-
-            User seller = userRepository.findById(dto.getSellerId()).orElseThrow();
-
-
-            Listing listing = new Listing();
-            listing.setTitle(dto.getTitle());
-            listing.setDescription(dto.getDescription());
-            listing.setPrice(dto.getPrice());
-            listing.setQuantityInStock(dto.getQuantityInStock());
-            listing.setListingType(dto.getListingType());
-            listing.setMarketType(dto.getMarketType());
-
-            listing.setProduct(product);
-            listing.setCategory(category);
-            listing.setPlatform(platform);
-            listing.setRegion(region);
-            listing.setSeller(seller);
-            listing.setStatus(dto.getStatus());
-            listing.setMinimumQuantity(dto.getMinimumQuantity());
-
-            listingRepository.save(listing);
+        for (RegionSeedDTO seed : regionSeeds) {
+            SeededProduct owner = productFor(bySeedId, seed.getProductId(),
+                    "region '" + seed.getName() + "'");
+            Region region = regionRepository.save(new Region(seed.getName(), owner.product()));
+            owner.regions().add(region);
         }
+
+        for (SeededProduct entry : bySeedId.values()) {
+            if (entry.categories().isEmpty() || entry.platforms().isEmpty() ||
+                    entry.regions().isEmpty()) {
+                throw new IllegalStateException("Product '" + entry.product().getName() + "' needs at least one category," +
+                        "platform and region in the seed files");
+            }
+        }
+
+        return List.copyOf(bySeedId.values());
     }
 
+    private static SeededProduct productFor(Map<Long, SeededProduct> bySeedId, Long productSeedId, String what) {
+        SeededProduct owner = bySeedId.get(productSeedId);
+        if (owner == null) {
+            throw new IllegalStateException("Seed " + what + " points at unknown product id " + productSeedId);
+        }
+        return owner;
+    }
+
+    private <T> List<T> read(String fileName, TypeReference<List<T>> type) throws IOException {
+        try (InputStream input = new ClassPathResource("mock_data/" + fileName).getInputStream()) {
+            return objectMapper.readValue(input, type);
+        }
+    }
 
 }

@@ -1,6 +1,7 @@
 package com.wick66d.gamix_spring.sync;
 
-import com.wick66d.gamix_spring.store.listing.ListingRepository;
+import com.wick66d.gamix_spring.global_enums.ListingStatus;
+import com.wick66d.gamix_spring.store.listing.repositories.ListingRepository;
 import com.wick66d.gamix_spring.store.mapper.StoreSnapshotMapper;
 import com.wick66d.gamix_spring.store.platform.PlatformRepository;
 import com.wick66d.gamix_spring.store.product.ProductRepository;
@@ -28,7 +29,7 @@ public class SearchSyncExportController {
 
     @GetMapping("/listings")
     public List<ListingSnapshotDTO> getListingsForSearch(){
-        return listingRepository.findAll().stream().map(snapshotMapper::toListingSnapshot).toList();
+        return listingRepository.findAllByStatus(ListingStatus.ACTIVE).stream().map(snapshotMapper::toListingSnapshot).toList();
     }
 
     @GetMapping("/products")

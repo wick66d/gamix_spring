@@ -1,15 +1,18 @@
 package com.wick66d.gamix_spring.order;
 
+import com.wick66d.gamix_spring.events.ListingInventoryChangedEvent;
 import com.wick66d.gamix_spring.exception.*;
 import com.wick66d.gamix_spring.global_enums.*;
-import com.wick66d.gamix_spring.store.listing.ListingRepository;
 import com.wick66d.gamix_spring.store.listing.entities.Listing;
+import com.wick66d.gamix_spring.store.listing.repositories.ListingRepository;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
+import java.time.Clock;
 import java.time.Duration;
 import java.time.Instant;
 import java.util.List;
@@ -20,25 +23,33 @@ public class OrderService {
     private final BigDecimal platformFee = BigDecimal.valueOf(2); //Change later!
     private final OrderRepository orderRepository;
     private final ListingRepository listingRepository;
+    private final ApplicationEventPublisher events;
     private final OrderMapper orderMapper;
-    public OrderService(OrderRepository orderRepository, ListingRepository listingRepository, OrderMapper orderMapper) {
+    private final Clock clock;
+    public OrderService(OrderRepository orderRepository, ListingRepository listingRepository, ApplicationEventPublisher events, OrderMapper orderMapper, Clock clock) {
         this.orderRepository = orderRepository;
         this.listingRepository = listingRepository;
+        this.events = events;
         this.orderMapper = orderMapper;
+        this.clock = clock;
     }
 
 //    reserve stock for a listing and create a pending order with an expiration of 15mins.
     @Transactional
     public OrderResponse buyNow(UUID buyerId, Long listingId, Long quantity) {
+        Instant now = clock.instant();
 
         Listing listing = getAndValidateListing(listingId, buyerId);
 
-        listing.reserveStock(quantity);
+        UUID reservationId = UUID.randomUUID();
 
-        Instant now = Instant.now();
+        listing.reserveStock(reservationId, quantity, now);
+
+        events.publishEvent(new ListingInventoryChangedEvent(listing.getId(), listing.getQuantityInStock(), listing.getInventoryStatus()));
+
         Instant expiresAt = now.plus(Duration.ofMinutes(15));
 
-        Order order = createPendingOrder(listing, quantity, now, expiresAt ,buyerId);
+        Order order = createPendingOrder(listing, quantity, reservationId, now, expiresAt ,buyerId);
 
         Order savedOrder = orderRepository.save(order);
 
@@ -131,6 +142,11 @@ public class OrderService {
         Order order = orderRepository.findById(orderId)
                 .orElseThrow(() -> new OrderNotFoundException("Order hasn't been found"));
 
+        Listing listing = listingRepository.findByIdForUpdate(order.getOrderItem().getListingId())
+                .orElseThrow(() -> new ListingNotFoundException("The listing hasn't been found"));
+
+        listing.consumeReservation(order.getReservationId(), capturedAt);
+
         order.markPaymentCaptured(capturedAt);
     }
 
@@ -155,10 +171,13 @@ public class OrderService {
 
         OrderItem item = order.getOrderItem();
 
-        Listing listing = listingRepository.findById(item.getListingId())
+        Listing listing = listingRepository.findByIdForUpdate(item.getListingId())
                 .orElseThrow(() -> new ListingNotFoundException("The specified listing hasn't been found"));
 
-        listing.releaseStock(item.getQuantity());
+        listing.releaseStock(order.getReservationId(), now);
+
+        events.publishEvent(new ListingInventoryChangedEvent(listing.getId(), listing.getQuantityInStock(), listing.getInventoryStatus()));
+
         order.markExpired(now);
     }
 
@@ -175,7 +194,7 @@ public class OrderService {
 //    For buyNow() methods :
 //    validates listing if available to buynow()
     private Listing getAndValidateListing(Long listingId, UUID buyerId){
-        Listing listing = this.listingRepository.findById(listingId)
+        Listing listing = this.listingRepository.findByIdForUpdate(listingId)
                 .orElseThrow(() -> new ListingNotFoundException("Listing is not found"));
 
         if(listing.getStatus() != ListingStatus.ACTIVE) {
@@ -190,7 +209,7 @@ public class OrderService {
     }
 
     //    Creates a pending order for buyNow() method
-    private Order createPendingOrder(Listing listing, Long quantity, Instant now, Instant expiresAt, UUID buyerId){
+    private Order createPendingOrder(Listing listing, Long quantity, UUID reservationId, Instant now, Instant expiresAt, UUID buyerId){
         Order order = new Order();
         OrderItem item = new OrderItem(listing.getId(), listing.getTitle(),
                 listing.getSeller().getId(), listing.getSeller().getUsername(),
@@ -205,6 +224,7 @@ public class OrderService {
         order.setOrderStatus(OrderStatus.PENDING_PAYMENT);
         order.setPaymentStatus(PaymentStatus.NOT_STARTED);
         order.setFulfillmentStatus(FulfillmentState.NOT_STARTED);
+        order.setReservationId(reservationId);
         order.setCurrency(Currency.EUR); //make dynamic
         order.setSubtotalAmount(item.getLineTotal());
         order.setPlatformFeeAmount(platformFee);

@@ -2,6 +2,7 @@ package com.wick66d.gamix_spring.store.platform;
 
 import com.wick66d.gamix_spring.store.product.entities.Product;
 import jakarta.persistence.*;
+import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
@@ -17,8 +18,9 @@ public class Platform {
 
     private String name;
 
+    @Setter(AccessLevel.NONE)
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "product_id")
+    @JoinColumn(name = "product_id", nullable = false, updatable = false)
     private Product product;
 
     public Platform(String name, Product product) {

@@ -4,7 +4,7 @@ import com.wick66d.gamix_spring.global_enums.CategoryType;
 import com.wick66d.gamix_spring.global_enums.MarketType;
 import com.wick66d.gamix_spring.search.searchProduct.NavbarEntry;
 import com.wick66d.gamix_spring.search.searchProduct.dto.SearchProductDTO;
-import com.wick66d.gamix_spring.search.searchProduct.searchCategory.SearchCategory;
+import com.wick66d.gamix_spring.search.searchCategory.SearchCategory;
 import com.wick66d.gamix_spring.search.searchProduct.service.SearchProductService;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;

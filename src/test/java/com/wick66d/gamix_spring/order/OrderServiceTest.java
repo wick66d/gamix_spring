@@ -2,34 +2,38 @@ package com.wick66d.gamix_spring.order;
 
 import com.wick66d.gamix_spring.exception.SelfPurchaseNotAllowedException;
 import com.wick66d.gamix_spring.exception.UnauthorizedException;
-import com.wick66d.gamix_spring.global_enums.*;
-import com.wick66d.gamix_spring.identity.entities.User;
-import com.wick66d.gamix_spring.store.category.entities.Category;
-import com.wick66d.gamix_spring.store.listing.ListingRepository;
+import com.wick66d.gamix_spring.global_enums.Currency;
+import com.wick66d.gamix_spring.global_enums.FulfillmentState;
+import com.wick66d.gamix_spring.global_enums.OrderStatus;
+import com.wick66d.gamix_spring.global_enums.PaymentStatus;
+import com.wick66d.gamix_spring.store.listing.ListingFixtures;
 import com.wick66d.gamix_spring.store.listing.entities.Listing;
-import com.wick66d.gamix_spring.store.platform.Platform;
-import com.wick66d.gamix_spring.store.product.entities.Product;
-import com.wick66d.gamix_spring.store.region.Region;
+import com.wick66d.gamix_spring.store.listing.repositories.ListingRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.ArgumentCaptor;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.context.ApplicationEventPublisher;
 
 import java.math.BigDecimal;
+import java.time.Clock;
 import java.time.Instant;
+import java.time.ZoneOffset;
 import java.util.Optional;
 import java.util.UUID;
 
-import static org.mockito.ArgumentMatchers.any;
 import static org.junit.jupiter.api.Assertions.*;
+import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.*;
 
 @ExtendWith(MockitoExtension.class)
 public class OrderServiceTest {
+    private static final Instant NOW =
+            Instant.parse("2026-08-29T09:00:00Z");
     private static final UUID BUYER_ID =
-            UUID.fromString("10000000-0000-0000-0000-000000000001");
+            UUID.fromString("70000000-0000-0000-0000-000000000007");
 
     private static final UUID SELLER_ID =
             UUID.fromString("20000000-0000-0000-0000-000000000002");
@@ -44,17 +48,21 @@ public class OrderServiceTest {
     @Mock
     private OrderMapper orderMapper;
 
+    @Mock
+    private ApplicationEventPublisher events;
+
     @BeforeEach
-    void setUp(){
-        orderService = new OrderService(orderRepository, listingRepository, orderMapper);
+    void setUp() {
+        Clock fixedClock = Clock.fixed(NOW, ZoneOffset.UTC);
+        orderService = new OrderService(orderRepository, listingRepository, events, orderMapper, fixedClock);
     }
 
     @Test
-    void buyNowCreatesPendingOrderAndReservesStock(){
+    void buyNowCreatesPendingOrderAndReservesStock() {
 //        Arrange
-        Listing listing = activeListing(10L);
+        Listing listing = ListingFixtures.activeListing();
 
-        when(listingRepository.findById(1L))
+        when(listingRepository.findByIdForUpdate(listing.getId()))
                 .thenReturn(Optional.of(listing));
 
         when(orderRepository.save(any(Order.class)))
@@ -64,7 +72,7 @@ public class OrderServiceTest {
                 .thenReturn(expectedOrderResponse());
 
         //        Act
-        OrderResponse result = orderService.buyNow(BUYER_ID, 1L, 2L);
+        OrderResponse result = orderService.buyNow(BUYER_ID, ListingFixtures.LISTING_ID, 2L);
 
         ArgumentCaptor<Order> captor = ArgumentCaptor.forClass(Order.class);
         verify(orderRepository).save(captor.capture());
@@ -78,7 +86,7 @@ public class OrderServiceTest {
         assertEquals(FulfillmentState.NOT_STARTED, savedValue.getFulfillmentStatus());
 
 //        Assert : listing stock
-        assertEquals(8L, listing.getQuantityInStock());
+        assertEquals(ListingFixtures.STOCK - 2, listing.getQuantityInStock());
 
 //        Assert : immutable item snapshot
         assertEquals(1L, savedValue.getOrderItem().getListingId());
@@ -89,68 +97,77 @@ public class OrderServiceTest {
         assertEquals(BUYER_ID, result.buyerId());
 
 //        Assert : repository interactions
-        verify(listingRepository).findById(1L);
+        verify(listingRepository).findByIdForUpdate(ListingFixtures.LISTING_ID);
     }
 
     @Test
-    void buyNowRejectsPurchasingOwnListing(){
+    void buyNowRejectsPurchasingOwnListing() {
 //        Arrange
-        Listing listing = activeListing(10L);
+        Listing listing = ListingFixtures.activeListing();
 
-        when(listingRepository.findById(1L))
+        when(listingRepository.findByIdForUpdate(ListingFixtures.LISTING_ID))
                 .thenReturn(Optional.of(listing));
 
 //      Act and assert
-        assertThrows(SelfPurchaseNotAllowedException.class, () -> orderService.buyNow(SELLER_ID, 1L, 2L));
+        assertThrows(SelfPurchaseNotAllowedException.class, () -> orderService.buyNow(ListingFixtures.SELLER_ID, ListingFixtures.LISTING_ID, 2L));
 
         assertEquals(10L, listing.getQuantityInStock());
         verify(orderRepository, never()).save(any(Order.class));
     }
 
     @Test
-    void expireRestoresStockAndMarksOrderExpired(){
+    void expireRestoresStockAndMarksOrderExpired() {
 //        Arrange
         UUID orderId = UUID.fromString("30000000-0000-0000-0000-000000000003");
-
+        UUID reservationId = UUID.fromString("50000000-0000-0000-0000-000000000005");
         Instant now = Instant.parse("2026-07-29T19:30:00Z");
+        long reservedQuantity = 2L;
 
-        Listing listing = activeListing(8L);
+        Listing listing = ListingFixtures.activeListing();
+        listing.reserveStock(reservationId, reservedQuantity, now);
+        assertEquals(ListingFixtures.STOCK - reservedQuantity,
+                listing.getQuantityInStock());
 
-        OrderItem item = new OrderItem(1L, "Test listing",  SELLER_ID, "seller",
-                1L, "World of Warcraft",
-                1L, "PC",
-                1L, "EU",
-                1L, "Gold",
-                2L,
+        OrderItem item = new OrderItem(
+                listing.getId(), listing.getTitle(), listing.getSeller().getId(),
+                listing.getSeller().getUsername(),
+                listing.getProduct().getId(), listing.getProduct().getName(),
+                listing.getPlatform().getId(), listing.getPlatform().getName(),
+                listing.getRegion().getId(), listing.getRegion().getName(),
+                listing.getCategory().getId(), listing.getCategory().getName(),
+                reservedQuantity,
                 new BigDecimal("10.00"), new BigDecimal("20.00"));
 
         Order order = new Order();
         order.setOrderStatus(OrderStatus.PENDING_PAYMENT);
         order.setPaymentStatus(PaymentStatus.NOT_STARTED);
         order.setFulfillmentStatus(FulfillmentState.NOT_STARTED);
+        order.setReservationId(reservationId);
         order.setExpiresAt(now.minusSeconds(1));
         order.assignItem(item);
 
         when(orderRepository.findById(orderId))
                 .thenReturn(Optional.of(order));
 
-        when(listingRepository.findById(1L)).thenReturn(Optional.of(listing));
+        when(listingRepository.findByIdForUpdate(ListingFixtures.LISTING_ID))
+                .thenReturn(Optional.of(listing));
 
 
 //        Act
         orderService.expire(now, orderId);
 
 //        Assert
-        assertEquals(10L, listing.getQuantityInStock());
+        assertEquals(ListingFixtures.STOCK, listing.getQuantityInStock());
+        assertFalse(listing.getActiveReservations().containsKey(reservationId));
+
         assertEquals(OrderStatus.EXPIRED, order.getOrderStatus());
         assertEquals(FulfillmentState.CANCELLED, order.getFulfillmentStatus());
-
-        verify(orderRepository).findById(orderId);
-        verify(listingRepository).findById(1L);
+        
+        verify(listingRepository).findByIdForUpdate(ListingFixtures.LISTING_ID);
     }
 
     @Test
-    void expireDoesNothingBeforeDeadline(){
+    void expireDoesNothingBeforeDeadline() {
         UUID orderId = UUID.fromString("40000000-0000-0000-0000-000000000003");
         Instant now = Instant.parse("2026-07-29T19:30:00Z");
 
@@ -169,9 +186,9 @@ public class OrderServiceTest {
         verifyNoInteractions(listingRepository);
     }
 
-//    Seller fulfillment
+    //    Seller fulfillment
     @Test
-    void sellerCanStartFulfillment(){
+    void sellerCanStartFulfillment() {
         UUID orderId = UUID.randomUUID();
         Order order = new Order();
 
@@ -192,7 +209,7 @@ public class OrderServiceTest {
     }
 
     @Test
-    void buyerCannotStartFulfillment(){
+    void buyerCannotStartFulfillment() {
         UUID orderId = UUID.randomUUID();
         Order order = new Order();
 
@@ -216,7 +233,7 @@ public class OrderServiceTest {
 //    Buyer confirmation
 
     @Test
-    void buyerCanCompleteOrder(){
+    void buyerCanCompleteOrder() {
         UUID orderId = UUID.randomUUID();
         Order order = new Order();
 
@@ -236,7 +253,7 @@ public class OrderServiceTest {
     }
 
     @Test
-    void otherBuyerCannotCompleteOrder(){
+    void otherBuyerCannotCompleteOrder() {
         UUID orderId = UUID.randomUUID();
         UUID otherBuyer = UUID.randomUUID();
         Order order = new Order();
@@ -254,49 +271,6 @@ public class OrderServiceTest {
         assertEquals(FulfillmentState.DELIVERED, order.getFulfillmentStatus());
         assertEquals(OrderStatus.DELIVERED, order.getOrderStatus());
         assertNull(order.getCompletedAt());
-    }
-
-
-
-    private Listing activeListing(long stock) {
-        User seller = new User(
-                SELLER_ID,
-                "seller@example.com",
-                "seller",
-                "unused-test-hash"
-        );
-
-        Product product = new Product();
-        product.setId(1L);
-        product.setName("World of Warcraft");
-
-        Platform platform = new Platform();
-        platform.setId(1L);
-        platform.setName("PC");
-
-        Region region = new Region();
-        region.setId(1L);
-        region.setName("EU");
-
-        Category category = new Category();
-        category.setId(1L);
-        category.setName("Gold");
-
-        Listing listing = new Listing();
-        listing.setId(1L);
-        listing.setTitle("Test listing");
-        listing.setPrice(new BigDecimal("10.00"));
-        listing.setQuantityInStock(stock);
-        listing.setMinimumQuantity(1);
-        listing.setStatus(ListingStatus.ACTIVE);
-
-        listing.setSeller(seller);
-        listing.setProduct(product);
-        listing.setPlatform(platform);
-        listing.setRegion(region);
-        listing.setCategory(category);
-
-        return listing;
     }
 
     private OrderResponse expectedOrderResponse() {

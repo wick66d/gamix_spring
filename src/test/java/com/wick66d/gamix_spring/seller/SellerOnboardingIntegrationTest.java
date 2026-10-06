@@ -28,6 +28,7 @@ import java.time.*;
 import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.*;
+
 @ActiveProfiles("test")
 @Testcontainers
 @SpringBootTest
@@ -61,7 +62,7 @@ public class SellerOnboardingIntegrationTest {
     private static final Instant NOW =
             Instant.parse("2026-08-31T17:50:00Z");
 
-    private void arrangeUser(){
+    private void arrangeUser() {
         User seller = new User(
                 USER_ID,
                 "seller@gamix.test",
@@ -73,13 +74,14 @@ public class SellerOnboardingIntegrationTest {
     }
 
     @BeforeEach
-    void setUp(){
+    void setUp() {
         testClock.setInstant(NOW);
         arrangeUser();
     }
+
     @Test
     @WithMockUser(username = "integration-admin", roles = "ADMIN")
-    void fullOnboardingWorkflowPersistsVerifiedSeller(){
+    void fullOnboardingWorkflowPersistsVerifiedSeller() {
         createdAndSubmittedProfile();
 
         sellerProfileService.verifyProfile(USER_ID);
@@ -97,7 +99,7 @@ public class SellerOnboardingIntegrationTest {
     }
 
     @Test
-    void createProfilePersistsDraftProfileForExistingUser(){
+    void createProfilePersistsDraftProfileForExistingUser() {
         sellerProfileService.createProfile(USER_ID);
 
         entityManager.flush();
@@ -111,7 +113,7 @@ public class SellerOnboardingIntegrationTest {
     }
 
     @Test
-    void duplicateSellerProfileIsRejectedWithoutCreatingSecondRow(){
+    void duplicateSellerProfileIsRejectedWithoutCreatingSecondRow() {
         sellerProfileService.createProfile(USER_ID);
         flushAndClear();
 
@@ -132,7 +134,7 @@ public class SellerOnboardingIntegrationTest {
     }
 
     @Test
-    void profileCannotBeCreatedForMissingUser(){
+    void profileCannotBeCreatedForMissingUser() {
         UUID missingUserId = UUID.randomUUID();
         assertThrows(UserNotFoundException.class, () -> sellerProfileService.createProfile(missingUserId));
         assertFalse(sellerProfileRepository.existsById(missingUserId));
@@ -140,7 +142,7 @@ public class SellerOnboardingIntegrationTest {
 
     @Test
     @WithMockUser(username = "integration-admin", roles = "ADMIN")
-    void rejectedSellerCanCorrectAndResubmitProfile(){
+    void rejectedSellerCanCorrectAndResubmitProfile() {
         createdAndSubmittedProfile();
 
         String rejectionReason = "Invalid credentials";
@@ -173,7 +175,7 @@ public class SellerOnboardingIntegrationTest {
 
     @Test
     @WithMockUser(username = "integration-admin", roles = "ADMIN")
-    void suspensionReasonAndTimestampArePersisted(){
+    void suspensionReasonAndTimestampArePersisted() {
         createdAndSubmittedProfile();
 
         sellerProfileService.verifyProfile(USER_ID);
@@ -203,7 +205,7 @@ public class SellerOnboardingIntegrationTest {
 
     @Test
     @WithMockUser(username = "integration-admin", roles = "ADMIN")
-    void pendingProfilesQueryReturnsOnlyPendingProfilesInSubmissionOrder(){
+    void pendingProfilesQueryReturnsOnlyPendingProfilesInSubmissionOrder() {
         User sellerA = new User(
                 SELLER_A_ID,
                 "sellerA@gamix.test",
@@ -237,7 +239,7 @@ public class SellerOnboardingIntegrationTest {
         SellerProfile persistedCreatedSellerAProfile = sellerProfileRepository.findById(SELLER_A_ID).orElseThrow();
 
         assertEquals(SellerOnboardingStatus.DRAFT, persistedCreatedSellerAProfile.getStatus());
-        assertEquals(NOW,persistedCreatedSellerAProfile.getCreatedAt());
+        assertEquals(NOW, persistedCreatedSellerAProfile.getCreatedAt());
         entityManager.clear();
 
         sellerProfileService.createProfile(SELLER_B_ID);
@@ -246,7 +248,7 @@ public class SellerOnboardingIntegrationTest {
         SellerProfile persistedCreatedSellerBProfile = sellerProfileRepository.findById(SELLER_B_ID).orElseThrow();
 
         assertEquals(SellerOnboardingStatus.DRAFT, persistedCreatedSellerBProfile.getStatus());
-        assertEquals(NOW,persistedCreatedSellerBProfile.getCreatedAt());
+        assertEquals(NOW, persistedCreatedSellerBProfile.getCreatedAt());
         entityManager.clear();
 
         sellerProfileService.createProfile(SELLER_C_ID);
@@ -255,7 +257,7 @@ public class SellerOnboardingIntegrationTest {
         SellerProfile persistedCreatedSellerCProfile = sellerProfileRepository.findById(SELLER_C_ID).orElseThrow();
 
         assertEquals(SellerOnboardingStatus.DRAFT, persistedCreatedSellerCProfile.getStatus());
-        assertEquals(NOW,persistedCreatedSellerCProfile.getCreatedAt());
+        assertEquals(NOW, persistedCreatedSellerCProfile.getCreatedAt());
         entityManager.clear();
 
         Instant olderSubmission = NOW.plus(Duration.ofHours(1));
@@ -284,19 +286,19 @@ public class SellerOnboardingIntegrationTest {
 
     }
 
-//    Customer can't invoke admin methods
-@Test
-@WithMockUser(username = "integration-customer", roles = "CUSTOMER")
-void customerCantVerifySeller(){
-    createdAndSubmittedProfile();
+    //    Customer can't invoke admin methods
+    @Test
+    @WithMockUser(username = "integration-customer", roles = "CUSTOMER")
+    void customerCantVerifySeller() {
+        createdAndSubmittedProfile();
 
-    assertThrows(AccessDeniedException.class, () -> sellerProfileService.verifyProfile(USER_ID));
-    flushAndClear();
+        assertThrows(AccessDeniedException.class, () -> sellerProfileService.verifyProfile(USER_ID));
+        flushAndClear();
 
-    SellerProfile persistedVerifiedSellerProfile = sellerProfileRepository.findById(USER_ID).orElseThrow();
-    assertEquals(SellerOnboardingStatus.PENDING_REVIEW, persistedVerifiedSellerProfile.getStatus());
-    assertNull(persistedVerifiedSellerProfile.getVerifiedAt());
-}
+        SellerProfile persistedVerifiedSellerProfile = sellerProfileRepository.findById(USER_ID).orElseThrow();
+        assertEquals(SellerOnboardingStatus.PENDING_REVIEW, persistedVerifiedSellerProfile.getStatus());
+        assertNull(persistedVerifiedSellerProfile.getVerifiedAt());
+    }
 
 //    HELPER METHODS
 
@@ -307,7 +309,7 @@ void customerCantVerifySeller(){
         SellerProfile persistedCreatedSellerProfile = sellerProfileRepository.findById(SellerOnboardingIntegrationTest.USER_ID).orElseThrow();
 
         assertEquals(SellerOnboardingStatus.DRAFT, persistedCreatedSellerProfile.getStatus());
-        assertEquals(NOW,persistedCreatedSellerProfile.getCreatedAt());
+        assertEquals(NOW, persistedCreatedSellerProfile.getCreatedAt());
         entityManager.clear();
 
         sellerProfileService.submitForReview(SellerOnboardingIntegrationTest.USER_ID);
@@ -320,26 +322,25 @@ void customerCantVerifySeller(){
         entityManager.clear();
     }
 
-    private void flushAndClear(){
+    private void flushAndClear() {
         entityManager.flush();
         entityManager.clear();
     }
 
 
-
 //    MUTABLE CLOCK
 
-    static class MutableClock extends Clock {
+    public static class MutableClock extends Clock {
 
         private Instant currentInstant;
         private final ZoneId zone;
 
-        MutableClock(Instant initialInstant, ZoneId zone){
+        public MutableClock(Instant initialInstant, ZoneId zone) {
             this.currentInstant = initialInstant;
             this.zone = zone;
         }
 
-        void setInstant(Instant newInstant){
+        public void setInstant(Instant newInstant) {
             this.currentInstant = newInstant;
         }
 
@@ -360,10 +361,10 @@ void customerCantVerifySeller(){
     }
 
     @TestConfiguration(proxyBeanMethods = false)
-    static class TestClockConfiguration{
+    public static class TestClockConfiguration {
         @Bean
         @Primary
-        MutableClock testClock(){
+        MutableClock testClock() {
             return new MutableClock(NOW, ZoneOffset.UTC);
         }
     }

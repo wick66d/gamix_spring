@@ -1,65 +1,74 @@
 [
   {
+    "id": "07fd81e1-959d-4cde-a97a-5b2e09eb68c9",
+    "username": "myadminuser",
+    "email": "myadmin@gamix.com",
+    "role": "ADMIN"
+  },
+  {
+    "id": "4c72f581-6298-4092-83b2-c295cee4492e",
+    "username": "myselleruser",
+    "email": "myselleruser@gamix.com",
+    "role": "SELLER"
+  },
+  {
+    "id": "19217abb-f5c3-4f68-98fd-235cc0d25d17",
+    "username": "myuser",
+    "email": "myuser@gamix.com",
+    "role": "CUSTOMER"
+  },
+  {
     "id": "888c710f-ef7b-4ca0-970f-44a2469ebfe7",
     "username": "DavidSells",
     "email": "david.sells@example.com",
-    "passwordHash": "$2a$10$8.UnVuG9HHgffUDAlk8qfOuVGkqRzgVymGe07xd00dmRe.qS8TQ6m",
     "role": "SELLER"
   },
   {
     "id": "f80e6082-84de-4614-b6ba-79f046dd4c92",
     "username": "CheapLoot",
     "email": "cheaploot@example.com",
-    "passwordHash": "$2a$10$8.UnVuG9HHgffUDAlk8qfOuVGkqRzgVymGe07xd00dmRe.qS8TQ6m",
-    "role": "CUSTOMER"
+    "role": "SELLER"
   },
   {
     "id": "336bb3dc-bcf6-44d4-9f44-84d43be6cff5",
     "username": "skins4sale",
     "email": "skins4sale@example.com",
-    "passwordHash": "$2a$10$8.UnVuG9HHgffUDAlk8qfOuVGkqRzgVymGe07xd00dmRe.qS8TQ6m",
     "role": "SELLER"
   },
   {
     "id": "e14620f4-500e-4e4b-bbcb-75dc4d5c4fb2",
     "username": "EldenSale",
     "email": "eldensale@example.com",
-    "passwordHash": "$2a$10$8.UnVuG9HHgffUDAlk8qfOuVGkqRzgVymGe07xd00dmRe.qS8TQ6m",
-    "role": "CUSTOMER"
+    "role": "SELLER"
   },
   {
     "id": "c5409a69-652a-4318-80f0-32b005e83ea2",
     "username": "FreshACC",
     "email": "freshacc@example.com",
-    "passwordHash": "$2a$10$8.UnVuG9HHgffUDAlk8qfOuVGkqRzgVymGe07xd00dmRe.qS8TQ6m",
     "role": "SELLER"
   },
   {
     "id": "8a2d1844-a035-4299-963a-ab571bdf48de",
     "username": "GladiatorSells",
     "email": "gladiator@example.com",
-    "passwordHash": "$2a$10$8.UnVuG9HHgffUDAlk8qfOuVGkqRzgVymGe07xd00dmRe.qS8TQ6m",
-    "role": "CUSTOMER"
+    "role": "SELLER"
   },
   {
     "id": "123e4567-e89b-12d3-a456-426614174000",
     "username": "flipsFast",
     "email": "flipsfast@example.com",
-    "passwordHash": "$2a$10$8.UnVuG9HHgffUDAlk8qfOuVGkqRzgVymGe07xd00dmRe.qS8TQ6m",
     "role": "SELLER"
   },
   {
     "id": "550e8400-e29b-41d4-a716-446655440000",
     "username": "quickSale",
     "email": "quicksale@example.com",
-    "passwordHash": "$2a$10$8.UnVuG9HHgffUDAlk8qfOuVGkqRzgVymGe07xd00dmRe.qS8TQ6m",
-    "role": "CUSTOMER"
+    "role": "SELLER"
   },
   {
     "id": "a9b20b2d-d6a0-435e-8557-6db278a5eab4",
     "username": "FastSummon",
     "email": "fastsummon@example.com",
-    "passwordHash": "$2a$10$8.UnVuG9HHgffUDAlk8qfOuVGkqRzgVymGe07xd00dmRe.qS8TQ6m",
     "role": "SELLER"
   }
 ]

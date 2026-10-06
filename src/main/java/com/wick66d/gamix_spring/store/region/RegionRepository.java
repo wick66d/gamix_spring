@@ -5,6 +5,8 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Repository;
 
 import java.util.List;
+import java.util.Optional;
+
 @Repository
 public interface RegionRepository extends JpaRepository<Region, Long> {
     // Used only so MapStruct can access and map out to regionSnapshotDTO to send to searchService
@@ -12,5 +14,8 @@ public interface RegionRepository extends JpaRepository<Region, Long> {
     @EntityGraph(attributePaths = "product") //when loading regions, also load product.
     List<Region> findAll();
 
-    boolean existsRegionByName(String name);
+    boolean existsByNameAndProduct_Id(String name, Long productId);
+    boolean existsByNameAndProduct_IdAndIdNot(String name, Long productId, Long platformId);
+    Optional<Region> findByIdAndProduct_Id(Long regionId, Long productId);
+
 }

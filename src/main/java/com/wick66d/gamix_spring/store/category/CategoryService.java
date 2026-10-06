@@ -1,17 +1,22 @@
 package com.wick66d.gamix_spring.store.category;
+
 import com.wick66d.gamix_spring.events.CategoryCreatedEvent;
 import com.wick66d.gamix_spring.events.CategoryDeletedEvent;
+import com.wick66d.gamix_spring.events.CategoryUpdatedEvent;
 import com.wick66d.gamix_spring.exception.CategoryMismatchException;
+import com.wick66d.gamix_spring.exception.CategoryNotSupportedException;
+import com.wick66d.gamix_spring.exception.DuplicateCategoryException;
 import com.wick66d.gamix_spring.exception.ProductNotFoundException;
-import com.wick66d.gamix_spring.rabbitMQ.OutboxService;
 import com.wick66d.gamix_spring.store.category.dtos.CategoryDTO;
 import com.wick66d.gamix_spring.store.category.dtos.CreateCategoryDTO;
+import com.wick66d.gamix_spring.store.category.dtos.UpdateCategoryDTO;
 import com.wick66d.gamix_spring.store.category.entities.Category;
 import com.wick66d.gamix_spring.store.mapper.StoreEventMapper;
 import com.wick66d.gamix_spring.store.mapper.StoreMapper;
 import com.wick66d.gamix_spring.store.product.ProductRepository;
 import com.wick66d.gamix_spring.store.product.entities.Product;
 import jakarta.transaction.Transactional;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 
 
@@ -21,46 +26,65 @@ public class CategoryService {
     private final CategoryRepository categoryRepository;
     private final StoreEventMapper storeEventMapper;
     private final StoreMapper storeMapper;
-    private final OutboxService outboxService;
-    public CategoryService(ProductRepository productRepository, CategoryRepository categoryRepository, StoreEventMapper storeEventMapper, StoreMapper storeMapper, OutboxService outboxService) {
+    private final ApplicationEventPublisher events;
+
+    public CategoryService(ProductRepository productRepository, CategoryRepository categoryRepository, StoreEventMapper storeEventMapper, StoreMapper storeMapper, ApplicationEventPublisher events) {
         this.productRepository = productRepository;
         this.categoryRepository = categoryRepository;
         this.storeEventMapper = storeEventMapper;
         this.storeMapper = storeMapper;
-        this.outboxService = outboxService;
+        this.events = events;
     }
 
     @Transactional
-    public CategoryDTO createCategory(CreateCategoryDTO dto){
+    public CategoryDTO createCategory(CreateCategoryDTO dto) {
         Product product = productRepository.findById(dto.productId())
                 .orElseThrow(() -> new ProductNotFoundException("Product not found"));
-        Category category = new Category(dto.name(), dto.type(), product);
-        Category savedCategory = categoryRepository.save(category);
 
-        CategoryCreatedEvent event = storeEventMapper.toCategoryCreatedEvent(savedCategory);
+        if (categoryRepository.existsByNameAndProduct_Id(dto.name(), product.getId())) {
+            throw new DuplicateCategoryException("A category with the same name already exists for this product");
+        }
 
-        outboxService.saveEvent(
-                "Category",
-                savedCategory.getId(),
-                "CategoryCreatedEvent",
-                event
-        );
+        Category category = product.addCategory(dto.name(), dto.type());
+        Category saved = categoryRepository.saveAndFlush(category);
 
-        return storeMapper.toCategoryDTO(savedCategory);
+        CategoryCreatedEvent event = storeEventMapper.toCategoryCreatedEvent(saved);
+
+        events.publishEvent(event);
+
+        return storeMapper.toCategoryDTO(saved);
     }
 
     @Transactional
-    public void deleteCategory(Long id){
-        if(this.categoryRepository.findById(id).isEmpty()){
-            throw new CategoryMismatchException("Category with the specified id was not found.");
+    public CategoryDTO updateCategory(Long id, UpdateCategoryDTO dto) {
+        Category category = this.categoryRepository
+                .findById(id)
+                .orElseThrow(() -> new CategoryNotSupportedException("Category to update not found."));
+
+        if (dto.name() != null && !dto.name().equals(category.getName()) &&
+                categoryRepository.existsByNameAndProduct_IdAndIdNot(dto.name(),
+                        category.getProduct().getId(), id)) {
+            throw new DuplicateCategoryException("Category with the same name exists.");
         }
-        this.categoryRepository.deleteById(id);
-        CategoryDeletedEvent event = new CategoryDeletedEvent(id);
-        outboxService.saveEvent(
-                "Category",
-                id,
-                "CategoryDeletedEvent",
-                event
-        );
+
+        this.storeMapper.updateCategory(dto, category);
+        Category updatedCategory = categoryRepository.save(category);
+        CategoryUpdatedEvent event = this.storeEventMapper.toCategoryUpdatedEvent(updatedCategory);
+
+        events.publishEvent(event);
+
+        return this.storeMapper.toCategoryDTO(updatedCategory);
+    }
+
+    @Transactional
+    public void deleteCategory(Long id) {
+        Category category = categoryRepository.findById(id).orElseThrow(() ->
+                new CategoryMismatchException("Category with the specified id was not found"));
+
+        Long productId = category.getProduct().getId();
+
+        categoryRepository.delete(category);
+
+        events.publishEvent(new CategoryDeletedEvent(category.getId(), productId));
     }
 }

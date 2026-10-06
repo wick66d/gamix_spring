@@ -11,4 +11,9 @@ import java.util.List;
 public interface ProductRepository extends JpaRepository<Product, Long> {
     @EntityGraph(attributePaths = "categories")
     List<Product> findAll();
+
+    boolean existsByNameIgnoreCase(String name);
+
+    boolean existsByNameIgnoreCaseAndIdNot(String name, Long id);
+
 }

@@ -1,63 +1,290 @@
 [
-  { "id": 7001, "name": "World of Warcraft", "marketType": "INGAME",
-    "keywords": ["wow","blizzard","mmo","gold","warcraft","dragonflight"],
+  {
+    "id": 7001,
+    "name": "World of Warcraft",
+    "marketType": "INGAME",
+    "keywords": [
+      "wow",
+      "blizzard",
+      "mmo",
+      "gold",
+      "warcraft",
+      "dragonflight"
+    ],
     "categories": [
-      { "id": 1, "name": "Gold", "categoryType": "CURRENCY" },
-      { "id": 2, "name": "Boosting", "categoryType": "SERVICE" },
-      { "id": 3, "name": "Accounts", "categoryType": "ACCOUNT" },
-      { "id": 4, "name": "Items", "categoryType": "ITEMS" },
-      { "id": 5, "name": "Topups", "categoryType": "TOPUPS" } ] },
-  { "id": 7002, "name": "Elden Ring", "marketType": "INGAME",
-    "keywords": ["elden","souls","fromsoft","runes","malenia","tarnished"],
+      {
+        "id": 1,
+        "name": "Gold",
+        "categoryType": "CURRENCY"
+      },
+      {
+        "id": 2,
+        "name": "Boosting",
+        "categoryType": "SERVICE"
+      },
+      {
+        "id": 3,
+        "name": "Accounts",
+        "categoryType": "ACCOUNT"
+      },
+      {
+        "id": 4,
+        "name": "Items",
+        "categoryType": "ITEMS"
+      },
+      {
+        "id": 5,
+        "name": "Topups",
+        "categoryType": "TOPUPS"
+      }
+    ]
+  },
+  {
+    "id": 7002,
+    "name": "Elden Ring",
+    "marketType": "INGAME",
+    "keywords": [
+      "elden",
+      "souls",
+      "fromsoft",
+      "runes",
+      "malenia",
+      "tarnished"
+    ],
     "categories": [
-      { "id": 6, "name": "Runes", "categoryType": "CURRENCY" },
-      { "id": 7, "name": "Items", "categoryType": "ITEMS" },
-      { "id": 8, "name": "Accounts", "categoryType": "ACCOUNT" },
-      { "id": 9, "name": "Topups", "categoryType": "TOPUPS" },
-      { "id": 10, "name": "Boosting", "categoryType": "SERVICE" } ] },
-  { "id": 7003, "name": "Lineage 2", "marketType": "INGAME",
-    "keywords": ["l2","lineage","adena","ncsoft","interlude"],
+      {
+        "id": 6,
+        "name": "Runes",
+        "categoryType": "CURRENCY"
+      },
+      {
+        "id": 7,
+        "name": "Items",
+        "categoryType": "ITEMS"
+      },
+      {
+        "id": 8,
+        "name": "Accounts",
+        "categoryType": "ACCOUNT"
+      },
+      {
+        "id": 9,
+        "name": "Topups",
+        "categoryType": "TOPUPS"
+      },
+      {
+        "id": 10,
+        "name": "Boosting",
+        "categoryType": "SERVICE"
+      }
+    ]
+  },
+  {
+    "id": 7003,
+    "name": "Lineage 2",
+    "marketType": "INGAME",
+    "keywords": [
+      "l2",
+      "lineage",
+      "adena",
+      "ncsoft",
+      "interlude"
+    ],
     "categories": [
-      { "id": 11, "name": "Adena", "categoryType": "CURRENCY" },
-      { "id": 12, "name": "Items", "categoryType": "ITEMS" },
-      { "id": 13, "name": "Accounts", "categoryType": "ACCOUNT" },
-      { "id": 14, "name": "Boosting", "categoryType": "SERVICE" } ] },
-  { "id": 7004, "name": "Counter-Strike 2", "marketType": "INGAME",
-    "keywords": ["cs2","csgo","valve","skins","knife","steam"],
+      {
+        "id": 11,
+        "name": "Adena",
+        "categoryType": "CURRENCY"
+      },
+      {
+        "id": 12,
+        "name": "Items",
+        "categoryType": "ITEMS"
+      },
+      {
+        "id": 13,
+        "name": "Accounts",
+        "categoryType": "ACCOUNT"
+      },
+      {
+        "id": 14,
+        "name": "Boosting",
+        "categoryType": "SERVICE"
+      }
+    ]
+  },
+  {
+    "id": 7004,
+    "name": "Counter-Strike 2",
+    "marketType": "INGAME",
+    "keywords": [
+      "cs2",
+      "csgo",
+      "valve",
+      "skins",
+      "knife",
+      "steam"
+    ],
     "categories": [
-      { "id": 15, "name": "Skins", "categoryType": "ITEMS" },
-      { "id": 16, "name": "Accounts", "categoryType": "ACCOUNT" },
-      { "id": 17, "name": "Topups", "categoryType": "TOPUPS" },
-      { "id": 18, "name": "Boosting", "categoryType": "SERVICE" } ] },
-  { "id": 7005, "name": "Cyberpunk 2077", "marketType": "INGAME",
-    "keywords": ["cyberpunk","cdpr","night city","phantom liberty","gog"],
+      {
+        "id": 15,
+        "name": "Skins",
+        "categoryType": "ITEMS"
+      },
+      {
+        "id": 16,
+        "name": "Accounts",
+        "categoryType": "ACCOUNT"
+      },
+      {
+        "id": 17,
+        "name": "Topups",
+        "categoryType": "TOPUPS"
+      },
+      {
+        "id": 18,
+        "name": "Boosting",
+        "categoryType": "SERVICE"
+      }
+    ]
+  },
+  {
+    "id": 7005,
+    "name": "Cyberpunk 2077",
+    "marketType": "INGAME",
+    "keywords": [
+      "cyberpunk",
+      "cdpr",
+      "night city",
+      "phantom liberty",
+      "gog"
+    ],
     "categories": [
-      { "id": 19, "name": "Topups", "categoryType": "TOPUPS" },
-      { "id": 20, "name": "Steam Gift", "categoryType": "GAMES" },
-      { "id": 21, "name": "Accounts", "categoryType": "ACCOUNT" } ] },
-  { "id": 7006, "name": "GTA V", "marketType": "INGAME",
-    "keywords": ["gta","rockstar","grand theft auto","shark card","online"],
+      {
+        "id": 19,
+        "name": "Topups",
+        "categoryType": "TOPUPS"
+      },
+      {
+        "id": 21,
+        "name": "Accounts",
+        "categoryType": "ACCOUNT"
+      }
+    ]
+  },
+  {
+    "id": 7006,
+    "name": "GTA V",
+    "marketType": "INGAME",
+    "keywords": [
+      "gta",
+      "rockstar",
+      "grand theft auto",
+      "shark card",
+      "online"
+    ],
     "categories": [
-      { "id": 22, "name": "Shark Cards", "categoryType": "TOPUPS" },
-      { "id": 23, "name": "Accounts", "categoryType": "ACCOUNT" },
-      { "id": 24, "name": "Topups", "categoryType": "TOPUPS" },
-      { "id": 25, "name": "Steam Gift", "categoryType": "GAMES" } ] },
-  { "id": 7007, "name": "Dota 2", "marketType": "INGAME",
-    "keywords": ["dota","valve","arcana","immortal","steam","moba"],
+      {
+        "id": 22,
+        "name": "Shark Cards",
+        "categoryType": "TOPUPS"
+      },
+      {
+        "id": 23,
+        "name": "Accounts",
+        "categoryType": "ACCOUNT"
+      },
+      {
+        "id": 24,
+        "name": "Topups",
+        "categoryType": "TOPUPS"
+      }
+    ]
+  },
+  {
+    "id": 7007,
+    "name": "Dota 2",
+    "marketType": "INGAME",
+    "keywords": [
+      "dota",
+      "valve",
+      "arcana",
+      "immortal",
+      "steam",
+      "moba"
+    ],
     "categories": [
-      { "id": 26, "name": "Items", "categoryType": "ITEMS" },
-      { "id": 27, "name": "Accounts", "categoryType": "ACCOUNT" },
-      { "id": 28, "name": "Boosting", "categoryType": "SERVICE" } ] },
-  { "id": 7008, "name": "Rust", "marketType": "INGAME",
-    "keywords": ["rust","facepunch","survival","skin","steam"],
+      {
+        "id": 26,
+        "name": "Items",
+        "categoryType": "ITEMS"
+      },
+      {
+        "id": 27,
+        "name": "Accounts",
+        "categoryType": "ACCOUNT"
+      },
+      {
+        "id": 28,
+        "name": "Boosting",
+        "categoryType": "SERVICE"
+      }
+    ]
+  },
+  {
+    "id": 7008,
+    "name": "Rust",
+    "marketType": "INGAME",
+    "keywords": [
+      "rust",
+      "facepunch",
+      "survival",
+      "skin",
+      "steam"
+    ],
     "categories": [
-      { "id": 29, "name": "Skins", "categoryType": "ITEMS" },
-      { "id": 30, "name": "Accounts", "categoryType": "ACCOUNT" },
-      { "id": 31, "name": "Items", "categoryType": "ITEMS" } ] },
-  { "id": 7009, "name": "Udemy", "marketType": "DIGITAL",
-    "keywords": ["udemy","learn","teach"],
+      {
+        "id": 29,
+        "name": "Skins",
+        "categoryType": "ITEMS"
+      },
+      {
+        "id": 30,
+        "name": "Accounts",
+        "categoryType": "ACCOUNT"
+      },
+      {
+        "id": 31,
+        "name": "Items",
+        "categoryType": "ITEMS"
+      }
+    ]
+  },
+  {
+    "id": 7009,
+    "name": "Udemy",
+    "marketType": "DIGITAL",
+    "keywords": [
+      "udemy",
+      "learn",
+      "teach"
+    ],
     "categories": [
-      { "id": 32, "name": "Software", "categoryType": "SOFTWARE" },
-      { "id": 33, "name": "Gift Cards", "categoryType": "GIFTCARDS" },
-      { "id": 34, "name": "Subscriptions", "categoryType": "SUBSCRIPTIONS" } ] }
+      {
+        "id": 32,
+        "name": "Software",
+        "categoryType": "SOFTWARE"
+      },
+      {
+        "id": 33,
+        "name": "Gift Cards",
+        "categoryType": "GIFTCARDS"
+      },
+      {
+        "id": 34,
+        "name": "Subscriptions",
+        "categoryType": "SUBSCRIPTIONS"
+      }
+    ]
+  }
 ]

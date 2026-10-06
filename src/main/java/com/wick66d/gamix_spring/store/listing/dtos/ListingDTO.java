@@ -1,18 +1,18 @@
 package com.wick66d.gamix_spring.store.listing.dtos;
 
-import com.wick66d.gamix_spring.global_enums.CategoryType;
-import com.wick66d.gamix_spring.global_enums.ListingStatus;
-import com.wick66d.gamix_spring.global_enums.ListingType;
-import com.wick66d.gamix_spring.global_enums.MarketType;
+import com.wick66d.gamix_spring.global_enums.*;
 
 import java.math.BigDecimal;
+import java.time.Instant;
 import java.util.UUID;
 
 public record ListingDTO(Long id, String title, String description, BigDecimal price,
-                        int quantityInStock, Long categoryId, String categoryName, ListingStatus status,
-                         ListingType listingType, CategoryType categoryType, Long productId,
-                        UUID sellerId, String sellerName, String productName, MarketType marketType,
-                         Long platformId, String platformName, Long regionId, String regionName)
+                         Long quantityInStock, Long categoryId, String categoryName, ListingStatus status,
+                         ListingType listingType, InventoryStatus inventoryStatus, CategoryType categoryType, Long productId,
+                         UUID sellerId, String sellerName, String productName, MarketType marketType,
+                         Long platformId, String platformName, Long regionId, String regionName, Instant createdAt, Instant approvedAt, Instant updatedAt,
+                         Instant submittedAt, Instant pausedAt, String pauseReason,
+                         Instant rejectedAt, String rejectionReason, Instant deletedAt)
 {
 
 }

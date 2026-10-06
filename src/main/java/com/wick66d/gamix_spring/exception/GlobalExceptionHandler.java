@@ -8,138 +8,165 @@ import org.springframework.web.bind.annotation.ExceptionHandler;
 
 @ControllerAdvice
 public class GlobalExceptionHandler {
+    @ExceptionHandler(UnsupportedCharacterException.class)
+    public ResponseEntity<String> handleUnsupportedCharacter(UnsupportedCharacterException ex) {
+        return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(ex.getMessage());
+    }
+
     @ExceptionHandler(ListingNotFoundException.class)
-    public ResponseEntity<String> handleListingNotFound(ListingNotFoundException ex){
+    public ResponseEntity<String> handleListingNotFound(ListingNotFoundException ex) {
         return ResponseEntity.status(HttpStatus.NOT_FOUND).body(ex.getMessage());
     }
 
     @ExceptionHandler(CategoryMismatchException.class)
-    public ResponseEntity<String> handleCategoryMismatch(CategoryMismatchException ex){
+    public ResponseEntity<String> handleCategoryMismatch(CategoryMismatchException ex) {
         return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(ex.getMessage());
     }
 
     @ExceptionHandler(PlatformNotSupportedException.class)
-    public ResponseEntity<String> handlePlatformNotSupported(PlatformNotSupportedException ex){
+    public ResponseEntity<String> handlePlatformNotSupported(PlatformNotSupportedException ex) {
         return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(ex.getMessage());
     }
 
     @ExceptionHandler(DuplicatePlatformException.class)
-    public ResponseEntity<String> handleDuplicatePlatform(DuplicatePlatformException ex){
-        return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(ex.getMessage());
+    public ResponseEntity<String> handleDuplicatePlatform(DuplicatePlatformException ex) {
+        return ResponseEntity.status(HttpStatus.CONFLICT).body(ex.getMessage());
     }
 
     @ExceptionHandler(RegionNotSupportedException.class)
-    public ResponseEntity<String> handleRegionNotSupported(RegionNotSupportedException ex){
-        return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(ex.getMessage());
-    }
-    @ExceptionHandler(DuplicateRegionException.class)
-    public ResponseEntity<String> handleDuplicateRegion(DuplicateRegionException ex){
+    public ResponseEntity<String> handleRegionNotSupported(RegionNotSupportedException ex) {
         return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(ex.getMessage());
     }
 
+    @ExceptionHandler(CategoryNotSupportedException.class)
+    public ResponseEntity<String> handleCategoryNotSupported(CategoryNotSupportedException ex) {
+        return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(ex.getMessage());
+    }
+
+    @ExceptionHandler(DuplicateRegionException.class)
+    public ResponseEntity<String> handleDuplicateRegion(DuplicateRegionException ex) {
+        return ResponseEntity.status(HttpStatus.CONFLICT).body(ex.getMessage());
+    }
+
+    @ExceptionHandler(DuplicateCategoryException.class)
+    public ResponseEntity<String> handleDuplicateCategory(DuplicateCategoryException ex) {
+        return ResponseEntity.status(HttpStatus.CONFLICT).body(ex.getMessage());
+    }
+
+
     @ExceptionHandler(ProductNotFoundException.class)
-    public ResponseEntity<String> handleProductNotFound(ProductNotFoundException ex){
+    public ResponseEntity<String> handleProductNotFound(ProductNotFoundException ex) {
         return ResponseEntity.status(HttpStatus.NOT_FOUND).body(ex.getMessage());
     }
 
     @ExceptionHandler(InvalidPriceException.class)
-    public ResponseEntity<String> handleInvalidPrice(InvalidPriceException ex){
+    public ResponseEntity<String> handleInvalidPrice(InvalidPriceException ex) {
         return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(ex.getMessage());
     }
 
     @ExceptionHandler(DuplicateListingException.class)
-    public ResponseEntity<String> handleDuplicateListing(DuplicateListingException ex){
-        return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(ex.getMessage());
+    public ResponseEntity<String> handleDuplicateListing(DuplicateListingException ex) {
+        return ResponseEntity.status(HttpStatus.CONFLICT).body(ex.getMessage());
     }
 
     @ExceptionHandler(EmailExistsException.class)
-    public ResponseEntity<String> handleEmailExists(EmailExistsException ex){
+    public ResponseEntity<String> handleEmailExists(EmailExistsException ex) {
         return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(ex.getMessage());
     }
 
     @ExceptionHandler(UsernameExistsException.class)
-    public ResponseEntity<String> handleUsernameExists(UsernameExistsException ex){
+    public ResponseEntity<String> handleUsernameExists(UsernameExistsException ex) {
         return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(ex.getMessage());
     }
 
     @ExceptionHandler(InvalidPasswordException.class)
-    public ResponseEntity<String> handleInvalidPassword(InvalidPasswordException ex){
+    public ResponseEntity<String> handleInvalidPassword(InvalidPasswordException ex) {
         return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(ex.getMessage());
     }
 
     @ExceptionHandler(EmailNotFoundException.class)
-    public ResponseEntity<String> handleEmailNotFound(EmailNotFoundException ex){
+    public ResponseEntity<String> handleEmailNotFound(EmailNotFoundException ex) {
         return ResponseEntity.status(HttpStatus.NOT_FOUND).body(ex.getMessage());
     }
 
     @ExceptionHandler(TokenExpiredException.class)
-    public ResponseEntity<String> handleTokenExpired(TokenExpiredException ex){
+    public ResponseEntity<String> handleTokenExpired(TokenExpiredException ex) {
         return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(ex.getMessage());
     }
 
     @ExceptionHandler(InvalidTokenException.class)
-    public ResponseEntity<String> handleInvalidToken(InvalidTokenException ex){
+    public ResponseEntity<String> handleInvalidToken(InvalidTokenException ex) {
         return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(ex.getMessage());
     }
 
     @ExceptionHandler(UnauthorizedException.class)
-    public ResponseEntity<String> handleUnauthorizedException(UnauthorizedException ex){
+    public ResponseEntity<String> handleUnauthorizedException(UnauthorizedException ex) {
         return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(ex.getMessage());
     }
 
     @ExceptionHandler(QuantityTooLargeException.class)
-    public ResponseEntity<String> handleQuantityTooLarge(QuantityTooLargeException ex){
+    public ResponseEntity<String> handleQuantityTooLarge(QuantityTooLargeException ex) {
         return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(ex.getMessage());
     }
 
     @ExceptionHandler(InvalidPurchaseQuantityException.class)
-    public ResponseEntity<String> handleInvalidPurchaseQuantity(InvalidPurchaseQuantityException ex){
+    public ResponseEntity<String> handleInvalidPurchaseQuantity(InvalidPurchaseQuantityException ex) {
         return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(ex.getMessage());
     }
 
     @ExceptionHandler(ListingUnavailableException.class)
-    public ResponseEntity<String> handleListingUnavailableException(ListingUnavailableException ex){
+    public ResponseEntity<String> handleListingUnavailableException(ListingUnavailableException ex) {
         return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(ex.getMessage());
     }
 
     @ExceptionHandler(SelfPurchaseNotAllowedException.class)
-    public ResponseEntity<String> handleSelfPurchaseNotAllowedException(SelfPurchaseNotAllowedException ex){
+    public ResponseEntity<String> handleSelfPurchaseNotAllowedException(SelfPurchaseNotAllowedException ex) {
         return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(ex.getMessage());
     }
 
     @ExceptionHandler(OrderNotFoundException.class)
-    public ResponseEntity<String> handleOrderNotFoundException(OrderNotFoundException ex){
+    public ResponseEntity<String> handleOrderNotFoundException(OrderNotFoundException ex) {
         return ResponseEntity.status(HttpStatus.NOT_FOUND).body(ex.getMessage());
     }
 
     @ExceptionHandler(ObjectOptimisticLockingFailureException.class)
-    public ResponseEntity<?> handleConcurrentUpdate(){
+    public ResponseEntity<?> handleConcurrentUpdate() {
         return ResponseEntity.status(HttpStatus.CONFLICT).body("Listing availability changed. Please try again");
     }
 
     @ExceptionHandler(PaymentNotFoundException.class)
-    public ResponseEntity<String> handlePaymentNotFoundException(PaymentNotFoundException ex){
+    public ResponseEntity<String> handlePaymentNotFoundException(PaymentNotFoundException ex) {
         return ResponseEntity.status(HttpStatus.NOT_FOUND).body(ex.getMessage());
     }
 
     @ExceptionHandler(SellerNotFoundException.class)
-    public ResponseEntity<String> handleSellerNotFoundException(SellerNotFoundException ex){
+    public ResponseEntity<String> handleSellerNotFoundException(SellerNotFoundException ex) {
         return ResponseEntity.status(HttpStatus.NOT_FOUND).body(ex.getMessage());
     }
 
     @ExceptionHandler(DuplicateSellerException.class)
-    public ResponseEntity<String> handleDuplicateSellerException(DuplicateSellerException ex){
+    public ResponseEntity<String> handleDuplicateSellerException(DuplicateSellerException ex) {
         return ResponseEntity.status(HttpStatus.FORBIDDEN).body(ex.getMessage());
     }
 
     @ExceptionHandler(SellerNotVerifiedException.class)
-    public ResponseEntity<String> handleSellerNotVerifiedException(SellerNotVerifiedException ex){
+    public ResponseEntity<String> handleSellerNotVerifiedException(SellerNotVerifiedException ex) {
         return ResponseEntity.status(HttpStatus.FORBIDDEN).body(ex.getMessage());
     }
 
     @ExceptionHandler(UserNotFoundException.class)
-    public ResponseEntity<String> handleUserNotFoundException(UserNotFoundException ex){
+    public ResponseEntity<String> handleUserNotFoundException(UserNotFoundException ex) {
         return ResponseEntity.status(HttpStatus.NOT_FOUND).body(ex.getMessage());
+    }
+
+    @ExceptionHandler(InvalidListingTransitionException.class)
+    public ResponseEntity<String> handleInvalidListingTransitionException(InvalidListingTransitionException ex) {
+        return ResponseEntity.status(HttpStatus.CONFLICT).body(ex.getMessage());
+    }
+
+    @ExceptionHandler(InvalidListingTitleException.class)
+    public ResponseEntity<String> handleInvalidListingTitleException(InvalidListingTitleException ex) {
+        return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(ex.getMessage());
     }
 }
 

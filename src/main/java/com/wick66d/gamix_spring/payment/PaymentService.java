@@ -11,6 +11,7 @@ import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.Clock;
 import java.time.Instant;
 import java.util.UUID;
 
@@ -20,25 +21,28 @@ class PaymentService {
     private final PaymentGateway paymentGateway;
     private final OrderService orderService;
     private final ApplicationEventPublisher eventPublisher;
+    private final Clock clock;
 
-    PaymentService(PaymentRepository paymentRepository, PaymentGateway paymentGateway, OrderService orderService, ApplicationEventPublisher eventPublisher) {
+
+    PaymentService(PaymentRepository paymentRepository, PaymentGateway paymentGateway, OrderService orderService, ApplicationEventPublisher eventPublisher, Clock clock) {
         this.paymentRepository = paymentRepository;
         this.paymentGateway = paymentGateway;
         this.orderService = orderService;
         this.eventPublisher = eventPublisher;
+        this.clock = clock;
     }
 
     @Transactional
-    public PaymentResponse startPayment(UUID orderId, UUID buyerId, UUID idempotencyKey){
+    public PaymentResponse startPayment(UUID orderId, UUID buyerId, UUID idempotencyKey) {
         Payment existingPayment = paymentRepository.findByIdempotencyKey(idempotencyKey).orElse(null);
 
-        if(existingPayment != null){
+        if (existingPayment != null) {
             validateExistingPayment(existingPayment, orderId, buyerId);
 
             return PaymentResponse.from(existingPayment);
         }
 
-        Instant now = Instant.now();
+        Instant now = clock.instant();
 
         PayableOrder order = orderService.beginPayment(orderId, buyerId, now);
 
@@ -70,7 +74,7 @@ class PaymentService {
     }
 
     @Transactional(readOnly = true)
-    public PaymentResponse getMockCheckout(String providerPaymentId, UUID buyerId){
+    public PaymentResponse getMockCheckout(String providerPaymentId, UUID buyerId) {
         Payment payment = getProvidedPayment("MOCK", providerPaymentId);
 
         verifyBuyer(payment, buyerId);
@@ -79,16 +83,16 @@ class PaymentService {
     }
 
     @Transactional
-    public PaymentResponse captureMockPayment(String providerPaymentId, UUID buyerId){
+    public PaymentResponse captureMockPayment(String providerPaymentId, UUID buyerId) {
         Payment payment = getProvidedPayment("MOCK", providerPaymentId);
 
         verifyBuyer(payment, buyerId);
 
-        if(payment.getStatus() == PaymentStatus.CAPTURED){
+        if (payment.getStatus() == PaymentStatus.CAPTURED) {
             return PaymentResponse.from(payment);
         }
 
-        Instant capturedAt = Instant.now();
+        Instant capturedAt = clock.instant();
 
         payment.markCaptured(capturedAt);
 
@@ -98,16 +102,16 @@ class PaymentService {
     }
 
     @Transactional
-    public PaymentResponse failMockPayment(String providerPaymentId, UUID buyerId){
+    public PaymentResponse failMockPayment(String providerPaymentId, UUID buyerId) {
         Payment payment = getProvidedPayment("MOCK", providerPaymentId);
 
         verifyBuyer(payment, buyerId);
 
-        if(payment.getStatus() == PaymentStatus.FAILED){
+        if (payment.getStatus() == PaymentStatus.FAILED) {
             return PaymentResponse.from(payment);
         }
 
-        Instant failedAt = Instant.now();
+        Instant failedAt = clock.instant();
 
         payment.markFailed(failedAt);
 
@@ -117,7 +121,7 @@ class PaymentService {
         return PaymentResponse.from(payment);
     }
 
-    private Payment getProvidedPayment(String provider, String providedPaymentId){
+    private Payment getProvidedPayment(String provider, String providedPaymentId) {
         return paymentRepository.findByProviderAndProviderPaymentId(provider, providedPaymentId).orElseThrow(() -> new PaymentNotFoundException("Payment hasn't been found"));
     }
 
@@ -127,12 +131,12 @@ class PaymentService {
         }
     }
 
-    private void validateExistingPayment(Payment payment, UUID requestedOrderId, UUID authenticatedBuyerId){
+    private void validateExistingPayment(Payment payment, UUID requestedOrderId, UUID authenticatedBuyerId) {
         boolean sameOrder = payment.getOrderId().equals(requestedOrderId);
 
         boolean sameBuyer = payment.getBuyerId().equals(authenticatedBuyerId);
 
-        if(!sameOrder || !sameBuyer){
+        if (!sameOrder || !sameBuyer) {
             throw new IllegalStateException("Idempotency key belongs to another payment");
         }
     }

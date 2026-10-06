@@ -48,18 +48,19 @@ public class SellerProfile {
     @Column(name = "rejection_reason", length = 500)
     private String rejectionReason;
 
+    @Column(nullable = false)
     @Version
     private Long version;
 
-    public SellerProfile(User user, Instant now){
+    public SellerProfile(User user, Instant now) {
         this.user = Objects.requireNonNull(user);
         this.status = SellerOnboardingStatus.DRAFT;
         this.createdAt = Objects.requireNonNull(now);
         this.updatedAt = now;
     }
 
-    public void submitForReview(Instant now){
-        if(status != SellerOnboardingStatus.DRAFT && status != SellerOnboardingStatus.REJECTED){
+    public void submitForReview(Instant now) {
+        if (status != SellerOnboardingStatus.DRAFT && status != SellerOnboardingStatus.REJECTED) {
             throw new IllegalStateException("Only draft or rejected profiles can submit for review");
         }
 
@@ -72,7 +73,7 @@ public class SellerProfile {
         updatedAt = now;
     }
 
-    public void verify(Instant now){
+    public void verify(Instant now) {
         requireStatus(SellerOnboardingStatus.PENDING_REVIEW);
 
         status = SellerOnboardingStatus.VERIFIED;
@@ -80,10 +81,10 @@ public class SellerProfile {
         updatedAt = now;
     }
 
-    public void reject(String reason, Instant now){
+    public void reject(String reason, Instant now) {
         requireStatus(SellerOnboardingStatus.PENDING_REVIEW);
 
-        if(reason == null || reason.isBlank()){
+        if (reason == null || reason.isBlank()) {
             throw new IllegalStateException("A rejection reason is needed");
         }
 
@@ -93,10 +94,10 @@ public class SellerProfile {
         updatedAt = now;
     }
 
-    public void suspend(String suspensionReason, Instant now){
+    public void suspend(String suspensionReason, Instant now) {
         requireStatus(SellerOnboardingStatus.VERIFIED);
 
-        if(suspensionReason == null || suspensionReason.isBlank()){
+        if (suspensionReason == null || suspensionReason.isBlank()) {
             throw new IllegalStateException("A rejection reason is needed");
         }
 
@@ -106,12 +107,12 @@ public class SellerProfile {
         updatedAt = now;
     }
 
-    public boolean canSell(){
+    public boolean canSell() {
         return status == SellerOnboardingStatus.VERIFIED;
     }
 
-    private void requireStatus(SellerOnboardingStatus expected){
-        if(status != expected){
+    private void requireStatus(SellerOnboardingStatus expected) {
+        if (status != expected) {
             throw new IllegalStateException("Expected seller status : " + expected + " but was " + status);
         }
     }

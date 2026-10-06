@@ -2,7 +2,6 @@ package com.wick66d.gamix_spring.global_enums;
 
 import lombok.Getter;
 
-import java.util.List;
 import java.util.Set;
 
 @Getter
@@ -13,7 +12,8 @@ public enum MarketType {
                     CategoryType.ACCOUNT,
                     CategoryType.CURRENCY,
                     CategoryType.ITEMS,
-                    CategoryType.SERVICE
+                    CategoryType.SERVICE,
+                    CategoryType.TOPUPS
             )
     ),
 

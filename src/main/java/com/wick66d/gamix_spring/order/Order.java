@@ -29,6 +29,8 @@ public class Order {
     @Enumerated(EnumType.STRING)
     private FulfillmentState fulfillmentStatus;
 
+    private UUID reservationId;
+
     @OneToOne(
             mappedBy = "order",
             cascade = CascadeType.ALL,
@@ -84,6 +86,8 @@ public class Order {
         orderStatus = OrderStatus.CONFIRMED;
         fulfillmentStatus = FulfillmentState.AWAITING_SELLER;
         paidAt = capturedAt;
+
+
     }
 
     public void markPaymentFailed(){

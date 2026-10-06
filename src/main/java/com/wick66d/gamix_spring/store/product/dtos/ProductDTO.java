@@ -4,5 +4,5 @@ import com.wick66d.gamix_spring.store.category.dtos.CategoryDTO;
 
 import java.util.List;
 
-public record ProductDTO(Long id, String title, List<CategoryDTO> activeCategories) {
+public record ProductDTO(Long id, String title, List<CategoryDTO> categories) {
 }

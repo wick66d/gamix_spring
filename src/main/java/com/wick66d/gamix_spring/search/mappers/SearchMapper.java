@@ -4,8 +4,8 @@ import com.wick66d.gamix_spring.search.searchListing.SearchListing;
 import com.wick66d.gamix_spring.search.searchListing.SearchListingDTO;
 import com.wick66d.gamix_spring.search.searchProduct.dto.SearchProductDTO;
 import com.wick66d.gamix_spring.search.searchProduct.entity.SearchProduct;
-import com.wick66d.gamix_spring.search.searchProduct.searchCategory.SearchCategory;
-import com.wick66d.gamix_spring.search.searchProduct.searchCategory.SearchCategoryDTO;
+import com.wick66d.gamix_spring.search.searchCategory.SearchCategory;
+import com.wick66d.gamix_spring.search.searchCategory.SearchCategoryDTO;
 import org.mapstruct.Mapper;
 
 import java.util.List;

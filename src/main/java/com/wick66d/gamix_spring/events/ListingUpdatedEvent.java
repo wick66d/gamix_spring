@@ -1,6 +1,6 @@
 package com.wick66d.gamix_spring.events;
 
-import com.wick66d.gamix_spring.global_enums.ListingType;
+import com.wick66d.gamix_spring.global_enums.InventoryStatus;
 import com.wick66d.gamix_spring.global_enums.MarketType;
 
 import java.math.BigDecimal;
@@ -11,15 +11,14 @@ public record ListingUpdatedEvent(
         String title,
         String description,
         BigDecimal price,
-        Integer quantityInStock,
+        Long quantityInStock,
 
         Long platformId,
         String platformName,
 
         Long regionId,
         String regionName,
-
-        ListingType listingType,
+        InventoryStatus inventoryStatus,
         MarketType marketType
-)
-{}
+) {
+}

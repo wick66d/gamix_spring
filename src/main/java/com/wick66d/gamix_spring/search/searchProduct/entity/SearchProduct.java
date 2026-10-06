@@ -1,7 +1,7 @@
 package com.wick66d.gamix_spring.search.searchProduct.entity;
 
 import com.wick66d.gamix_spring.global_enums.MarketType;
-import com.wick66d.gamix_spring.search.searchProduct.searchCategory.SearchCategory;
+import com.wick66d.gamix_spring.search.searchCategory.SearchCategory;
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
 import lombok.Getter;

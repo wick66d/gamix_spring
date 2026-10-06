@@ -1,10 +1,9 @@
 package com.wick66d.gamix_spring.store.mapper;
 
 import com.wick66d.gamix_spring.store.category.dtos.CategoryDTO;
+import com.wick66d.gamix_spring.store.category.dtos.UpdateCategoryDTO;
 import com.wick66d.gamix_spring.store.category.entities.Category;
-import com.wick66d.gamix_spring.store.listing.dtos.CreateListingDTO;
 import com.wick66d.gamix_spring.store.listing.dtos.ListingDTO;
-import com.wick66d.gamix_spring.store.listing.dtos.UpdateListingDTO;
 import com.wick66d.gamix_spring.store.listing.entities.Listing;
 import com.wick66d.gamix_spring.store.platform.Platform;
 import com.wick66d.gamix_spring.store.platform.PlatformDTO;
@@ -18,11 +17,6 @@ import org.mapstruct.*;
 
 @Mapper(componentModel = "spring")
 public interface StoreMapper {
-    @BeanMapping(nullValuePropertyMappingStrategy = NullValuePropertyMappingStrategy.IGNORE) //ignores null values - which dont get updated.
-    @Mapping(target = "platform", ignore = true)
-    @Mapping(target = "region", ignore = true)
-    void updateListing(UpdateListingDTO dto, @MappingTarget Listing listing);
-    Listing toEntity(CreateListingDTO dto);
     @Mapping(target = "categoryId", source = "category.id")
     @Mapping(target = "categoryName", source = "category.name")
     @Mapping(target = "categoryType", source = "category.categoryType")
@@ -41,16 +35,27 @@ public interface StoreMapper {
     @Mapping(target = "productId", source = "product.id")
     @Mapping(target = "productName", source = "product.name")
     CategoryDTO toCategoryDTO(Category category);
+
     @Mapping(target = "productId", source = "product.id")
     @Mapping(target = "productName", source = "product.name")
     PlatformDTO toPlatformDTO(Platform platform);
-    @BeanMapping(nullValuePropertyMappingStrategy = NullValuePropertyMappingStrategy.IGNORE) //ignores null values - which dont get updated.
+
+    @BeanMapping(nullValuePropertyMappingStrategy = NullValuePropertyMappingStrategy.IGNORE)
+    //ignores null values - which dont get updated.
     @Mapping(target = "product", ignore = true)
     void updatePlatform(UpdatePlatformDTO dto, @MappingTarget Platform platform);
+
     @Mapping(target = "productId", source = "product.id")
     @Mapping(target = "productName", source = "product.name")
     RegionDTO toRegionDTO(Region region);
-    @BeanMapping(nullValuePropertyMappingStrategy = NullValuePropertyMappingStrategy.IGNORE) //ignores null values - which dont get updated.
+
+    @BeanMapping(nullValuePropertyMappingStrategy = NullValuePropertyMappingStrategy.IGNORE)
+    //ignores null values - which dont get updated.
     @Mapping(target = "product", ignore = true)
     void updateRegion(UpdateRegionDTO dto, @MappingTarget Region region);
+
+    @BeanMapping(nullValuePropertyMappingStrategy = NullValuePropertyMappingStrategy.IGNORE)
+    //ignores null values - which dont get updated.
+    @Mapping(target = "product", ignore = true)
+    void updateCategory(UpdateCategoryDTO dto, @MappingTarget Category category);
 }

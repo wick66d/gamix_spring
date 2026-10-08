@@ -35,3 +35,6 @@ build/
 
 ### VS Code ###
 .vscode/
+/.claude/rules/obsidian-notes.md
+/.claude/settings.local.json.backup
+/.claude/skills/obsidian-note/SKILL.md

@@ -29,16 +29,9 @@ import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertSame;
-import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.Mockito.doThrow;
-import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.never;
-import static org.mockito.Mockito.verify;
-import static org.mockito.Mockito.verifyNoInteractions;
-import static org.mockito.Mockito.when;
+import static org.mockito.Mockito.*;
 
 @ExtendWith(MockitoExtension.class)
 class SellerProfileServiceTest {
@@ -64,7 +57,7 @@ class SellerProfileServiceTest {
     private SellerProfileService sellerProfileService;
 
     @BeforeEach
-    void setUp(){
+    void setUp() {
         Clock fixedClock = Clock.fixed(NOW, ZoneOffset.UTC);
 
         sellerProfileService = new SellerProfileService(
@@ -76,7 +69,7 @@ class SellerProfileServiceTest {
     }
 
     @Test
-    void createProfileCreatesAndSavesDraftProfile(){
+    void createProfileCreatesAndSavesDraftProfile() {
         User user = activeUser();
 
         when(userRepository.findById(USER_ID)).thenReturn(Optional.of(user));
@@ -102,7 +95,7 @@ class SellerProfileServiceTest {
     }
 
     @Test
-    void createProfileRejectsUnknownUser(){
+    void createProfileRejectsUnknownUser() {
         when(userRepository.findById(USER_ID)).thenReturn(Optional.empty());
 
         assertThrows(UserNotFoundException.class, () -> sellerProfileService.createProfile(USER_ID));
@@ -111,7 +104,7 @@ class SellerProfileServiceTest {
     }
 
     @Test
-    void createProfileRejectsDuplicateProfile(){
+    void createProfileRejectsDuplicateProfile() {
         when(userRepository.findById(USER_ID)).thenReturn(Optional.of(activeUser()));
         when(sellerProfileRepository.existsById(USER_ID)).thenReturn(true);
 
@@ -122,7 +115,7 @@ class SellerProfileServiceTest {
     }
 
     @Test
-    void getMyProfileReturnsMappedProfile(){
+    void getMyProfileReturnsMappedProfile() {
         SellerProfile profile = profileWithStatus(SellerOnboardingStatus.DRAFT);
         when(sellerProfileRepository.findById(USER_ID)).thenReturn(Optional.of(profile));
 
@@ -135,14 +128,14 @@ class SellerProfileServiceTest {
     }
 
     @Test
-    void getMyProfileRejectsMissingProfile(){
+    void getMyProfileRejectsMissingProfile() {
         when(sellerProfileRepository.findById(USER_ID)).thenReturn(Optional.empty());
 
         assertThrows(SellerNotFoundException.class, () -> sellerProfileService.getMyProfile(USER_ID));
     }
 
     @Test
-    void submitForReviewDelegatesTransistionUsingFixedClock(){
+    void submitForReviewDelegatesTransistionUsingFixedClock() {
         SellerProfile profile = new SellerProfile(activeUser(), CREATED_AT);
 
         assertEquals(SellerOnboardingStatus.DRAFT, profile.getStatus());
@@ -163,7 +156,7 @@ class SellerProfileServiceTest {
 
     @Test
     @WithMockUser(username = "integration-admin", roles = "ADMIN")
-    void verifyProfilePublishesSellerVerifiedEvent(){
+    void verifyProfilePublishesSellerVerifiedEvent() {
         SellerProfile profile = profileWithStatus(SellerOnboardingStatus.VERIFIED);
         when(profile.getVerifiedAt()).thenReturn(NOW);
         when(sellerProfileRepository.findById(USER_ID)).thenReturn(Optional.of(profile));
@@ -183,7 +176,7 @@ class SellerProfileServiceTest {
 
     @Test
     @WithMockUser(username = "integration-admin", roles = "ADMIN")
-    void rejectProfilePublishesSellerRejectedEvent(){
+    void rejectProfilePublishesSellerRejectedEvent() {
         String reason = "Missing required information";
         SellerProfile profile = profileWithStatus(SellerOnboardingStatus.REJECTED);
 
@@ -206,7 +199,7 @@ class SellerProfileServiceTest {
 
     @Test
     @WithMockUser(username = "integration-admin", roles = "ADMIN")
-    void suspendProfilePublishesSellerSuspendedEvent(){
+    void suspendProfilePublishesSellerSuspendedEvent() {
         String reason = "Fraudulent activity";
         SellerProfile profile = profileWithStatus(SellerOnboardingStatus.SUSPENDED);
 
@@ -228,7 +221,7 @@ class SellerProfileServiceTest {
     }
 
     @Test
-    void failedTransitionDoesNotPublishEvent(){
+    void failedTransitionDoesNotPublishEvent() {
         SellerProfile profile = mock(SellerProfile.class);
         doThrow(new IllegalStateException("Invalid transition"))
                 .when(profile).verify(NOW);
@@ -241,7 +234,7 @@ class SellerProfileServiceTest {
     }
 
     @Test
-    void missingProfileDoesNotPublishEvent(){
+    void missingProfileDoesNotPublishEvent() {
 
         when(sellerProfileRepository.findById(USER_ID)).thenReturn(Optional.empty());
 
@@ -251,7 +244,7 @@ class SellerProfileServiceTest {
     }
 
     @Test
-    void requireVerifiedSellerAllowsVerifiedProfile(){
+    void requireVerifiedSellerAllowsVerifiedProfile() {
         SellerProfile sellerProfile = mock(SellerProfile.class);
         when(sellerProfile.canSell()).thenReturn(true);
         when(sellerProfileRepository.findById(USER_ID)).thenReturn(Optional.of(sellerProfile));
@@ -262,7 +255,7 @@ class SellerProfileServiceTest {
     }
 
     @Test
-    void requireVerifiedSellerRejectsUnverifiedProfile(){
+    void requireVerifiedSellerRejectsUnverifiedProfile() {
         SellerProfile sellerProfile = mock(SellerProfile.class);
         when(sellerProfile.canSell()).thenReturn(false);
         when(sellerProfileRepository.findById(USER_ID)).thenReturn(Optional.of(sellerProfile));
@@ -273,7 +266,7 @@ class SellerProfileServiceTest {
     }
 
     @Test
-    void requireVerifiedSellerRejectsMissingProfile(){
+    void requireVerifiedSellerRejectsMissingProfile() {
         when(sellerProfileRepository.findById(USER_ID)).thenReturn(Optional.empty());
 
         assertThrows(SellerNotFoundException.class, () ->
@@ -281,7 +274,7 @@ class SellerProfileServiceTest {
     }
 
     @Test
-    void getPendingProfilesMapsPageAndPreservesPagination(){
+    void getPendingProfilesMapsPageAndPreservesPagination() {
         SellerProfile pendingProfile = profileWithStatus(SellerOnboardingStatus.PENDING_REVIEW);
         Pageable pageable = PageRequest.of(0, 20);
 
@@ -300,7 +293,6 @@ class SellerProfileServiceTest {
     }
 
 
-
     private SellerProfile profileWithStatus(SellerOnboardingStatus status) {
         SellerProfile profile = mock(SellerProfile.class);
 
@@ -313,6 +305,6 @@ class SellerProfileServiceTest {
     }
 
     private User activeUser() {
-        return new User(USER_ID, "test@user.com", "testUser", "pswhash");
+        return new User(USER_ID, "test@user.com", "testUser");
     }
 }

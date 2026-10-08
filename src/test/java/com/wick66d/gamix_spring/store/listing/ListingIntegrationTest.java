@@ -1,9 +1,9 @@
 package com.wick66d.gamix_spring.store.listing;
 
 import com.wick66d.gamix_spring.exception.DuplicateListingException;
+import com.wick66d.gamix_spring.exception.SellerNotFoundException;
 import com.wick66d.gamix_spring.global_enums.InventoryStatus;
 import com.wick66d.gamix_spring.global_enums.ListingStatus;
-import com.wick66d.gamix_spring.global_enums.Role;
 import com.wick66d.gamix_spring.identity.entities.User;
 import com.wick66d.gamix_spring.identity.repository.UserRepository;
 import com.wick66d.gamix_spring.search.searchListing.SearchListingDTO;
@@ -44,6 +44,7 @@ import org.testcontainers.postgresql.PostgreSQLContainer;
 
 import java.time.Instant;
 import java.util.List;
+import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -52,6 +53,7 @@ import static org.junit.jupiter.api.Assertions.*;
 @SpringBootTest
 @Transactional
 public class ListingIntegrationTest {
+
     @Container
     @ServiceConnection
     static PostgreSQLContainer postgres = new PostgreSQLContainer("postgres:17");
@@ -82,7 +84,7 @@ public class ListingIntegrationTest {
 
     @BeforeEach
     void setUp() {
-        seller = saveUser(ListingFixtures.seller(), Role.SELLER);
+        seller = saveUser(ListingFixtures.seller());
 
         SellerProfile profile = new SellerProfile(seller, SETUP_TIME);
         profile.submitForReview(SETUP_TIME);
@@ -262,17 +264,23 @@ public class ListingIntegrationTest {
     }
 
     @Test
-    @WithMockUser(roles = {"CUSTOMER"})
-    void customerCannotCreateListing() {
-        assertThrows(AccessDeniedException.class, () -> createDraft("WOW 20k Gold!"));
+    void userWithoutSellerProfileCannotCreateListing() {
+        User customer = saveUser(new User(ListingFixtures.CUSTOMER_ID,
+                "buyer@gamix.test", "test-buyer"));
+        CreateListingDTO dto = new CreateListingDTO(category.getId(), product.getId(), ListingFixtures.TITLE, ListingFixtures.DESCRIPTION,
+                ListingFixtures.PRICE, ListingFixtures.STOCK, platform.getId(), region.getId(),
+                ListingFixtures.LISTING_TYPE);
+
+        assertThrows(SellerNotFoundException.class, () -> listingService.createDraftListing(dto, customer.getId()));
 
         assertEquals(0, listingRepository.count());
+
     }
 
     @Test
-    @WithMockUser(roles = "SELLER")
-    void sellerCannotApproveListing() {
-        ListingDTO dto = createDraft("WoW 20K gold!");
+    @WithMockUser
+    void nonAdminCannotApproveListing() {
+        ListingDTO dto = createDraft("WoW 20K gold!", seller.getId());
         listingService.submitOwnReview(seller.getId(), dto.id());
 
         assertThrows(AccessDeniedException.class, () ->
@@ -284,9 +292,8 @@ public class ListingIntegrationTest {
     }
 
     @Test
-    @WithMockUser(roles = "SELLER")
     void databaseRejectsDuplicateEvenWithoutThePreCheck() {
-        createDraft(ListingFixtures.TITLE);
+        createDraft(ListingFixtures.TITLE, seller.getId());
 
         Listing duplicate = ListingFixtures
                 .activeListing(seller, product, category, platform, region);
@@ -308,6 +315,14 @@ public class ListingIntegrationTest {
         return listingService.createDraftListing(dto, seller.getId());
     }
 
+    private ListingDTO createDraft(String title, UUID actingUserId) {
+        CreateListingDTO dto = new CreateListingDTO(category.getId(), product.getId(), title, ListingFixtures.DESCRIPTION,
+                ListingFixtures.PRICE, ListingFixtures.STOCK, platform.getId(), region.getId(),
+                ListingFixtures.LISTING_TYPE);
+
+        return listingService.createDraftListing(dto, actingUserId);
+    }
+
     private ListingDTO createApprovedListing(String title) {
         ListingDTO dto = createDraft(title);
         listingService.submitOwnReview(seller.getId(), dto.id());
@@ -324,8 +339,7 @@ public class ListingIntegrationTest {
         return new UpdateListingDTO(null, null, null, null, null, stock);
     }
 
-    private User saveUser(User user, Role role) {
-        user.setRole(role);
+    private User saveUser(User user) {
         return userRepository.saveAndFlush(user);
     }
 

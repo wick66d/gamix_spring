@@ -4,7 +4,6 @@ import com.wick66d.gamix_spring.exception.OrderNotFoundException;
 import com.wick66d.gamix_spring.global_enums.FulfillmentState;
 import com.wick66d.gamix_spring.global_enums.OrderStatus;
 import com.wick66d.gamix_spring.global_enums.PaymentStatus;
-import com.wick66d.gamix_spring.global_enums.Role;
 import com.wick66d.gamix_spring.identity.entities.User;
 import com.wick66d.gamix_spring.identity.repository.UserRepository;
 import com.wick66d.gamix_spring.order.Order;
@@ -108,9 +107,9 @@ public class PaymentWorkflowIntegrationTest {
     void setUp() {
         testClock.setInstant(NOW);
 
-        User seller = saveUser(ListingFixtures.seller(), Role.SELLER);
+        User seller = saveUser(ListingFixtures.seller());
         saveUser(new User(BUYER_ID, "buyer@gamix.test",
-                "test-buyer", "unused-test-hash"), Role.CUSTOMER);
+                "test-buyer"));
 
         Product product = ListingFixtures.product();
         Category category = ListingFixtures.category(product);
@@ -194,8 +193,7 @@ public class PaymentWorkflowIntegrationTest {
         assertEquals(COMPLETION_TIME, order.getCompletedAt());
     }
 
-    private User saveUser(User user, Role role) {
-        user.setRole(role);
+    private User saveUser(User user) {
         return userRepository.saveAndFlush(user);
     }
 

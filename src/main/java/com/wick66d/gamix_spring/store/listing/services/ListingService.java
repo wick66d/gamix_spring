@@ -87,7 +87,6 @@ public class ListingService {
     //SELLER METHODS
 
     @Transactional
-    @PreAuthorize("hasRole('SELLER')")
     public ListingDTO createDraftListing(CreateListingDTO dto, UUID sellerId) {
         Instant now = clock.instant();
         sellerEligibility.requireVerifiedSeller(sellerId);
@@ -147,7 +146,6 @@ public class ListingService {
     }
 
     @Transactional
-    @PreAuthorize("hasRole('SELLER')")
     public ListingDTO updateOwnListing(UUID sellerId, Long listingId, UpdateListingDTO dto) {
         sellerEligibility.requireVerifiedSeller(sellerId);
 
@@ -253,7 +251,6 @@ public class ListingService {
     }
 
     @Transactional
-    @PreAuthorize("hasRole('SELLER')")
     public void deleteOwnListing(UUID sellerId, String reason, Long listingId) {
         sellerEligibility.requireVerifiedSeller(sellerId);
 
@@ -271,7 +268,6 @@ public class ListingService {
     }
 
     @Transactional
-    @PreAuthorize("hasRole('SELLER')")
     public void submitOwnReview(UUID sellerId, Long listingId) {
         sellerEligibility.requireVerifiedSeller(sellerId);
 
@@ -285,7 +281,6 @@ public class ListingService {
     }
 
     @Transactional
-    @PreAuthorize("hasRole('SELLER')")
     public void pauseOwnListing(UUID sellerId, Long listingId, String pauseReason) {
         sellerEligibility.requireVerifiedSeller(sellerId);
 
@@ -301,7 +296,6 @@ public class ListingService {
     }
 
     @Transactional
-    @PreAuthorize("hasRole('SELLER')")
     public void resumeOwnListing(UUID sellerId, Long listingId) {
         sellerEligibility.requireVerifiedSeller(sellerId);
 

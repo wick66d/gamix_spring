@@ -40,9 +40,6 @@ import java.util.*;
 public class StoreSeeder implements CommandLineRunner {
     private static final long RANDOM_SEED = 42L;
     private static final int LISTING_COUNT = 400;
-
-    private static final String UNUSED_PASSWORD_HASH =
-            "not-used-keycloak-handles-login";
     private static final Logger log = LoggerFactory.getLogger(StoreSeeder.class);
 
     private final ProductRepository productRepository;
@@ -76,18 +73,10 @@ public class StoreSeeder implements CommandLineRunner {
 
         Instant now = clock.instant();
 
-        List<User> users = seedUsers();
-        List<User> sellers = users.stream().filter(user ->
-                user.getRole() == Role.SELLER).toList();
-        UUID adminId = users.stream()
-                .filter(user -> user.getRole() == Role.ADMIN)
-                .map(User::getId)
-                .findFirst()
-                .orElseThrow(() -> new
-                        IllegalStateException("users.json must contain at least one ADMIN"));
-        if (sellers.isEmpty()) {
-            throw new IllegalStateException("users.json must contain at least one SELLER");
-        }
+        Map<Role, List<User>> byRole = seedUsers();
+        int size = byRole.values().stream().mapToInt(List::size).sum();
+        List<User> sellers = byRole.get(Role.SELLER);
+        UUID adminId = byRole.get(Role.ADMIN).getFirst().getId();
         seedVerifiedSellerProfiles(sellers, now);
 
         List<SeededProduct> catalog = seedCatalog();
@@ -100,18 +89,18 @@ public class StoreSeeder implements CommandLineRunner {
         listingRepository.saveAll(listings);
 
         log.info("Seeded {} users ({} sellers), {} products and {} listings",
-                users.size(), sellers.size(), catalog.size(), listings.size());
+                size, sellers.size(), catalog.size(), listings.size());
     }
 
-    private List<User> seedUsers() throws Exception {
+    private Map<Role, List<User>> seedUsers() throws Exception {
         List<UserSeedDTO> seeds = read("users.json", new TypeReference<>() {
         });
 
-        List<User> saved = new ArrayList<>();
+        Map<Role, List<User>> saved = new EnumMap<>(Role.class);
         for (UserSeedDTO seed : seeds) {
-            User user = new User(seed.getId(), seed.getEmail(), seed.getUsername(), UNUSED_PASSWORD_HASH);
-            user.setRole(seed.getRole());
-            saved.add(userRepository.save(user));
+            User user = new User(seed.getId(), seed.getEmail(), seed.getUsername());
+            User savedUser = userRepository.save(user);
+            saved.computeIfAbsent(seed.getRole(), key -> new ArrayList<User>()).add(savedUser);
         }
 
         return saved;

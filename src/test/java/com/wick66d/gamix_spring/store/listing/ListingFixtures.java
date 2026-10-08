@@ -43,7 +43,7 @@ public final class ListingFixtures {
 
     public static User seller() {
         return new User(SELLER_ID, "seller@gamix.test",
-                "test-seller", "unused-test-hash");
+                "test-seller");
     }
 
     public static Product product() {

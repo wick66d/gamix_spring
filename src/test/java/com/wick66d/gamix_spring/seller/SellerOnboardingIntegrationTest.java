@@ -66,8 +66,7 @@ public class SellerOnboardingIntegrationTest {
         User seller = new User(
                 USER_ID,
                 "seller@gamix.test",
-                "test-seller",
-                "unused-test-password-hash"
+                "test-seller"
         );
 
         userRepository.save(seller);
@@ -209,8 +208,7 @@ public class SellerOnboardingIntegrationTest {
         User sellerA = new User(
                 SELLER_A_ID,
                 "sellerA@gamix.test",
-                "testA-seller",
-                "unusedA-test-password-hash"
+                "testA-seller"
         );
 
         userRepository.save(sellerA);
@@ -218,8 +216,7 @@ public class SellerOnboardingIntegrationTest {
         User sellerB = new User(
                 SELLER_B_ID,
                 "sellerB@gamix.test",
-                "testB-seller",
-                "unusedB-test-password-hash"
+                "testB-seller"
         );
 
         userRepository.save(sellerB);
@@ -227,8 +224,7 @@ public class SellerOnboardingIntegrationTest {
         User sellerC = new User(
                 SELLER_C_ID,
                 "sellerC@gamix.test",
-                "testC-seller",
-                "unusedC-test-password-hash"
+                "testC-seller"
         );
 
         userRepository.save(sellerC);

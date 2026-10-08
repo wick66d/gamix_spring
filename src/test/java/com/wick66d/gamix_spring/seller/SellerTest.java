@@ -1,6 +1,5 @@
 package com.wick66d.gamix_spring.seller;
 
-import com.wick66d.gamix_spring.global_enums.Role;
 import com.wick66d.gamix_spring.identity.entities.User;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -14,14 +13,15 @@ public class SellerTest {
     private static final Instant CREATED_AT = Instant.parse("2026-08-25T02:34:00Z");
     private SellerProfile sellerProfile;
     private User user;
+
     @BeforeEach
-    void setUp(){
+    void setUp() {
         user = createUser();
         sellerProfile = new SellerProfile(user, CREATED_AT);
     }
 
     @Test
-    void newProfileStartsAsDraft(){
+    void newProfileStartsAsDraft() {
         assertEquals(SellerOnboardingStatus.DRAFT, sellerProfile.getStatus());
         assertEquals(CREATED_AT, sellerProfile.getCreatedAt());
         assertEquals(CREATED_AT, sellerProfile.getUpdatedAt());
@@ -36,7 +36,7 @@ public class SellerTest {
     }
 
     @Test
-    void draftProfileCanSubmitForReview(){
+    void draftProfileCanSubmitForReview() {
         Instant submittedAt = Instant.parse("2026-08-25T02:44:00Z");
         sellerProfile.submitForReview(submittedAt);
 
@@ -48,7 +48,7 @@ public class SellerTest {
     }
 
     @Test
-    void pendingReviewCanBeVerified(){
+    void pendingReviewCanBeVerified() {
         Instant submittedAt = Instant.parse("2026-08-25T02:44:00Z");
         sellerProfile.submitForReview(submittedAt);
 
@@ -66,7 +66,7 @@ public class SellerTest {
     }
 
     @Test
-    void pendingForReviewCanBeRejected(){
+    void pendingForReviewCanBeRejected() {
         String reason = "Missing required info";
         Instant rejectedAt = Instant.parse("2026-08-27T12:10:00Z");
         sellerProfile.submitForReview(Instant.parse("2026-08-27T12:02:00Z"));
@@ -77,7 +77,7 @@ public class SellerTest {
     }
 
     @Test
-    void rejectedProfileCanBeResubmitted(){
+    void rejectedProfileCanBeResubmitted() {
         sellerProfile.submitForReview(Instant.parse("2026-08-27T12:02:00Z"));
         sellerProfile.reject("Missing required info", Instant.parse("2026-08-27T12:03:00Z"));
 
@@ -94,7 +94,7 @@ public class SellerTest {
     }
 
     @Test
-    void verifiedProfileCanBeSuspended(){
+    void verifiedProfileCanBeSuspended() {
         sellerProfile.submitForReview(Instant.parse("2026-08-27T12:02:00Z"));
         sellerProfile.verify(Instant.parse("2026-08-27T12:05:00Z"));
 
@@ -110,7 +110,7 @@ public class SellerTest {
     }
 
     @Test
-    void onlyVerifiedCanSell(){
+    void onlyVerifiedCanSell() {
         assertFalse(sellerProfile.canSell());
 
         sellerProfile.submitForReview(Instant.parse("2026-08-27T12:05:50Z"));
@@ -126,13 +126,13 @@ public class SellerTest {
         sellerProfile.verify(Instant.parse("2026-08-27T12:07:00Z"));
         assertTrue(sellerProfile.canSell());
 
-        sellerProfile.suspend("Fraudulent",Instant.parse("2026-08-27T12:08:00Z"));
+        sellerProfile.suspend("Fraudulent", Instant.parse("2026-08-27T12:08:00Z"));
         assertFalse(sellerProfile.canSell());
 
     }
 
     @Test
-    void draftProfileCannotBeVerifiedDirectly(){
+    void draftProfileCannotBeVerifiedDirectly() {
         Instant now = Instant.parse("2026-08-27T12:08:00Z");
 
         assertThrows(IllegalStateException.class,
@@ -144,7 +144,7 @@ public class SellerTest {
     }
 
     @Test
-    void draftProfileCannotBeSuspended(){
+    void draftProfileCannotBeSuspended() {
         assertThrows(IllegalStateException.class, () -> sellerProfile.suspend(
                 "Fraudulent activity", Instant.parse("2026-08-27T12:08:00Z")));
 
@@ -152,7 +152,7 @@ public class SellerTest {
     }
 
     @Test
-    void draftProfileCannotBeRejected(){
+    void draftProfileCannotBeRejected() {
         assertThrows(IllegalStateException.class, () -> sellerProfile.reject(
                 "Not fully covered activity", Instant.parse("2026-08-27T12:08:00Z")));
 
@@ -160,7 +160,7 @@ public class SellerTest {
     }
 
     @Test
-    void rejectionRequiresAReason(){
+    void rejectionRequiresAReason() {
         sellerProfile.submitForReview(Instant.parse("2026-08-27T12:08:00Z"));
 
         assertThrows(
@@ -173,7 +173,7 @@ public class SellerTest {
     }
 
     @Test
-    void suspensionRequiresAReason(){
+    void suspensionRequiresAReason() {
         sellerProfile.submitForReview(Instant.parse("2026-08-27T12:08:00Z"));
 
         assertThrows(
@@ -185,12 +185,11 @@ public class SellerTest {
         assertNull(sellerProfile.getSuspendedAt());
     }
 
-    private User createUser(){
+    private User createUser() {
         User user = new User();
         user.setId(UUID.randomUUID());
         user.setUsername("testUser");
         user.setEmail("testUser@test.com");
-        user.setRole(Role.SELLER);
 
         return user;
     }

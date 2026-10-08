@@ -6,6 +6,7 @@ import com.wick66d.gamix_spring.global_enums.InventoryStatus;
 import com.wick66d.gamix_spring.global_enums.ListingStatus;
 import com.wick66d.gamix_spring.global_enums.MarketType;
 import com.wick66d.gamix_spring.identity.config.SecurityConfig;
+import com.wick66d.gamix_spring.identity.services.UserService;
 import com.wick66d.gamix_spring.store.listing.controllers.ListingAdminController;
 import com.wick66d.gamix_spring.store.listing.dtos.ListingDTO;
 import com.wick66d.gamix_spring.store.listing.services.ListingService;
@@ -57,6 +58,9 @@ class ListingAdminControllerTest {
 
     @MockitoBean
     private JwtDecoder jwtDecoder;
+
+    @MockitoBean
+    private UserService userService;
 
     @Test
     void adminCanGetPendingListings() throws Exception {

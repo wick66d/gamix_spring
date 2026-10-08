@@ -1,7 +1,9 @@
 package com.wick66d.gamix_spring.identity.entities;
 
-import com.wick66d.gamix_spring.global_enums.Role;
-import jakarta.persistence.*;
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.Id;
+import jakarta.persistence.Table;
 import lombok.Getter;
 import lombok.Setter;
 
@@ -20,20 +22,14 @@ public class User {
 
     @Column(nullable = false, unique = true)
     private String email;
-    @Column(nullable = false)
-    private String passwordHash;
-    @Enumerated(EnumType.STRING)
-    private Role role;
 
     private Instant createdAt;
 
-    public User(UUID id, String email, String username, String passwordHash) {
+    public User(UUID id, String email, String username) {
         this.id = id;
         this.email = email;
         this.username = username;
-        role = Role.CUSTOMER;
         createdAt = Instant.now();
-        this.passwordHash = passwordHash;
     }
 
     public User() {

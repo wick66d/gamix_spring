@@ -13,7 +13,5 @@ public class UserSeedDTO {
     private UUID id;
     private String email;
     private String username;
-    private String passwordHash;
     private Role role;
-
 }

@@ -3,7 +3,6 @@ package com.wick66d.gamix_spring.store.listing;
 import com.wick66d.gamix_spring.exception.DuplicateListingException;
 import com.wick66d.gamix_spring.global_enums.InventoryStatus;
 import com.wick66d.gamix_spring.global_enums.ListingStatus;
-import com.wick66d.gamix_spring.global_enums.Role;
 import com.wick66d.gamix_spring.identity.entities.User;
 import com.wick66d.gamix_spring.identity.repository.UserRepository;
 import com.wick66d.gamix_spring.search.searchListing.SearchListingDTO;
@@ -82,7 +81,7 @@ public class ListingIntegrationTest {
 
     @BeforeEach
     void setUp() {
-        seller = saveUser(ListingFixtures.seller(), Role.SELLER);
+        seller = saveUser(ListingFixtures.seller());
 
         SellerProfile profile = new SellerProfile(seller, SETUP_TIME);
         profile.submitForReview(SETUP_TIME);
@@ -324,8 +323,7 @@ public class ListingIntegrationTest {
         return new UpdateListingDTO(null, null, null, null, null, stock);
     }
 
-    private User saveUser(User user, Role role) {
-        user.setRole(role);
+    private User saveUser(User user) {
         return userRepository.saveAndFlush(user);
     }
 

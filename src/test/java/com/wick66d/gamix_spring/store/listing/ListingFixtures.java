@@ -20,6 +20,7 @@ import java.util.UUID;
 public final class ListingFixtures {
     public static final UUID SELLER_ID = UUID.fromString("10000000-0000-0000-0000-000000000001");
     public static final UUID ADMIN_ID = UUID.fromString("20000000-0000-0000-0000-000000000002");
+    public static final UUID CUSTOMER_ID = UUID.fromString("90000009-0000-0000-0000-900000000009");
     public static final Long LISTING_ID = 1L;
 
     private static final Instant CREATED_AT =

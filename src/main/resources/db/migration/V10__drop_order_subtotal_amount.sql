@@ -1,0 +1,3 @@
+ALTER TABLE orders
+    DROP
+        COLUMN subtotal_amount;

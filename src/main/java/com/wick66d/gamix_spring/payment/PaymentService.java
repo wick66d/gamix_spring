@@ -2,17 +2,21 @@ package com.wick66d.gamix_spring.payment;
 
 import com.wick66d.gamix_spring.events.PaymentCapturedEvent;
 import com.wick66d.gamix_spring.events.PaymentFailedEvent;
+import com.wick66d.gamix_spring.exception.IdempotencyKeyException;
 import com.wick66d.gamix_spring.exception.PaymentNotFoundException;
 import com.wick66d.gamix_spring.exception.UnauthorizedException;
 import com.wick66d.gamix_spring.global_enums.PaymentStatus;
 import com.wick66d.gamix_spring.order.OrderService;
 import com.wick66d.gamix_spring.order.PayableOrder;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.Clock;
+import java.time.Duration;
 import java.time.Instant;
+import java.util.List;
 import java.util.UUID;
 
 @Service
@@ -20,16 +24,19 @@ class PaymentService {
     private final PaymentRepository paymentRepository;
     private final PaymentGateway paymentGateway;
     private final OrderService orderService;
-    private final ApplicationEventPublisher eventPublisher;
+    private final ApplicationEventPublisher events;
     private final Clock clock;
+    private final Duration paymentTimeout;
 
 
-    PaymentService(PaymentRepository paymentRepository, PaymentGateway paymentGateway, OrderService orderService, ApplicationEventPublisher eventPublisher, Clock clock) {
+    PaymentService(PaymentRepository paymentRepository, PaymentGateway paymentGateway, OrderService orderService, ApplicationEventPublisher events, Clock clock,
+                   @Value("${gamix.payments.timeout:PT30M}") Duration paymentTimeout) {
         this.paymentRepository = paymentRepository;
         this.paymentGateway = paymentGateway;
         this.orderService = orderService;
-        this.eventPublisher = eventPublisher;
+        this.events = events;
         this.clock = clock;
+        this.paymentTimeout = paymentTimeout;
     }
 
     @Transactional
@@ -44,7 +51,7 @@ class PaymentService {
 
         Instant now = clock.instant();
 
-        PayableOrder order = orderService.beginPayment(orderId, buyerId, now);
+        PayableOrder order = orderService.beginPayment(orderId, buyerId);
 
         Payment payment = new Payment(
                 order.orderId(),
@@ -68,7 +75,7 @@ class PaymentService {
 
         PaymentGatewaySession session = paymentGateway.createSession(gatewayRequest);
 
-        payment.startProcessing(session.providerPaymentId(), session.checkoutUrl());
+        payment.startProcessing(session.providerPaymentId(), session.checkoutUrl(), now.plus(paymentTimeout));
 
         return PaymentResponse.from(payment);
     }
@@ -96,7 +103,7 @@ class PaymentService {
 
         payment.markCaptured(capturedAt);
 
-        eventPublisher.publishEvent(new PaymentCapturedEvent(payment.getId(), payment.getOrderId(), capturedAt));
+        events.publishEvent(new PaymentCapturedEvent(payment.getId(), payment.getOrderId(), capturedAt));
 
         return PaymentResponse.from(payment);
     }
@@ -115,10 +122,35 @@ class PaymentService {
 
         payment.markFailed(failedAt);
 
-        eventPublisher.publishEvent(new PaymentFailedEvent(payment.getId(), payment.getOrderId(), failedAt));
+        events.publishEvent(new PaymentFailedEvent(payment.getId(), payment.getOrderId(), failedAt));
 
 
         return PaymentResponse.from(payment);
+    }
+
+    @Transactional
+    public void expire(UUID paymentId) {
+        Payment payment = paymentRepository.findById(paymentId)
+                .orElseThrow(() -> new PaymentNotFoundException("The specified payment hasn't been found"));
+
+        Instant now = clock.instant();
+
+        if (!payment.canExpireAt(now)) {
+            return;
+        }
+
+        payment.markFailed(now);
+
+        events.publishEvent(new PaymentFailedEvent(payment.getId(), payment.getOrderId(), now));
+    }
+
+
+    public List<UUID> findExpiredProcessingPayments() {
+        Instant now = clock.instant();
+        return this.paymentRepository.findTop100ByStatusAndExpiresAtLessThanEqualOrderByExpiresAtAsc(PaymentStatus.PROCESSING, now)
+                .stream()
+                .map(Payment::getId)
+                .toList();
     }
 
     private Payment getProvidedPayment(String provider, String providedPaymentId) {
@@ -137,7 +169,7 @@ class PaymentService {
         boolean sameBuyer = payment.getBuyerId().equals(authenticatedBuyerId);
 
         if (!sameOrder || !sameBuyer) {
-            throw new IllegalStateException("Idempotency key belongs to another payment");
+            throw new IdempotencyKeyException("Idempotency key belongs to another payment");
         }
     }
 }

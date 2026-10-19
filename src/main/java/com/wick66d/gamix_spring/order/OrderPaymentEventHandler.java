@@ -14,12 +14,12 @@ class OrderPaymentEventHandler {
     }
 
     @EventListener
-    public void onPaymentCaptured(PaymentCapturedEvent event){
+    public void onPaymentCaptured(PaymentCapturedEvent event) {
         this.orderService.markPaymentCaptured(event.orderId(), event.capturedAt());
     }
 
     @EventListener
-    public void onPaymentFailed(PaymentFailedEvent event){
+    public void onPaymentFailed(PaymentFailedEvent event) {
         this.orderService.markPaymentFailed(event.orderId());
     }
 }

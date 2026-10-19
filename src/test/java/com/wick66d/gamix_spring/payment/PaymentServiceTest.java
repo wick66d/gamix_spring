@@ -17,6 +17,7 @@ import org.springframework.test.util.ReflectionTestUtils;
 
 import java.math.BigDecimal;
 import java.time.Clock;
+import java.time.Duration;
 import java.time.Instant;
 import java.time.ZoneOffset;
 import java.util.Optional;
@@ -53,7 +54,8 @@ public class PaymentServiceTest {
     @BeforeEach
     void setUp() {
         Clock fixedClock = Clock.fixed(NOW, ZoneOffset.UTC);
-        paymentService = new PaymentService(paymentRepository, paymentGateway, orderService, eventPublisher, fixedClock);
+        paymentService = new PaymentService(paymentRepository, paymentGateway, orderService, eventPublisher, fixedClock,
+                Duration.ofMinutes(30));
     }
 
     @Test
@@ -68,7 +70,7 @@ public class PaymentServiceTest {
         when(paymentRepository.findByIdempotencyKey(idempotencyKey))
                 .thenReturn(Optional.empty());
 
-        when(orderService.beginPayment(eq(orderId), eq(buyerId), any(Instant.class)))
+        when(orderService.beginPayment(eq(orderId), eq(buyerId)))
                 .thenReturn(payableOrder);
 
         when(paymentGateway.providerName()).thenReturn("MOCK");
@@ -93,7 +95,7 @@ public class PaymentServiceTest {
         assertEquals(PaymentStatus.PROCESSING, paymentResponse.status());
         assertEquals("mock-provider-1", paymentResponse.providerPaymentId());
 
-        verify(orderService).beginPayment(eq(orderId), eq(buyerId), any(Instant.class));
+        verify(orderService).beginPayment(eq(orderId), eq(buyerId));
 
         verify(paymentGateway).createSession(any(PaymentGatewayRequest.class));
     }
@@ -115,7 +117,7 @@ public class PaymentServiceTest {
         );
 
         existing.startProcessing("mock-provider-1",
-                "/payments/mock/checkout/mock-provider-1");
+                "/payments/mock/checkout/mock-provider-1", NOW);
 
         when(paymentRepository.findByIdempotencyKey(idempotencyKey)).thenReturn(Optional.of(existing));
 
@@ -192,7 +194,7 @@ public class PaymentServiceTest {
     private Payment processingPayment() {
         Payment payment = newPayment();
         payment.startProcessing("mock-payment-1",
-                "/payments/mock/checkout/mock-payment-1");
+                "/payments/mock/checkout/mock-payment-1", NOW);
         return payment;
     }
 }

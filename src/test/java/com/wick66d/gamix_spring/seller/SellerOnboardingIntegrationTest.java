@@ -4,6 +4,7 @@ import com.wick66d.gamix_spring.exception.DuplicateSellerException;
 import com.wick66d.gamix_spring.exception.UserNotFoundException;
 import com.wick66d.gamix_spring.identity.entities.User;
 import com.wick66d.gamix_spring.identity.repository.UserRepository;
+import com.wick66d.gamix_spring.support.MutableClock;
 import jakarta.persistence.EntityManager;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -24,7 +25,9 @@ import org.testcontainers.junit.jupiter.Container;
 import org.testcontainers.junit.jupiter.Testcontainers;
 import org.testcontainers.postgresql.PostgreSQLContainer;
 
-import java.time.*;
+import java.time.Duration;
+import java.time.Instant;
+import java.time.ZoneOffset;
 import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -323,38 +326,6 @@ public class SellerOnboardingIntegrationTest {
         entityManager.clear();
     }
 
-
-//    MUTABLE CLOCK
-
-    public static class MutableClock extends Clock {
-
-        private Instant currentInstant;
-        private final ZoneId zone;
-
-        public MutableClock(Instant initialInstant, ZoneId zone) {
-            this.currentInstant = initialInstant;
-            this.zone = zone;
-        }
-
-        public void setInstant(Instant newInstant) {
-            this.currentInstant = newInstant;
-        }
-
-        @Override
-        public ZoneId getZone() {
-            return zone;
-        }
-
-        @Override
-        public Clock withZone(ZoneId newZone) {
-            return new MutableClock(currentInstant, newZone);
-        }
-
-        @Override
-        public Instant instant() {
-            return currentInstant;
-        }
-    }
 
     @TestConfiguration(proxyBeanMethods = false)
     public static class TestClockConfiguration {

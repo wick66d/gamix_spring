@@ -1,6 +1,5 @@
 package com.wick66d.gamix_spring.order;
 
-import com.wick66d.gamix_spring.global_enums.FulfillmentState;
 import com.wick66d.gamix_spring.global_enums.OrderStatus;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -14,16 +13,19 @@ import java.util.UUID;
 
 @Repository
 public interface OrderRepository extends JpaRepository<Order, UUID> {
-//    Checking for mypurchases for buyer
+    //    Checking for mypurchases for buyer
     Optional<Order> findByIdAndBuyerId(UUID orderId, UUID buyerId);
 
     Optional<Order> findByOrderItem_SellerIdAndId(UUID sellerId, UUID id);
+
     Page<Order> findByBuyerIdOrderByCreatedAtDesc(UUID buyerId, Pageable pageable);
-//   Checking for mysales for seller
-    Page<Order> findByOrderItem_SellerIdAndFulfillmentStatusAndOrderStatusOrderByCreatedAtDesc(UUID sellerId,
-                                                                                 FulfillmentState fulfillmentStatus,
-                                                                                 OrderStatus orderStatus,
-                                                                                 Pageable pageable);
-//    Checking for expired orders to expire them
+
+    //   Checking for mysales for seller
+    Page<Order> findByOrderItem_SellerIdAndOrderStatusOrderByCreatedAtDesc(UUID sellerId,
+                                                                           OrderStatus orderStatus,
+                                                                           Pageable pageable);
+
+    //    Checking for expired orders to expire them
     List<Order> findTop100ByOrderStatusAndExpiresAtLessThanEqualOrderByExpiresAtAsc(OrderStatus status, Instant now);
+
 }

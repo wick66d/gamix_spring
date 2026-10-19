@@ -1,9 +1,9 @@
 package com.wick66d.gamix_spring.payment;
 
+import com.wick66d.gamix_spring.exception.InvalidPaymentTransitionException;
 import com.wick66d.gamix_spring.global_enums.Currency;
 import com.wick66d.gamix_spring.global_enums.PaymentStatus;
 import org.junit.jupiter.api.Test;
-import org.springframework.security.core.parameters.P;
 
 import java.math.BigDecimal;
 import java.time.Instant;
@@ -17,9 +17,11 @@ public class PaymentTest {
     private static final UUID ORDER_ID = UUID.randomUUID();
     private static final UUID BUYER_ID = UUID.randomUUID();
     private static final UUID IDEMPOTENCY_KEY = UUID.randomUUID();
+    public static final Instant NOW = Instant.parse("2026-07-17T21:41:00Z");
+
 
     @Test
-    void newPaymentStartsAsNotStarted(){
+    void newPaymentStartsAsNotStarted() {
         Payment payment = newPayment();
 
         assertEquals(PaymentStatus.NOT_STARTED, payment.getStatus());
@@ -30,11 +32,11 @@ public class PaymentTest {
     }
 
     @Test
-    void startingPaymentStoresProviderSession(){
+    void startingPaymentStoresProviderSession() {
         Payment payment = newPayment();
 
         payment.startProcessing("mock-payment-1",
-                "/payments/mock/checkout/mock-payment-1");
+                "/payments/mock/checkout/mock-payment-1", NOW);
 
         assertEquals(PaymentStatus.PROCESSING, payment.getStatus());
 
@@ -42,7 +44,7 @@ public class PaymentTest {
     }
 
     @Test
-    void processingPaymentCanBeCaptured(){
+    void processingPaymentCanBeCaptured() {
         Payment payment = processingPayment();
 
         Instant capturedAt = Instant.parse("2026-08-05T10:00:00Z");
@@ -55,14 +57,14 @@ public class PaymentTest {
     }
 
     @Test
-    void paymentCannotBeCapturedBeforeProcessing(){
+    void paymentCannotBeCapturedBeforeProcessing() {
         Payment payment = newPayment();
 
-        assertThrows(IllegalStateException.class, () -> payment.markCaptured(Instant.now()));
+        assertThrows(InvalidPaymentTransitionException.class, () -> payment.markCaptured(Instant.now()));
     }
 
     @Test
-    void processingPaymentCanFail(){
+    void processingPaymentCanFail() {
         Payment payment = processingPayment();
 
         Instant failedAt = Instant.parse("2026-08-05T10:00:00Z");
@@ -83,7 +85,7 @@ public class PaymentTest {
     private Payment processingPayment() {
         Payment payment = newPayment();
         payment.startProcessing("mock-payment-1",
-                "/payments/mock/checkout/mock-payment-1");
+                "/payments/mock/checkout/mock-payment-1", NOW);
         return payment;
     }
 }

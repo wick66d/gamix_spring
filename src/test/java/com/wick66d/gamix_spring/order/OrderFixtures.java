@@ -36,18 +36,13 @@ public final class OrderFixtures {
         return order;
     }
 
-    public static Order inFulfillmentOrder(Order order) {
-        order.startFulfillment();
+    public static Order inFulfillmentOrder(UUID sellerId, Order order) {
+        order.startFulfillment(sellerId, CURRENT);
         return order;
     }
 
-    public static Order deliveredOrder(Order order) {
-        order.deliver(CURRENT);
-        return order;
-    }
-
-    public static Order completedOrder(Order order) {
-        order.complete(CURRENT);
+    public static Order deliveredOrder(UUID sellerId, Order order) {
+        order.deliver(sellerId, CURRENT);
         return order;
     }
 

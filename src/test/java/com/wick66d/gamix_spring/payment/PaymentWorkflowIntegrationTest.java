@@ -37,6 +37,7 @@ import org.testcontainers.postgresql.PostgreSQLContainer;
 import java.time.Duration;
 import java.time.Instant;
 import java.time.ZoneOffset;
+import java.util.List;
 import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -129,6 +130,122 @@ public class PaymentWorkflowIntegrationTest {
                 .saveAndFlush(ListingFixtures.activeListing(seller, product, category, platform, region));
     }
 
+    // Happy path
+
+    @Test
+    void paidOrderCanBeFulfilledAndCompleted() {
+        // Act 1: buy
+        OrderResponse createdOrder = orderService.buyNow(BUYER_ID, listing.getId(), 2L);
+
+        assertEquals(OrderStatus.PENDING_PAYMENT, createdOrder.orderStatus());
+        Listing reservedListing = reloadListing();
+        assertEquals(ListingFixtures.STOCK - 2, reservedListing.getQuantityInStock());
+        assertEquals(1, reservedListing.getActiveReservations().size());
+
+        // Act 2: start payment
+        PaymentResponse startedPayment = paymentService.startPayment(createdOrder.id(),
+                BUYER_ID, UUID.randomUUID());
+
+        assertEquals(PaymentStatus.PROCESSING, startedPayment.status());
+        assertEquals(OrderStatus.PROCESSING_PAYMENT, reloadOrder(createdOrder.id()).getOrderStatus());
+
+        // Act 3: capture
+        PaymentResponse capturedPayment = paymentService.captureMockPayment(
+                startedPayment.providerPaymentId(), BUYER_ID);
+
+        assertEquals(PaymentStatus.CAPTURED, capturedPayment.status());
+        Order order = reloadOrder(createdOrder.id());
+        assertEquals(OrderStatus.CONFIRMED, order.getOrderStatus());
+        assertEquals(NOW, order.getPaidAt());
+
+        Listing soldListing = reloadListing();
+        assertEquals(ListingFixtures.STOCK - 2, soldListing.getQuantityInStock());
+        assertTrue(soldListing.getActiveReservations().isEmpty());
+
+        // Act 4: seller starts fulfilment
+        orderService.startFulfillment(order.getId(), SELLER_ID);
+
+        assertEquals(OrderStatus.IN_FULFILLMENT, reloadOrder(createdOrder.id()).getOrderStatus());
+
+        // Act 5: seller delivers two hours later
+        testClock.setInstant(DELIVERY_TIME);
+        orderService.deliverOrder(order.getId(), SELLER_ID);
+
+        order = reloadOrder(createdOrder.id());
+        assertEquals(OrderStatus.DELIVERED, order.getOrderStatus());
+        assertEquals(DELIVERY_TIME, order.getDeliveredAt());
+        // past the 15-minute deadline, but a paid order can't expire
+        assertFalse(order.canExpireAt(DELIVERY_TIME));
+
+        // Act 6: buyer confirms the next day
+        testClock.setInstant(COMPLETION_TIME);
+        orderService.confirmDelivery(order.getId(), BUYER_ID);
+
+        order = reloadOrder(createdOrder.id());
+        assertEquals(OrderStatus.COMPLETED, order.getOrderStatus());
+        assertEquals(COMPLETION_TIME, order.getCompletedAt());
+
+        // History: one row per transition, written from every entry point, read back from the database
+        assertEquals(List.of(
+                OrderStatus.PENDING_PAYMENT,
+                OrderStatus.PROCESSING_PAYMENT,
+                OrderStatus.CONFIRMED,
+                OrderStatus.IN_FULFILLMENT,
+                OrderStatus.DELIVERED,
+                OrderStatus.COMPLETED), timeline(order));
+
+        List<OrderStatusChange> history = order.getStatusHistory();
+
+        OrderStatusChange created = history.getFirst();
+        assertNull(created.getFromStatus());
+        assertEquals(OrderActorType.BUYER, created.getActorType());
+        assertEquals(BUYER_ID, created.getActorId());
+
+        OrderStatusChange paid = history.get(2);              // written by the payment event handler
+        assertEquals(OrderActorType.SYSTEM, paid.getActorType());
+        assertNull(paid.getActorId());
+
+        OrderStatusChange delivered = history.get(4);
+        assertEquals(OrderActorType.SELLER, delivered.getActorType());
+        assertEquals(SELLER_ID, delivered.getActorId());
+        assertEquals(DELIVERY_TIME, delivered.getOccurredAt());
+
+        OrderStatusChange completed = history.get(5);
+        assertEquals(OrderActorType.BUYER, completed.getActorType());
+        assertEquals(BUYER_ID, completed.getActorId());
+        assertEquals(COMPLETION_TIME, completed.getOccurredAt());
+    }
+
+    // Payment failure and retry
+
+    @Test
+    void failedPaymentReturnsOrderToPendingAndBuyerCanRetry() {
+        OrderResponse createdOrder = orderService.buyNow(BUYER_ID, listing.getId(), 2L);
+        PaymentResponse firstAttempt = paymentService.startPayment(createdOrder.id(), BUYER_ID, UUID.randomUUID());
+
+        paymentService.failMockPayment(firstAttempt.providerPaymentId(), BUYER_ID);
+
+        assertEquals(PaymentStatus.FAILED, reloadPayment(firstAttempt.paymentId()).getStatus());
+        assertEquals(OrderStatus.PENDING_PAYMENT, reloadOrder(createdOrder.id()).getOrderStatus());
+        assertEquals(ListingFixtures.STOCK - 2, reloadListing().getQuantityInStock()); // still reserved
+
+        // still before the order's deadline: a new attempt with a new key is allowed
+        PaymentResponse secondAttempt = paymentService.startPayment(createdOrder.id(), BUYER_ID, UUID.randomUUID());
+
+        assertNotEquals(firstAttempt.paymentId(), secondAttempt.paymentId());
+        assertEquals(PaymentStatus.PROCESSING, secondAttempt.status());
+
+        Order order = reloadOrder(createdOrder.id());
+        assertEquals(OrderStatus.PROCESSING_PAYMENT, order.getOrderStatus());
+        assertEquals(List.of(
+                OrderStatus.PENDING_PAYMENT,
+                OrderStatus.PROCESSING_PAYMENT,
+                OrderStatus.PENDING_PAYMENT,
+                OrderStatus.PROCESSING_PAYMENT), timeline(order));
+    }
+
+    // Payment timeout
+
     @Test
     void processingPaymentTimesOutAndOrderReturnsToPendingPayment() {
         OrderResponse createdOrder = orderService.buyNow(BUYER_ID, listing.getId(), 2L);
@@ -145,7 +262,14 @@ public class PaymentWorkflowIntegrationTest {
         assertEquals(afterDeadline, payment.getCompletedAt()); // when it actually ended
 
         // the order heard about it through PaymentFailedEvent
-        assertEquals(OrderStatus.PENDING_PAYMENT, reloadOrder(createdOrder.id()).getOrderStatus());
+        Order order = reloadOrder(createdOrder.id());
+        assertEquals(OrderStatus.PENDING_PAYMENT, order.getOrderStatus());
+
+        OrderStatusChange returned = order.getStatusHistory().get(2);
+        assertEquals(OrderStatus.PROCESSING_PAYMENT, returned.getFromStatus());
+        assertEquals(OrderStatus.PENDING_PAYMENT, returned.getToStatus());
+        assertEquals(OrderActorType.SYSTEM, returned.getActorType());
+        assertEquals(afterDeadline, returned.getOccurredAt());
 
         // stock stays reserved until the order's own expiry runs
         assertEquals(ListingFixtures.STOCK - 2, reloadListing().getQuantityInStock());
@@ -164,7 +288,13 @@ public class PaymentWorkflowIntegrationTest {
         paymentExpirationJob.expireProcessingPayments();
         orderExpirationJob.expirePendingOrders();
 
-        assertEquals(OrderStatus.EXPIRED, reloadOrder(createdOrder.id()).getOrderStatus());
+        Order order = reloadOrder(createdOrder.id());
+        assertEquals(OrderStatus.EXPIRED, order.getOrderStatus());
+        assertEquals(List.of(
+                OrderStatus.PENDING_PAYMENT,
+                OrderStatus.PROCESSING_PAYMENT,
+                OrderStatus.PENDING_PAYMENT,
+                OrderStatus.EXPIRED), timeline(order));
 
         Listing released = reloadListing();
         assertEquals(ListingFixtures.STOCK, released.getQuantityInStock());
@@ -182,7 +312,12 @@ public class PaymentWorkflowIntegrationTest {
         orderExpirationJob.expirePendingOrders();
 
         assertEquals(PaymentStatus.PROCESSING, reloadPayment(started.paymentId()).getStatus());
-        assertEquals(OrderStatus.PROCESSING_PAYMENT, reloadOrder(createdOrder.id()).getOrderStatus());
+
+        Order order = reloadOrder(createdOrder.id());
+        assertEquals(OrderStatus.PROCESSING_PAYMENT, order.getOrderStatus());
+        // neither job wrote a row
+        assertEquals(List.of(OrderStatus.PENDING_PAYMENT, OrderStatus.PROCESSING_PAYMENT), timeline(order));
+
         assertEquals(ListingFixtures.STOCK - 2, reloadListing().getQuantityInStock());
     }
 
@@ -200,6 +335,8 @@ public class PaymentWorkflowIntegrationTest {
         assertEquals(PaymentStatus.FAILED, reloadPayment(started.paymentId()).getStatus());
         assertEquals(OrderStatus.PENDING_PAYMENT, reloadOrder(createdOrder.id()).getOrderStatus());
     }
+
+    // Helpers
 
     private User saveUser(User user) {
         return userRepository.saveAndFlush(user);
@@ -224,5 +361,11 @@ public class PaymentWorkflowIntegrationTest {
     private Listing reloadListing() {
         flushAndClear();
         return listingRepository.findById(listing.getId()).orElseThrow();
+    }
+
+    private List<OrderStatus> timeline(Order order) {
+        return order.getStatusHistory().stream()
+                .map(OrderStatusChange::getToStatus)
+                .toList();
     }
 }

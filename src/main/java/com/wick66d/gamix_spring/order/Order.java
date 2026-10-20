@@ -8,6 +8,8 @@ import lombok.Getter;
 
 import java.math.BigDecimal;
 import java.time.Instant;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.UUID;
 
 @Entity
@@ -31,6 +33,10 @@ public class Order {
     )
     private OrderItem orderItem;
 
+    @OneToMany(mappedBy = "order", cascade = CascadeType.PERSIST)
+    @OrderBy("id")
+    private List<OrderStatusChange> statusHistory = new ArrayList<>();
+
     @Enumerated(EnumType.STRING)
     @Column(nullable = false)
     private Currency currency;
@@ -45,6 +51,10 @@ public class Order {
     private Instant paidAt;
     private Instant deliveredAt;
     private Instant completedAt;
+
+    public List<OrderStatusChange> getStatusHistory() {
+        return List.copyOf(statusHistory);
+    }
 
     protected Order() {
     }
@@ -96,6 +106,9 @@ public class Order {
             order.createdAt = orderDetails.createdAt();
             order.expiresAt = orderDetails.expiresAt();
 
+            order.statusHistory.add(new OrderStatusChange(order, null, order.orderStatus, OrderActorType.BUYER, orderDetails.buyerId(),
+                    null, orderDetails.createdAt()));
+
             return order;
         } else {
             throw new InvalidOrderDetailsException("Missing required information");
@@ -115,7 +128,12 @@ public class Order {
             throw new InvalidOrderTransitionException("Order has expired");
         }
 
+        OrderStatus before = orderStatus;
+
         orderStatus = OrderStatus.PROCESSING_PAYMENT;
+
+        statusHistory.add(new OrderStatusChange(this, before, orderStatus, OrderActorType.BUYER, buyerId,
+                null, now));
     }
 
     public void markExpired(Instant now) {
@@ -123,7 +141,12 @@ public class Order {
             throw new InvalidOrderTransitionException("Order cannot be expired");
         }
 
+        OrderStatus before = orderStatus;
+
         orderStatus = OrderStatus.EXPIRED;
+
+        statusHistory.add(new OrderStatusChange(this, before, orderStatus, OrderActorType.SYSTEM, null,
+                "Payment deadline passed", now));
     }
 
 
@@ -132,34 +155,66 @@ public class Order {
             throw new InvalidOrderTransitionException("Order is not awaiting payment");
         }
 
+        OrderStatus before = orderStatus;
+
         orderStatus = OrderStatus.CONFIRMED;
         paidAt = capturedAt;
+
+        statusHistory.add(new OrderStatusChange(this, before, orderStatus, OrderActorType.SYSTEM, null,
+                "Payment processed, order confirmed", paidAt));
     }
 
-    public void markPaymentFailed() {
+    public void markPaymentFailed(Instant now) {
         if (orderStatus != OrderStatus.PROCESSING_PAYMENT) {
             throw new InvalidOrderTransitionException("Order is not awaiting a payment result");
         }
 
+        OrderStatus before = orderStatus;
+
         orderStatus = OrderStatus.PENDING_PAYMENT;
+
+        statusHistory.add(new OrderStatusChange(this, before, orderStatus, OrderActorType.SYSTEM, null,
+                "Payment failed, order returned to pending payment", now));
     }
 
-    public void cancelByBuyer(UUID buyerId) {
+    public void cancelByBuyer(UUID buyerId, Instant now) {
         if (this.buyerId.equals(buyerId) && orderStatus == OrderStatus.PENDING_PAYMENT) {
+
+            OrderStatus before = orderStatus;
+
             orderStatus = OrderStatus.CANCELLED;
+
+            statusHistory.add(new OrderStatusChange(this, before, orderStatus, OrderActorType.BUYER, buyerId,
+                    null, now));
         } else throw new InvalidOrderTransitionException("Invalid cancellation");
     }
 
-    public void startFulfillment() {
+    public void startFulfillment(UUID sellerId, Instant now) {
+        if (!orderItem.getSellerId().equals(sellerId)) {
+            throw new UnauthorizedException("Invalid seller");
+        }
         if (orderStatus == OrderStatus.CONFIRMED) {
+            OrderStatus before = orderStatus;
+
             orderStatus = OrderStatus.IN_FULFILLMENT;
+
+            statusHistory.add(new OrderStatusChange(this, before, orderStatus, OrderActorType.SELLER, sellerId,
+                    null, now));
         } else throw new InvalidOrderTransitionException("Only confirmed orders can be fulfilled");
     }
 
-    public void deliver(Instant deliveredAt) {
+    public void deliver(UUID sellerId, Instant deliveredAt) {
+        if (!orderItem.getSellerId().equals(sellerId)) {
+            throw new UnauthorizedException("Invalid seller");
+        }
         if (orderStatus == OrderStatus.IN_FULFILLMENT) {
+            OrderStatus before = orderStatus;
+
             orderStatus = OrderStatus.DELIVERED;
             this.deliveredAt = deliveredAt;
+
+            statusHistory.add(new OrderStatusChange(this, before, orderStatus, OrderActorType.SELLER, sellerId,
+                    null, deliveredAt));
         } else throw new InvalidOrderTransitionException("Only confirmed orders can be delivered");
     }
 
@@ -169,8 +224,13 @@ public class Order {
             throw new InvalidOrderTransitionException("Only a delivered order can be completed");
         }
 
+        OrderStatus before = orderStatus;
+
         orderStatus = OrderStatus.COMPLETED;
         this.completedAt = completedAt;
+
+        statusHistory.add(new OrderStatusChange(this, before, orderStatus, OrderActorType.BUYER, buyerId,
+                null, completedAt));
     }
 
     public boolean canExpireAt(Instant now) {

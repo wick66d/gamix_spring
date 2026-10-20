@@ -106,7 +106,8 @@ public class OrderService {
         Order order = orderRepository.findById(orderId)
                 .orElseThrow(() -> new OrderNotFoundException("Order hasn't been found"));
         if (sellerId.equals(order.getOrderItem().getSellerId())) {
-            order.startFulfillment();
+            Instant now = clock.instant();
+            order.startFulfillment(sellerId, now);
         } else throw new UnauthorizedException("Only the seller can fulfill his listing");
     }
 
@@ -117,7 +118,7 @@ public class OrderService {
                 .orElseThrow(() -> new OrderNotFoundException("Order hasn't been found"));
         if (sellerId.equals(order.getOrderItem().getSellerId())) {
             Instant deliveredAt = clock.instant();
-            order.deliver(deliveredAt);
+            order.deliver(sellerId, deliveredAt);
         } else throw new UnauthorizedException("Only seller can deliver order");
     }
 
@@ -167,8 +168,9 @@ public class OrderService {
     public void markPaymentFailed(UUID orderId) {
         Order order = orderRepository.findById(orderId)
                 .orElseThrow(() -> new OrderNotFoundException("Order hasn't been found"));
+        Instant now = clock.instant();
 
-        order.markPaymentFailed();
+        order.markPaymentFailed(now);
     }
 
     @Transactional
@@ -181,7 +183,7 @@ public class OrderService {
 
         lockAndPublishReleasedStockEvent(order, item, now);
 
-        order.cancelByBuyer(buyerId);
+        order.cancelByBuyer(buyerId, now);
     }
 
     //    OrderExpirationJob.java METHODS

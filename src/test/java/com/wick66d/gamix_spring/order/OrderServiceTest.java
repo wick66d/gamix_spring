@@ -172,8 +172,8 @@ public class OrderServiceTest {
     @Test
     void buyerCanCompleteOrder() {
         Instant confirmedAt = OrderFixtures.LATER.plusSeconds(60);
-        Order order = OrderFixtures.deliveredOrder(
-                OrderFixtures.inFulfillmentOrder(OrderFixtures.confirmedOrder(OrderFixtures.processingOrder(pendingOrder()))));
+        Order order = OrderFixtures.deliveredOrder(ListingFixtures.SELLER_ID,
+                OrderFixtures.inFulfillmentOrder(ListingFixtures.SELLER_ID, OrderFixtures.confirmedOrder(OrderFixtures.processingOrder(pendingOrder()))));
 
         when(orderRepository.findById(ORDER_ID)).thenReturn(Optional.of(order));
 
@@ -187,8 +187,8 @@ public class OrderServiceTest {
     void otherBuyerCannotCompleteOrder() {
         UUID orderId = UUID.randomUUID();
         UUID otherBuyer = UUID.randomUUID();
-        Order order = OrderFixtures.deliveredOrder(
-                OrderFixtures.inFulfillmentOrder(OrderFixtures.confirmedOrder(OrderFixtures.processingOrder(pendingOrder()))));
+        Order order = OrderFixtures.deliveredOrder(ListingFixtures.SELLER_ID,
+                OrderFixtures.inFulfillmentOrder(ListingFixtures.SELLER_ID, OrderFixtures.confirmedOrder(OrderFixtures.processingOrder(pendingOrder()))));
 
         when(orderRepository.findById(orderId)).thenReturn(Optional.of(order));
 

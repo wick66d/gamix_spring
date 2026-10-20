@@ -7,8 +7,8 @@ import com.wick66d.gamix_spring.exception.DuplicateSellerException;
 import com.wick66d.gamix_spring.exception.SellerNotFoundException;
 import com.wick66d.gamix_spring.exception.SellerNotVerifiedException;
 import com.wick66d.gamix_spring.exception.UserNotFoundException;
+import com.wick66d.gamix_spring.identity.UserDirectory;
 import com.wick66d.gamix_spring.identity.entities.User;
-import com.wick66d.gamix_spring.identity.repository.UserRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -49,7 +49,7 @@ class SellerProfileServiceTest {
     private SellerProfileRepository sellerProfileRepository;
 
     @Mock
-    private UserRepository userRepository;
+    private UserDirectory userDirectory;
 
     @Mock
     private ApplicationEventPublisher eventPublisher;
@@ -62,7 +62,7 @@ class SellerProfileServiceTest {
 
         sellerProfileService = new SellerProfileService(
                 eventPublisher,
-                userRepository,
+                userDirectory,
                 sellerProfileRepository,
                 fixedClock
         );
@@ -72,7 +72,7 @@ class SellerProfileServiceTest {
     void createProfileCreatesAndSavesDraftProfile() {
         User user = activeUser();
 
-        when(userRepository.findById(USER_ID)).thenReturn(Optional.of(user));
+        when(userDirectory.findById(USER_ID)).thenReturn(Optional.of(user));
         when(sellerProfileRepository.existsById(USER_ID)).thenReturn(false);
 
         SellerProfileResponse response = sellerProfileService.createProfile(USER_ID);
@@ -96,7 +96,7 @@ class SellerProfileServiceTest {
 
     @Test
     void createProfileRejectsUnknownUser() {
-        when(userRepository.findById(USER_ID)).thenReturn(Optional.empty());
+        when(userDirectory.findById(USER_ID)).thenReturn(Optional.empty());
 
         assertThrows(UserNotFoundException.class, () -> sellerProfileService.createProfile(USER_ID));
 
@@ -105,7 +105,7 @@ class SellerProfileServiceTest {
 
     @Test
     void createProfileRejectsDuplicateProfile() {
-        when(userRepository.findById(USER_ID)).thenReturn(Optional.of(activeUser()));
+        when(userDirectory.findById(USER_ID)).thenReturn(Optional.of(activeUser()));
         when(sellerProfileRepository.existsById(USER_ID)).thenReturn(true);
 
         assertThrows(DuplicateSellerException.class, () -> sellerProfileService.createProfile(USER_ID));

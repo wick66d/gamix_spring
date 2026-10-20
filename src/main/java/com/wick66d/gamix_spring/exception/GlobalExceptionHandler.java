@@ -18,6 +18,16 @@ public class GlobalExceptionHandler {
         return ResponseEntity.status(HttpStatus.NOT_FOUND).body(ex.getMessage());
     }
 
+    @ExceptionHandler(InvalidOrderTransitionException.class)
+    public ResponseEntity<String> handleInvalidOrderTransition(InvalidOrderTransitionException ex) {
+        return ResponseEntity.status(HttpStatus.CONFLICT).body(ex.getMessage());
+    }
+
+    @ExceptionHandler(InvalidOrderDetailsException.class)
+    public ResponseEntity<String> handleInvalidOrderDetailsException(InvalidOrderDetailsException ex) {
+        return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(ex.getMessage());
+    }
+
     @ExceptionHandler(CategoryMismatchException.class)
     public ResponseEntity<String> handleCategoryMismatch(CategoryMismatchException ex) {
         return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(ex.getMessage());
@@ -116,8 +126,14 @@ public class GlobalExceptionHandler {
 
     @ExceptionHandler(ListingUnavailableException.class)
     public ResponseEntity<String> handleListingUnavailableException(ListingUnavailableException ex) {
+        return ResponseEntity.status(HttpStatus.CONFLICT).body(ex.getMessage());
+    }
+
+    @ExceptionHandler(InvalidListingDetailsException.class)
+    public ResponseEntity<String> handleInvalidListingDetailsException(InvalidListingDetailsException ex) {
         return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(ex.getMessage());
     }
+
 
     @ExceptionHandler(SelfPurchaseNotAllowedException.class)
     public ResponseEntity<String> handleSelfPurchaseNotAllowedException(SelfPurchaseNotAllowedException ex) {
@@ -128,6 +144,17 @@ public class GlobalExceptionHandler {
     public ResponseEntity<String> handleOrderNotFoundException(OrderNotFoundException ex) {
         return ResponseEntity.status(HttpStatus.NOT_FOUND).body(ex.getMessage());
     }
+
+    @ExceptionHandler(IdempotencyKeyException.class)
+    public ResponseEntity<String> handleIdempotencyKeyException(IdempotencyKeyException ex) {
+        return ResponseEntity.status(HttpStatus.CONFLICT).body(ex.getMessage());
+    }
+
+    @ExceptionHandler(InvalidPaymentTransitionException.class)
+    public ResponseEntity<String> handleInvalidPaymentTransitionError(InvalidPaymentTransitionException ex) {
+        return ResponseEntity.status(HttpStatus.CONFLICT).body(ex.getMessage());
+    }
+
 
     @ExceptionHandler(ObjectOptimisticLockingFailureException.class)
     public ResponseEntity<?> handleConcurrentUpdate() {

@@ -1,7 +1,5 @@
 package com.wick66d.gamix_spring.order;
 
-import com.wick66d.gamix_spring.global_enums.FulfillmentState;
-
 import java.math.BigDecimal;
 import java.util.UUID;
 
@@ -21,8 +19,6 @@ public record OrderItemResponse(
         String regionName,
         Long quantity,
         BigDecimal unitPrice,
-        BigDecimal lineTotal,
-        FulfillmentState fulfillmentState
-
+        BigDecimal lineTotal
 ) {
 }

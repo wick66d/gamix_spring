@@ -8,7 +8,6 @@ import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.web.bind.annotation.*;
 
-import java.time.Instant;
 import java.util.UUID;
 
 @RestController
@@ -24,14 +23,14 @@ public class OrderController {
     public ResponseEntity<OrderResponse> getBuyerOrder(@AuthenticationPrincipal Jwt jwt, @PathVariable UUID orderId) {
         UUID buyerId = UUID.fromString(jwt.getSubject());
 
-        return ResponseEntity.ok(orderService.getBuyerOrder(buyerId, orderId));
+        return ResponseEntity.ok(orderService.getBuyerOrder(orderId, buyerId));
     }
 
     @GetMapping("/{orderId}/seller")
     public OrderResponse getSellerOrder(@AuthenticationPrincipal Jwt jwt, @PathVariable UUID orderId) {
         UUID sellerId = UUID.fromString(jwt.getSubject());
 
-        return orderService.getSellerOrder(sellerId, orderId);
+        return orderService.getSellerOrder(orderId, sellerId);
     }
 
     @GetMapping("/my-purchases")
@@ -72,14 +71,21 @@ public class OrderController {
     @PostMapping("/{orderId}/fulfillment/deliver")
     public ResponseEntity<Void> deliverOrder(@AuthenticationPrincipal Jwt jwt, @PathVariable UUID orderId) {
         UUID sellerId = UUID.fromString(jwt.getSubject());
-        orderService.deliverOrder(orderId, sellerId, Instant.now());
+        orderService.deliverOrder(orderId, sellerId);
+        return ResponseEntity.noContent().build();
+    }
+
+    @PostMapping("/{orderId}/cancel")
+    public ResponseEntity<Void> cancelOrder(@AuthenticationPrincipal Jwt jwt, @PathVariable UUID orderId) {
+        UUID buyerId = UUID.fromString(jwt.getSubject());
+        orderService.cancelOrder(orderId, buyerId);
         return ResponseEntity.noContent().build();
     }
 
     @PostMapping("/{orderId}/delivery/confirm")
     public ResponseEntity<Void> confirmDelivery(@AuthenticationPrincipal Jwt jwt, @PathVariable UUID orderId) {
         UUID buyerId = UUID.fromString(jwt.getSubject());
-        orderService.confirmDelivery(orderId, buyerId, Instant.now());
+        orderService.confirmDelivery(orderId, buyerId);
         return ResponseEntity.noContent().build();
     }
 

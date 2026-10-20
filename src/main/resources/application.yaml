@@ -32,6 +32,10 @@ management:
       show-details: never
 
 gamix:
+  orders:
+    payment-window: 15m
+  payments:
+    timeout: 30m
   store:
     seeding:
       enabled: false

@@ -1,5 +1,6 @@
 package com.wick66d.gamix_spring.payment;
 
+import com.wick66d.gamix_spring.exception.InvalidPaymentTransitionException;
 import com.wick66d.gamix_spring.global_enums.Currency;
 import com.wick66d.gamix_spring.global_enums.PaymentStatus;
 import jakarta.persistence.*;
@@ -8,6 +9,7 @@ import lombok.Getter;
 import java.math.BigDecimal;
 import java.time.Instant;
 import java.util.UUID;
+
 @Entity
 @Table(
         name = "payments",
@@ -53,11 +55,12 @@ public class Payment {
     private Long version; //This applies optimistic locking to the payment.
     // If two provider callbacks try to update the same payment simultaneously, Hibernate detects that one request updated an old version rather than silently overwriting the newer state.
     private Instant createdAt;
+    private Instant expiresAt;
     private Instant completedAt;
 
     public Payment(UUID orderId, UUID buyerId,
                    String provider, BigDecimal amount, Currency currency, UUID idempotencyKey, Instant now
-                   ) {
+    ) {
         this.orderId = orderId;
         this.buyerId = buyerId;
         this.provider = provider;
@@ -73,39 +76,45 @@ public class Payment {
     }
 
 
-    public void startProcessing(String providerPaymentId, String checkoutUrl){
-        if(status != PaymentStatus.NOT_STARTED){
+    public void startProcessing(String providerPaymentId, String checkoutUrl, Instant expiresAt) {
+        if (status != PaymentStatus.NOT_STARTED) {
             throw new IllegalStateException("Payment has already started");
         }
 
         this.providerPaymentId = providerPaymentId;
         this.checkoutUrl = checkoutUrl;
         this.status = PaymentStatus.PROCESSING;
+        this.expiresAt = expiresAt;
     }
 
-    public void markCaptured(Instant capturedAt){
-        if(status == PaymentStatus.CAPTURED){
+    public void markCaptured(Instant capturedAt) {
+        if (status == PaymentStatus.CAPTURED) {
             return;
         }
 
-        if(status != PaymentStatus.PROCESSING){
-            throw new IllegalStateException("Only a processing payment can be captured");
+        if (status != PaymentStatus.PROCESSING) {
+            throw new InvalidPaymentTransitionException("Only a processing payment can be captured");
         }
 
         this.status = PaymentStatus.CAPTURED;
         this.completedAt = capturedAt;
     }
 
-    public void markFailed(Instant failedAt){
-        if(status == PaymentStatus.FAILED){
+    public void markFailed(Instant failedAt) {
+        if (status == PaymentStatus.FAILED) {
             return;
         }
 
-        if(status != PaymentStatus.PROCESSING){
-            throw new IllegalStateException("Only a processing payment can fail");
+        if (status != PaymentStatus.PROCESSING) {
+            throw new InvalidPaymentTransitionException("Only a processing payment can fail");
         }
 
         this.status = PaymentStatus.FAILED;
         this.completedAt = failedAt;
+    }
+
+    public boolean canExpireAt(Instant now) {
+        return status == PaymentStatus.PROCESSING &&
+                !expiresAt.isAfter(now);
     }
 }

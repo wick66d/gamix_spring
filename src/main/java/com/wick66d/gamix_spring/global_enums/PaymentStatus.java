@@ -6,5 +6,4 @@ public enum PaymentStatus {
     CAPTURED,
     FAILED,
     REFUNDED,
-    CHARGEBACK,
 }

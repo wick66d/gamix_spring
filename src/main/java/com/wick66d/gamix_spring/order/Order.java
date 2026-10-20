@@ -1,22 +1,20 @@
 package com.wick66d.gamix_spring.order;
 
-import com.wick66d.gamix_spring.exception.UnauthorizedException;
+import com.wick66d.gamix_spring.exception.*;
 import com.wick66d.gamix_spring.global_enums.Currency;
-import com.wick66d.gamix_spring.global_enums.FulfillmentState;
 import com.wick66d.gamix_spring.global_enums.OrderStatus;
-import com.wick66d.gamix_spring.global_enums.PaymentStatus;
 import jakarta.persistence.*;
 import lombok.Getter;
-import lombok.Setter;
 
 import java.math.BigDecimal;
 import java.time.Instant;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.UUID;
 
 @Entity
 @Table(name = "orders")
 @Getter
-@Setter
 public class Order {
     @Id
     @GeneratedValue
@@ -24,10 +22,6 @@ public class Order {
     private UUID buyerId;
     @Enumerated(EnumType.STRING)
     private OrderStatus orderStatus;
-    @Enumerated(EnumType.STRING)
-    private PaymentStatus paymentStatus;
-    @Enumerated(EnumType.STRING)
-    private FulfillmentState fulfillmentStatus;
 
     private UUID reservationId;
 
@@ -39,10 +33,13 @@ public class Order {
     )
     private OrderItem orderItem;
 
+    @OneToMany(mappedBy = "order", cascade = CascadeType.PERSIST)
+    @OrderBy("id")
+    private List<OrderStatusChange> statusHistory = new ArrayList<>();
+
     @Enumerated(EnumType.STRING)
     @Column(nullable = false)
     private Currency currency;
-    private BigDecimal subtotalAmount;
     private BigDecimal platformFeeAmount;
     private BigDecimal totalAmount;
 
@@ -55,98 +52,189 @@ public class Order {
     private Instant deliveredAt;
     private Instant completedAt;
 
-    public void assignItem(OrderItem item){
-        this.orderItem = item;
-        item.setOrder(this);
+    public List<OrderStatusChange> getStatusHistory() {
+        return List.copyOf(statusHistory);
     }
 
-
-
-    public boolean canExpireAt(Instant now){
-        return orderStatus == OrderStatus.PENDING_PAYMENT &&
-                paymentStatus != PaymentStatus.CAPTURED &&
-                !expiresAt.isAfter(now);
+    protected Order() {
     }
 
-    public void markExpired(Instant now){
-        if(!canExpireAt(now)){
-            throw new IllegalStateException("Order cannot be expired");
+    public static Order createPendingOrder(PendingOrderDetails orderDetails, ListingOrderItemSnapshot snapshot, Long quantity) {
+        if (orderDetails != null && snapshot != null) {
+            Order order = new Order();
+
+            if (orderDetails.buyerId() == null || orderDetails.reservationId() == null ||
+                    orderDetails.createdAt() == null || orderDetails.expiresAt() == null || orderDetails.platformFeeAmount() == null) {
+                throw new InvalidOrderDetailsException("Missing required details");
+            }
+
+            if (snapshot.id() == null || snapshot.sellerId() == null || snapshot.unitPrice() == null) {
+                throw new InvalidListingDetailsException("Missing required information from listing");
+            }
+
+            if (quantity == null || quantity < 1) {
+                throw new InvalidOrderDetailsException("Unsupported quantity");
+            }
+
+            if (orderDetails.buyerId().equals(snapshot.sellerId())) {
+                throw new SelfPurchaseNotAllowedException("Purchasing own listing is not allowed");
+            }
+
+            if (snapshot.unitPrice().compareTo(BigDecimal.valueOf(0)) < 0) {
+                throw new InvalidListingDetailsException("Unsupported price");
+            }
+
+            if (orderDetails.platformFeeAmount().compareTo(BigDecimal.valueOf(0)) < 0) {
+                throw new InvalidListingDetailsException("Unsupported price");
+            }
+
+            if (orderDetails.createdAt().compareTo(orderDetails.expiresAt()) > 0) {
+                throw new InvalidOrderDetailsException("Incorrect time captures");
+            }
+
+            order.buyerId = orderDetails.buyerId();
+            order.reservationId = orderDetails.reservationId();
+
+            order.orderStatus = OrderStatus.PENDING_PAYMENT;
+
+            order.orderItem = new OrderItem(order, snapshot, quantity);
+
+            order.currency = Currency.EUR;
+            order.platformFeeAmount = orderDetails.platformFeeAmount();
+            order.totalAmount = order.orderItem.getLineTotal().add(orderDetails.platformFeeAmount());
+
+            order.createdAt = orderDetails.createdAt();
+            order.expiresAt = orderDetails.expiresAt();
+
+            order.statusHistory.add(new OrderStatusChange(order, null, order.orderStatus, OrderActorType.BUYER, orderDetails.buyerId(),
+                    null, orderDetails.createdAt()));
+
+            return order;
+        } else {
+            throw new InvalidOrderDetailsException("Missing required information");
         }
-
-        orderStatus = OrderStatus.EXPIRED;
-        fulfillmentStatus = FulfillmentState.CANCELLED;
     }
 
-    public void markPaymentCaptured(Instant capturedAt){
-        if(orderStatus != OrderStatus.PENDING_PAYMENT || paymentStatus != PaymentStatus.PROCESSING){
-            throw new IllegalStateException("Order is not awaiting payment");
-        }
-
-        paymentStatus = PaymentStatus.CAPTURED;
-        orderStatus = OrderStatus.CONFIRMED;
-        fulfillmentStatus = FulfillmentState.AWAITING_SELLER;
-        paidAt = capturedAt;
-
-
-    }
-
-    public void markPaymentFailed(){
-        if(orderStatus != OrderStatus.PENDING_PAYMENT || paymentStatus != PaymentStatus.PROCESSING){
-            throw new IllegalStateException("Order is not awaiting a payment result");
-        }
-
-        paymentStatus = PaymentStatus.FAILED;
-    }
-
-    public void beginPayment(UUID authenticatedBuyerId, Instant now){
-        if(!buyerId.equals(authenticatedBuyerId)){
+    public void beginPayment(UUID authenticatedBuyerId, Instant now) {
+        if (!buyerId.equals(authenticatedBuyerId)) {
             throw new UnauthorizedException("This order belongs to a different buyer");
         }
 
-        if(orderStatus != OrderStatus.PENDING_PAYMENT){
-            throw new IllegalStateException("Order is not awaiting payment");
+        if (orderStatus != OrderStatus.PENDING_PAYMENT) {
+            throw new InvalidOrderTransitionException("Order is not awaiting payment");
         }
 
-        if(!expiresAt.isAfter(now)){
-            throw new IllegalStateException("Order has expired");
+        if (!expiresAt.isAfter(now)) {
+            throw new InvalidOrderTransitionException("Order has expired");
         }
 
-        if(paymentStatus != PaymentStatus.NOT_STARTED && paymentStatus != PaymentStatus.FAILED){
-            throw new IllegalStateException("A payment is already processing");
-        }
+        OrderStatus before = orderStatus;
 
-        paymentStatus = PaymentStatus.PROCESSING;
+        orderStatus = OrderStatus.PROCESSING_PAYMENT;
+
+        statusHistory.add(new OrderStatusChange(this, before, orderStatus, OrderActorType.BUYER, buyerId,
+                null, now));
     }
 
-    public void startFulfillment(){
-        if(paymentStatus == PaymentStatus.CAPTURED && orderStatus == OrderStatus.CONFIRMED
-                && fulfillmentStatus == FulfillmentState.AWAITING_SELLER){
+    public void markExpired(Instant now) {
+        if (!canExpireAt(now)) {
+            throw new InvalidOrderTransitionException("Order cannot be expired");
+        }
+
+        OrderStatus before = orderStatus;
+
+        orderStatus = OrderStatus.EXPIRED;
+
+        statusHistory.add(new OrderStatusChange(this, before, orderStatus, OrderActorType.SYSTEM, null,
+                "Payment deadline passed", now));
+    }
+
+
+    public void markPaid(Instant capturedAt) {
+        if (orderStatus != OrderStatus.PROCESSING_PAYMENT) {
+            throw new InvalidOrderTransitionException("Order is not awaiting payment");
+        }
+
+        OrderStatus before = orderStatus;
+
+        orderStatus = OrderStatus.CONFIRMED;
+        paidAt = capturedAt;
+
+        statusHistory.add(new OrderStatusChange(this, before, orderStatus, OrderActorType.SYSTEM, null,
+                "Payment processed, order confirmed", paidAt));
+    }
+
+    public void markPaymentFailed(Instant now) {
+        if (orderStatus != OrderStatus.PROCESSING_PAYMENT) {
+            throw new InvalidOrderTransitionException("Order is not awaiting a payment result");
+        }
+
+        OrderStatus before = orderStatus;
+
+        orderStatus = OrderStatus.PENDING_PAYMENT;
+
+        statusHistory.add(new OrderStatusChange(this, before, orderStatus, OrderActorType.SYSTEM, null,
+                "Payment failed, order returned to pending payment", now));
+    }
+
+    public void cancelByBuyer(UUID buyerId, Instant now) {
+        if (this.buyerId.equals(buyerId) && orderStatus == OrderStatus.PENDING_PAYMENT) {
+
+            OrderStatus before = orderStatus;
+
+            orderStatus = OrderStatus.CANCELLED;
+
+            statusHistory.add(new OrderStatusChange(this, before, orderStatus, OrderActorType.BUYER, buyerId,
+                    null, now));
+        } else throw new InvalidOrderTransitionException("Invalid cancellation");
+    }
+
+    public void startFulfillment(UUID sellerId, Instant now) {
+        if (!orderItem.getSellerId().equals(sellerId)) {
+            throw new UnauthorizedException("Invalid seller");
+        }
+        if (orderStatus == OrderStatus.CONFIRMED) {
+            OrderStatus before = orderStatus;
+
             orderStatus = OrderStatus.IN_FULFILLMENT;
-            fulfillmentStatus = FulfillmentState.IN_PROGRESS;
-        } else throw new IllegalStateException("Only confirmed orders can be fulfilled");
+
+            statusHistory.add(new OrderStatusChange(this, before, orderStatus, OrderActorType.SELLER, sellerId,
+                    null, now));
+        } else throw new InvalidOrderTransitionException("Only confirmed orders can be fulfilled");
     }
 
-    public void deliver(Instant deliveredAt){
-        if(orderStatus == OrderStatus.IN_FULFILLMENT
-                && fulfillmentStatus == FulfillmentState.IN_PROGRESS){
-            orderStatus = OrderStatus.DELIVERED;
-            fulfillmentStatus = FulfillmentState.DELIVERED;
-            this.deliveredAt = deliveredAt;
-        } else throw new IllegalStateException("Only confirmed orders can be fulfilled");
-    }
-
-
-    public void complete(Instant completedAt){
-        if(orderStatus != OrderStatus.DELIVERED || fulfillmentStatus != FulfillmentState.DELIVERED){
-            throw new IllegalStateException("Only a delivered order can be completed");
+    public void deliver(UUID sellerId, Instant deliveredAt) {
+        if (!orderItem.getSellerId().equals(sellerId)) {
+            throw new UnauthorizedException("Invalid seller");
         }
+        if (orderStatus == OrderStatus.IN_FULFILLMENT) {
+            OrderStatus before = orderStatus;
+
+            orderStatus = OrderStatus.DELIVERED;
+            this.deliveredAt = deliveredAt;
+
+            statusHistory.add(new OrderStatusChange(this, before, orderStatus, OrderActorType.SELLER, sellerId,
+                    null, deliveredAt));
+        } else throw new InvalidOrderTransitionException("Only confirmed orders can be delivered");
+    }
+
+
+    public void complete(Instant completedAt) {
+        if (orderStatus != OrderStatus.DELIVERED) {
+            throw new InvalidOrderTransitionException("Only a delivered order can be completed");
+        }
+
+        OrderStatus before = orderStatus;
 
         orderStatus = OrderStatus.COMPLETED;
-        fulfillmentStatus = FulfillmentState.ACCEPTED;
         this.completedAt = completedAt;
+
+        statusHistory.add(new OrderStatusChange(this, before, orderStatus, OrderActorType.BUYER, buyerId,
+                null, completedAt));
     }
 
-
+    public boolean canExpireAt(Instant now) {
+        return orderStatus == OrderStatus.PENDING_PAYMENT &&
+                !expiresAt.isAfter(now);
+    }
 }
-
-

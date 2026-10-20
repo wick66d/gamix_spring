@@ -1,15 +1,14 @@
-package com.wick66d.gamix_spring.sync.snapshotDTOs;
+package com.wick66d.gamix_spring.store;
 
 import com.wick66d.gamix_spring.global_enums.MarketType;
 
 import java.util.List;
 
-public record ProductSnapshotDTO (
+public record ProductSnapshot(
         Long id,
         String name,
         MarketType marketType,
         List<String> keywords,
-        List<CategorySnapshotDTO> categories
-)
-{
+        List<CategorySnapshot> categories
+) {
 }

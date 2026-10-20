@@ -1,11 +1,11 @@
-package com.wick66d.gamix_spring.sync.snapshotDTOs;
+package com.wick66d.gamix_spring.store;
 
 import com.wick66d.gamix_spring.global_enums.*;
 
 import java.math.BigDecimal;
 import java.util.UUID;
 
-public record ListingSnapshotDTO(
+public record ListingSnapshot(
         Long id,
         Long productId,
         String productName,
@@ -26,6 +26,5 @@ public record ListingSnapshotDTO(
         InventoryStatus inventoryStatus,
         CategoryType categoryType,
         MarketType marketType
-)
-{
+) {
 }

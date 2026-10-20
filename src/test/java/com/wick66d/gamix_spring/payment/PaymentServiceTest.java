@@ -1,18 +1,14 @@
 package com.wick66d.gamix_spring.payment;
 
-import com.wick66d.gamix_spring.events.PaymentCapturedEvent;
-import com.wick66d.gamix_spring.events.PaymentFailedEvent;
-import com.wick66d.gamix_spring.global_enums.Currency;
-import com.wick66d.gamix_spring.global_enums.PaymentStatus;
+import com.wick66d.gamix_spring.exception.InvalidPaymentTransitionException;
 import com.wick66d.gamix_spring.order.OrderService;
 import com.wick66d.gamix_spring.order.PayableOrder;
+import com.wick66d.gamix_spring.shared.Currency;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
-import org.mockito.ArgumentCaptor;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
-import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.test.util.ReflectionTestUtils;
 
 import java.math.BigDecimal;
@@ -24,6 +20,7 @@ import java.util.Optional;
 import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.*;
@@ -33,6 +30,10 @@ public class PaymentServiceTest {
     private static final UUID ORDER_ID = UUID.randomUUID();
     private static final UUID BUYER_ID = UUID.randomUUID();
     private static final UUID IDEMPOTENCY_KEY = UUID.randomUUID();
+    private static final String PROVIDER_PAYMENT_ID = "mock-provider-1";
+    private static final Duration PAYMENT_TIMEOUT = Duration.ofMinutes(30);
+
+    private static final Instant NOW = Instant.parse("2026-08-29T09:00:00Z");
 
     @Mock
     private PaymentRepository paymentRepository;
@@ -43,20 +44,16 @@ public class PaymentServiceTest {
     @Mock
     private OrderService orderService;
 
-    @Mock
-    private ApplicationEventPublisher eventPublisher;
-
     private PaymentService paymentService;
-
-    private static final Instant NOW =
-            Instant.parse("2026-08-29T09:00:00Z");
 
     @BeforeEach
     void setUp() {
         Clock fixedClock = Clock.fixed(NOW, ZoneOffset.UTC);
-        paymentService = new PaymentService(paymentRepository, paymentGateway, orderService, eventPublisher, fixedClock,
-                Duration.ofMinutes(30));
+        paymentService = new PaymentService(paymentRepository, paymentGateway, orderService, fixedClock,
+                PAYMENT_TIMEOUT);
     }
+
+    // Start payment
 
     @Test
     void startPaymentCreatesProviderSessionFromOrder() {
@@ -67,123 +64,125 @@ public class PaymentServiceTest {
 
         PayableOrder payableOrder = new PayableOrder(orderId, buyerId, new BigDecimal("22.00"), Currency.EUR);
 
-        when(paymentRepository.findByIdempotencyKey(idempotencyKey))
-                .thenReturn(Optional.empty());
-
-        when(orderService.beginPayment(eq(orderId), eq(buyerId)))
-                .thenReturn(payableOrder);
-
+        when(paymentRepository.findByIdempotencyKey(idempotencyKey)).thenReturn(Optional.empty());
+        when(orderService.beginPayment(eq(orderId), eq(buyerId))).thenReturn(payableOrder);
         when(paymentGateway.providerName()).thenReturn("MOCK");
-
         when(paymentRepository.saveAndFlush(any(Payment.class))).thenAnswer(invocation -> {
             Payment payment = invocation.getArgument(0);
-
             ReflectionTestUtils.setField(payment, "id", paymentId);
-
             return payment;
         });
-
-        when(paymentGateway.createSession(
-                any(PaymentGatewayRequest.class)
-        )).thenReturn(new PaymentGatewaySession("mock-provider-1",
-                "/payments/mock/checkout/mock-provider-1"));
+        when(paymentGateway.createSession(any(PaymentGatewayRequest.class)))
+                .thenReturn(new PaymentGatewaySession(PROVIDER_PAYMENT_ID,
+                        "/payments/mock/checkout/" + PROVIDER_PAYMENT_ID));
 
         PaymentResponse paymentResponse = paymentService.startPayment(orderId, buyerId, idempotencyKey);
 
         assertEquals(paymentId, paymentResponse.paymentId());
         assertEquals(orderId, paymentResponse.orderId());
         assertEquals(PaymentStatus.PROCESSING, paymentResponse.status());
-        assertEquals("mock-provider-1", paymentResponse.providerPaymentId());
+        assertEquals(PROVIDER_PAYMENT_ID, paymentResponse.providerPaymentId());
 
         verify(orderService).beginPayment(eq(orderId), eq(buyerId));
-
         verify(paymentGateway).createSession(any(PaymentGatewayRequest.class));
     }
 
     @Test
     void repeatedIdempotencyKeyReturnsExistingPayment() {
-        UUID orderId = UUID.randomUUID();
-        UUID buyerId = UUID.randomUUID();
-        UUID idempotencyKey = UUID.randomUUID();
+        Payment existing = processingPayment();
+        when(paymentRepository.findByIdempotencyKey(IDEMPOTENCY_KEY)).thenReturn(Optional.of(existing));
 
-        Payment existing = new Payment(
-                orderId,
-                buyerId,
-                "MOCK",
-                new BigDecimal("22.00"),
-                Currency.EUR,
-                idempotencyKey,
-                Instant.now()
-        );
-
-        existing.startProcessing("mock-provider-1",
-                "/payments/mock/checkout/mock-provider-1", NOW);
-
-        when(paymentRepository.findByIdempotencyKey(idempotencyKey)).thenReturn(Optional.of(existing));
-
-        PaymentResponse response = paymentService.startPayment(orderId, buyerId, idempotencyKey);
+        PaymentResponse response = paymentService.startPayment(ORDER_ID, BUYER_ID, IDEMPOTENCY_KEY);
 
         assertEquals(PaymentStatus.PROCESSING, response.status());
-
         verifyNoInteractions(orderService);
-
         verify(paymentGateway, never()).createSession(any());
     }
 
-    @Test
-    void capturingPaymentPublishesCapturedEvent() {
-        Payment payment = processingPayment();
+    // Capture
 
-        when(paymentRepository.findByProviderAndProviderPaymentId("MOCK", "mock-provider-1"))
+    @Test
+    void capturingPaymentConfirmsTheOrder() {
+        Payment payment = processingPayment();
+        when(paymentRepository.findByProviderAndProviderPaymentId("MOCK", PROVIDER_PAYMENT_ID))
                 .thenReturn(Optional.of(payment));
 
-        PaymentResponse result = paymentService.captureMockPayment("mock-provider-1", BUYER_ID);
+        PaymentResponse result = paymentService.captureMockPayment(PROVIDER_PAYMENT_ID, BUYER_ID);
 
         assertEquals(PaymentStatus.CAPTURED, result.status());
-
-        ArgumentCaptor<PaymentCapturedEvent> captor = ArgumentCaptor
-                .forClass(PaymentCapturedEvent.class);
-
-        verify(eventPublisher).publishEvent(captor.capture());
-
-        assertEquals(ORDER_ID, captor.getValue().orderId());
+        verify(orderService).markPaymentCaptured(ORDER_ID, NOW);
+        verify(orderService, never()).markPaymentFailed(any());
     }
 
     @Test
-    void failingPaymentPublishesFailedEvent() {
+    void duplicateCaptureDoesNotTouchTheOrder() {
         Payment payment = processingPayment();
-
-        when(paymentRepository.findByProviderAndProviderPaymentId("MOCK", "mock-provider-1"))
+        payment.markCaptured(NOW);
+        when(paymentRepository.findByProviderAndProviderPaymentId("MOCK", PROVIDER_PAYMENT_ID))
                 .thenReturn(Optional.of(payment));
 
-        PaymentResponse result = paymentService.failMockPayment("mock-provider-1", BUYER_ID);
+        PaymentResponse result = paymentService.captureMockPayment(PROVIDER_PAYMENT_ID, BUYER_ID);
+
+        assertEquals(PaymentStatus.CAPTURED, result.status());
+        verifyNoInteractions(orderService);
+    }
+
+    @Test
+    void captureAfterTheAttemptFailedIsRejectedAndTheOrderIsUntouched() {
+        Payment payment = processingPayment();
+        payment.markFailed(NOW);
+        when(paymentRepository.findByProviderAndProviderPaymentId("MOCK", PROVIDER_PAYMENT_ID))
+                .thenReturn(Optional.of(payment));
+
+        assertThrows(InvalidPaymentTransitionException.class,
+                () -> paymentService.captureMockPayment(PROVIDER_PAYMENT_ID, BUYER_ID));
+
+        verifyNoInteractions(orderService);
+    }
+
+    // Failure
+
+    @Test
+    void failingPaymentTellsTheOrder() {
+        Payment payment = processingPayment();
+        when(paymentRepository.findByProviderAndProviderPaymentId("MOCK", PROVIDER_PAYMENT_ID))
+                .thenReturn(Optional.of(payment));
+
+        PaymentResponse result = paymentService.failMockPayment(PROVIDER_PAYMENT_ID, BUYER_ID);
 
         assertEquals(PaymentStatus.FAILED, result.status());
+        verify(orderService).markPaymentFailed(ORDER_ID);
+        verify(orderService, never()).markPaymentCaptured(any(), any());
+    }
 
-        ArgumentCaptor<PaymentFailedEvent> captor = ArgumentCaptor
-                .forClass(PaymentFailedEvent.class);
+    // Timeout
 
-        verify(eventPublisher).publishEvent(captor.capture());
+    @Test
+    void expiringAProcessingPaymentFailsItAndTellsTheOrder() {
+        UUID paymentId = UUID.randomUUID();
+        Payment payment = processingPaymentExpiringAt(NOW);
+        when(paymentRepository.findById(paymentId)).thenReturn(Optional.of(payment));
 
-        verify(eventPublisher, never()).publishEvent(any(PaymentCapturedEvent.class));
+        paymentService.expire(paymentId);
+
+        assertEquals(PaymentStatus.FAILED, payment.getStatus());
+        assertEquals(NOW, payment.getCompletedAt());
+        verify(orderService).markPaymentFailed(ORDER_ID);
     }
 
     @Test
-    void duplicateCaptureDoesNotPublishEvent() {
-        Payment payment = processingPayment();
+    void paymentBeforeItsDeadlineIsNotExpired() {
+        UUID paymentId = UUID.randomUUID();
+        Payment payment = processingPaymentExpiringAt(NOW.plusSeconds(1));
+        when(paymentRepository.findById(paymentId)).thenReturn(Optional.of(payment));
 
-        payment.markCaptured(Instant.now());
+        paymentService.expire(paymentId);
 
-        when(paymentRepository.findByProviderAndProviderPaymentId("MOCK", "mock-provider-1"))
-                .thenReturn(Optional.of(payment));
-
-        PaymentResponse result = paymentService.captureMockPayment("mock-provider-1", BUYER_ID);
-
-        assertEquals(PaymentStatus.CAPTURED, result.status());
-
-        verifyNoInteractions(eventPublisher);
+        assertEquals(PaymentStatus.PROCESSING, payment.getStatus());
+        verifyNoInteractions(orderService);
     }
 
+    // Helpers: build each state through real transitions, like OrderFixtures
 
     private Payment newPayment() {
         return new Payment(ORDER_ID, BUYER_ID, "MOCK",
@@ -192,9 +191,12 @@ public class PaymentServiceTest {
     }
 
     private Payment processingPayment() {
+        return processingPaymentExpiringAt(NOW.plus(PAYMENT_TIMEOUT));
+    }
+
+    private Payment processingPaymentExpiringAt(Instant expiresAt) {
         Payment payment = newPayment();
-        payment.startProcessing("mock-payment-1",
-                "/payments/mock/checkout/mock-payment-1", NOW);
+        payment.startProcessing(PROVIDER_PAYMENT_ID, "/payments/mock/checkout/" + PROVIDER_PAYMENT_ID, expiresAt);
         return payment;
     }
 }

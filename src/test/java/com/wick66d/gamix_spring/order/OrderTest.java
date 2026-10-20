@@ -1,7 +1,6 @@
 package com.wick66d.gamix_spring.order;
 
 import com.wick66d.gamix_spring.exception.InvalidOrderTransitionException;
-import com.wick66d.gamix_spring.global_enums.OrderStatus;
 import com.wick66d.gamix_spring.store.listing.ListingFixtures;
 import org.junit.jupiter.api.Test;
 

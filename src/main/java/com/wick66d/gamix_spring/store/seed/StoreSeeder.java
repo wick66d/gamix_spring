@@ -1,6 +1,5 @@
 package com.wick66d.gamix_spring.store.seed;
 
-import com.wick66d.gamix_spring.global_enums.Role;
 import com.wick66d.gamix_spring.identity.UserDirectory;
 import com.wick66d.gamix_spring.identity.entities.User;
 import com.wick66d.gamix_spring.seller.SellerProfile;

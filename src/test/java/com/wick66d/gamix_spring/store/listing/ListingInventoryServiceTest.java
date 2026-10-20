@@ -1,15 +1,11 @@
 package com.wick66d.gamix_spring.store.listing;
 
-import com.wick66d.gamix_spring.events.ListingInventoryChangedEvent;
 import com.wick66d.gamix_spring.exception.InvalidPurchaseQuantityException;
 import com.wick66d.gamix_spring.exception.ListingNotFoundException;
 import com.wick66d.gamix_spring.exception.ListingUnavailableException;
-import com.wick66d.gamix_spring.global_enums.InventoryStatus;
-import com.wick66d.gamix_spring.global_enums.PauseSource;
 import com.wick66d.gamix_spring.identity.entities.User;
 import com.wick66d.gamix_spring.identity.repository.UserRepository;
-import com.wick66d.gamix_spring.store.ListingInventory;
-import com.wick66d.gamix_spring.store.ListingReservation;
+import com.wick66d.gamix_spring.store.*;
 import com.wick66d.gamix_spring.store.category.entities.Category;
 import com.wick66d.gamix_spring.store.listing.entities.Listing;
 import com.wick66d.gamix_spring.store.listing.repositories.ListingRepository;

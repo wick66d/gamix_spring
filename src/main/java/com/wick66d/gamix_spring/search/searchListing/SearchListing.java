@@ -1,9 +1,9 @@
 package com.wick66d.gamix_spring.search.searchListing;
 
-import com.wick66d.gamix_spring.global_enums.InventoryStatus;
-import com.wick66d.gamix_spring.global_enums.ListingStatus;
-import com.wick66d.gamix_spring.global_enums.ListingType;
-import com.wick66d.gamix_spring.global_enums.MarketType;
+import com.wick66d.gamix_spring.store.InventoryStatus;
+import com.wick66d.gamix_spring.store.ListingStatus;
+import com.wick66d.gamix_spring.store.ListingType;
+import com.wick66d.gamix_spring.store.MarketType;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;

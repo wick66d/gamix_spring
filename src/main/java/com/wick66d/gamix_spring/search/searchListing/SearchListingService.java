@@ -1,7 +1,7 @@
 package com.wick66d.gamix_spring.search.searchListing;
 
-import com.wick66d.gamix_spring.global_enums.MarketType;
 import com.wick66d.gamix_spring.search.mappers.SearchMapper;
+import com.wick66d.gamix_spring.store.MarketType;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
@@ -23,9 +23,9 @@ public class SearchListingService {
 
     public Page<SearchListingDTO> getListings(MarketType marketType, Long productId,
                                               Long categoryId, List<Long> regions,
-                                              List<Long> platforms, String searchTerm, Pageable pageable){
-        if(regions != null && regions.isEmpty()) regions = null;
-        if(platforms != null && platforms.isEmpty()) platforms = null;
+                                              List<Long> platforms, String searchTerm, Pageable pageable) {
+        if (regions != null && regions.isEmpty()) regions = null;
+        if (platforms != null && platforms.isEmpty()) platforms = null;
         String sanitized = searchTerm == null ? null : sanitizeSearch(searchTerm);
         String search = (sanitized == null || sanitized.isBlank()) ? null : sanitized.toLowerCase();
         return this.searchListingRepository
@@ -33,7 +33,7 @@ public class SearchListingService {
                 .map(mapper::toDto);
     }
 
-    public SearchListingDTO getListingById(Long id){
+    public SearchListingDTO getListingById(Long id) {
         var listing = this.searchListingRepository.getSearchListingById(id);
         return mapper.toDto(listing);
     }
@@ -45,7 +45,6 @@ public class SearchListingService {
                 .map(mapper::toDto)
                 .toList();
     }
-
 
 
 }

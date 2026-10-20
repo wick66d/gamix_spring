@@ -2,8 +2,6 @@ package com.wick66d.gamix_spring.payment;
 
 import com.wick66d.gamix_spring.exception.InvalidPaymentTransitionException;
 import com.wick66d.gamix_spring.exception.OrderNotFoundException;
-import com.wick66d.gamix_spring.global_enums.OrderStatus;
-import com.wick66d.gamix_spring.global_enums.PaymentStatus;
 import com.wick66d.gamix_spring.identity.entities.User;
 import com.wick66d.gamix_spring.identity.repository.UserRepository;
 import com.wick66d.gamix_spring.order.*;

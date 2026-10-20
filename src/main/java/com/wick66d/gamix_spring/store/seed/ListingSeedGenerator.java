@@ -1,10 +1,10 @@
 package com.wick66d.gamix_spring.store.seed;
 
-import com.wick66d.gamix_spring.global_enums.CategoryType;
-import com.wick66d.gamix_spring.global_enums.DeleteSource;
-import com.wick66d.gamix_spring.global_enums.ListingType;
-import com.wick66d.gamix_spring.global_enums.PauseSource;
 import com.wick66d.gamix_spring.identity.entities.User;
+import com.wick66d.gamix_spring.store.CategoryType;
+import com.wick66d.gamix_spring.store.DeleteSource;
+import com.wick66d.gamix_spring.store.ListingType;
+import com.wick66d.gamix_spring.store.PauseSource;
 import com.wick66d.gamix_spring.store.category.entities.Category;
 import com.wick66d.gamix_spring.store.listing.ListingTextNormalizer;
 import com.wick66d.gamix_spring.store.listing.entities.DraftListingDetails;

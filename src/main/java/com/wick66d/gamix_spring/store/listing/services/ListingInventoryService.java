@@ -1,11 +1,11 @@
 package com.wick66d.gamix_spring.store.listing.services;
 
-import com.wick66d.gamix_spring.events.ListingInventoryChangedEvent;
 import com.wick66d.gamix_spring.exception.ListingNotFoundException;
 import com.wick66d.gamix_spring.exception.ListingUnavailableException;
-import com.wick66d.gamix_spring.global_enums.ListingStatus;
 import com.wick66d.gamix_spring.store.ListingInventory;
+import com.wick66d.gamix_spring.store.ListingInventoryChangedEvent;
 import com.wick66d.gamix_spring.store.ListingReservation;
+import com.wick66d.gamix_spring.store.ListingStatus;
 import com.wick66d.gamix_spring.store.listing.entities.Listing;
 import com.wick66d.gamix_spring.store.listing.repositories.ListingRepository;
 import org.springframework.context.ApplicationEventPublisher;

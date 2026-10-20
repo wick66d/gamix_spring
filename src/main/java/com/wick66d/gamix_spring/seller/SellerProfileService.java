@@ -1,8 +1,5 @@
 package com.wick66d.gamix_spring.seller;
 
-import com.wick66d.gamix_spring.events.SellerRejectedEvent;
-import com.wick66d.gamix_spring.events.SellerSuspendedEvent;
-import com.wick66d.gamix_spring.events.SellerVerifiedEvent;
 import com.wick66d.gamix_spring.exception.DuplicateSellerException;
 import com.wick66d.gamix_spring.exception.SellerNotFoundException;
 import com.wick66d.gamix_spring.exception.SellerNotVerifiedException;

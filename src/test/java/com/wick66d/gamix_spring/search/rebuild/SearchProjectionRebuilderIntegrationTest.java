@@ -1,9 +1,5 @@
 package com.wick66d.gamix_spring.search.rebuild;
 
-import com.wick66d.gamix_spring.global_enums.CategoryType;
-import com.wick66d.gamix_spring.global_enums.InventoryStatus;
-import com.wick66d.gamix_spring.global_enums.ListingStatus;
-import com.wick66d.gamix_spring.global_enums.PauseSource;
 import com.wick66d.gamix_spring.identity.entities.User;
 import com.wick66d.gamix_spring.identity.repository.UserRepository;
 import com.wick66d.gamix_spring.search.searchCategory.SearchCategory;
@@ -15,6 +11,10 @@ import com.wick66d.gamix_spring.search.searchProduct.entity.SearchProduct;
 import com.wick66d.gamix_spring.search.searchProduct.repository.SearchProductRepository;
 import com.wick66d.gamix_spring.search.searchRegion.SearchRegion;
 import com.wick66d.gamix_spring.search.searchRegion.SearchRegionRepository;
+import com.wick66d.gamix_spring.store.CategoryType;
+import com.wick66d.gamix_spring.store.InventoryStatus;
+import com.wick66d.gamix_spring.store.ListingStatus;
+import com.wick66d.gamix_spring.store.PauseSource;
 import com.wick66d.gamix_spring.store.category.entities.Category;
 import com.wick66d.gamix_spring.store.listing.ListingFixtures;
 import com.wick66d.gamix_spring.store.listing.entities.Listing;

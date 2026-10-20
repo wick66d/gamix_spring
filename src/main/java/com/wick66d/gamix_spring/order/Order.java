@@ -1,8 +1,7 @@
 package com.wick66d.gamix_spring.order;
 
 import com.wick66d.gamix_spring.exception.*;
-import com.wick66d.gamix_spring.global_enums.Currency;
-import com.wick66d.gamix_spring.global_enums.OrderStatus;
+import com.wick66d.gamix_spring.shared.Currency;
 import jakarta.persistence.*;
 import lombok.Getter;
 

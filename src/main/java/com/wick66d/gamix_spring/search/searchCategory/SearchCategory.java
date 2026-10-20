@@ -1,6 +1,6 @@
 package com.wick66d.gamix_spring.search.searchCategory;
 
-import com.wick66d.gamix_spring.global_enums.CategoryType;
+import com.wick66d.gamix_spring.store.CategoryType;
 import lombok.Getter;
 import lombok.Setter;
 

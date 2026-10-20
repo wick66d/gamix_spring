@@ -1,6 +1,6 @@
 package com.wick66d.gamix_spring.store.mapper;
 
-import com.wick66d.gamix_spring.events.*;
+import com.wick66d.gamix_spring.store.*;
 import com.wick66d.gamix_spring.store.category.entities.Category;
 import com.wick66d.gamix_spring.store.listing.entities.Listing;
 import com.wick66d.gamix_spring.store.platform.Platform;

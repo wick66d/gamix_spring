@@ -1,15 +1,11 @@
 package com.wick66d.gamix_spring.payment;
 
-import com.wick66d.gamix_spring.events.PaymentCapturedEvent;
-import com.wick66d.gamix_spring.events.PaymentFailedEvent;
 import com.wick66d.gamix_spring.exception.IdempotencyKeyException;
 import com.wick66d.gamix_spring.exception.PaymentNotFoundException;
 import com.wick66d.gamix_spring.exception.UnauthorizedException;
-import com.wick66d.gamix_spring.global_enums.PaymentStatus;
 import com.wick66d.gamix_spring.order.OrderService;
 import com.wick66d.gamix_spring.order.PayableOrder;
 import org.springframework.beans.factory.annotation.Value;
-import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -24,17 +20,15 @@ class PaymentService {
     private final PaymentRepository paymentRepository;
     private final PaymentGateway paymentGateway;
     private final OrderService orderService;
-    private final ApplicationEventPublisher events;
     private final Clock clock;
     private final Duration paymentTimeout;
 
 
-    PaymentService(PaymentRepository paymentRepository, PaymentGateway paymentGateway, OrderService orderService, ApplicationEventPublisher events, Clock clock,
+    PaymentService(PaymentRepository paymentRepository, PaymentGateway paymentGateway, OrderService orderService, Clock clock,
                    @Value("${gamix.payments.timeout:PT30M}") Duration paymentTimeout) {
         this.paymentRepository = paymentRepository;
         this.paymentGateway = paymentGateway;
         this.orderService = orderService;
-        this.events = events;
         this.clock = clock;
         this.paymentTimeout = paymentTimeout;
     }
@@ -101,9 +95,8 @@ class PaymentService {
 
         Instant capturedAt = clock.instant();
 
-        payment.markCaptured(capturedAt);
-
-        events.publishEvent(new PaymentCapturedEvent(payment.getId(), payment.getOrderId(), capturedAt));
+        payment.markCaptured(capturedAt);                                   // the payment's own rule first
+        orderService.markPaymentCaptured(payment.getOrderId(), capturedAt); // then tell the order
 
         return PaymentResponse.from(payment);
     }
@@ -118,12 +111,8 @@ class PaymentService {
             return PaymentResponse.from(payment);
         }
 
-        Instant failedAt = clock.instant();
-
-        payment.markFailed(failedAt);
-
-        events.publishEvent(new PaymentFailedEvent(payment.getId(), payment.getOrderId(), failedAt));
-
+        payment.markFailed(clock.instant());
+        orderService.markPaymentFailed(payment.getOrderId());
 
         return PaymentResponse.from(payment);
     }
@@ -140,8 +129,7 @@ class PaymentService {
         }
 
         payment.markFailed(now);
-
-        events.publishEvent(new PaymentFailedEvent(payment.getId(), payment.getOrderId(), now));
+        orderService.markPaymentFailed(payment.getOrderId());
     }
 
 

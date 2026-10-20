@@ -1,6 +1,6 @@
 package com.wick66d.gamix_spring.search.searchListing;
 
-import com.wick66d.gamix_spring.global_enums.MarketType;
+import com.wick66d.gamix_spring.store.MarketType;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;

@@ -1,6 +1,6 @@
 package com.wick66d.gamix_spring.store.listing.entities;
 
-import com.wick66d.gamix_spring.global_enums.ListingType;
+import com.wick66d.gamix_spring.store.ListingType;
 
 import java.math.BigDecimal;
 

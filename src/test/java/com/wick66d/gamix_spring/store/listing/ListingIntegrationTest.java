@@ -2,13 +2,13 @@ package com.wick66d.gamix_spring.store.listing;
 
 import com.wick66d.gamix_spring.exception.DuplicateListingException;
 import com.wick66d.gamix_spring.exception.SellerNotFoundException;
-import com.wick66d.gamix_spring.global_enums.InventoryStatus;
-import com.wick66d.gamix_spring.global_enums.ListingStatus;
 import com.wick66d.gamix_spring.identity.entities.User;
 import com.wick66d.gamix_spring.identity.repository.UserRepository;
 import com.wick66d.gamix_spring.search.searchListing.SearchListingDTO;
 import com.wick66d.gamix_spring.search.searchListing.SearchListingService;
 import com.wick66d.gamix_spring.seller.SellerProfile;
+import com.wick66d.gamix_spring.store.InventoryStatus;
+import com.wick66d.gamix_spring.store.ListingStatus;
 import com.wick66d.gamix_spring.store.category.entities.Category;
 import com.wick66d.gamix_spring.store.listing.dtos.CreateListingDTO;
 import com.wick66d.gamix_spring.store.listing.dtos.ListingDTO;

@@ -1,7 +1,9 @@
 package com.wick66d.gamix_spring.search.searchRegion;
 
-import com.wick66d.gamix_spring.events.*;
 import com.wick66d.gamix_spring.search.mappers.SearchEventMapper;
+import com.wick66d.gamix_spring.store.RegionCreatedEvent;
+import com.wick66d.gamix_spring.store.RegionDeletedEvent;
+import com.wick66d.gamix_spring.store.RegionUpdatedEvent;
 import jakarta.transaction.Transactional;
 import org.springframework.context.event.EventListener;
 import org.springframework.stereotype.Component;
@@ -18,14 +20,14 @@ public class RegionSearchProjectionHandler {
 
     @EventListener
     @Transactional
-    public void on(RegionCreatedEvent event){
+    public void on(RegionCreatedEvent event) {
         SearchRegion searchRegion = searchEventMapper.toSearchRegion(event);
         repository.save(searchRegion);
     }
 
     @EventListener
     @Transactional
-    public void on(RegionUpdatedEvent event){
+    public void on(RegionUpdatedEvent event) {
         SearchRegion region = repository.findById(event.id()).orElseThrow(() ->
                 new IllegalStateException("Search region projection not found : " + event.id()));
 
@@ -36,7 +38,7 @@ public class RegionSearchProjectionHandler {
 
     @EventListener
     @Transactional
-    public void on(RegionDeletedEvent event){
+    public void on(RegionDeletedEvent event) {
         repository.deleteById(event.id());
     }
 }

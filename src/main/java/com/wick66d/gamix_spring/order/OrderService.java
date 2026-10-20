@@ -2,7 +2,6 @@ package com.wick66d.gamix_spring.order;
 
 import com.wick66d.gamix_spring.exception.OrderNotFoundException;
 import com.wick66d.gamix_spring.exception.UnauthorizedException;
-import com.wick66d.gamix_spring.global_enums.OrderStatus;
 import com.wick66d.gamix_spring.store.ListingInventory;
 import com.wick66d.gamix_spring.store.ListingReservation;
 import org.springframework.beans.factory.annotation.Value;

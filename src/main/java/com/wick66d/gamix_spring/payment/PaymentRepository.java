@@ -1,6 +1,5 @@
 package com.wick66d.gamix_spring.payment;
 
-import com.wick66d.gamix_spring.global_enums.PaymentStatus;
 import org.springframework.data.jpa.repository.JpaRepository;
 
 import java.time.Instant;

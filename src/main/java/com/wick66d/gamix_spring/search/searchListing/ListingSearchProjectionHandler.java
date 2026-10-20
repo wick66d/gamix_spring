@@ -1,7 +1,7 @@
 package com.wick66d.gamix_spring.search.searchListing;
 
-import com.wick66d.gamix_spring.events.*;
 import com.wick66d.gamix_spring.search.mappers.SearchEventMapper;
+import com.wick66d.gamix_spring.store.*;
 import jakarta.transaction.Transactional;
 import org.springframework.context.event.EventListener;
 import org.springframework.stereotype.Component;

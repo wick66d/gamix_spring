@@ -4,7 +4,6 @@ import com.wick66d.gamix_spring.exception.InvalidOrderTransitionException;
 import com.wick66d.gamix_spring.exception.ListingUnavailableException;
 import com.wick66d.gamix_spring.exception.SelfPurchaseNotAllowedException;
 import com.wick66d.gamix_spring.exception.UnauthorizedException;
-import com.wick66d.gamix_spring.global_enums.OrderStatus;
 import com.wick66d.gamix_spring.store.ListingInventory;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;

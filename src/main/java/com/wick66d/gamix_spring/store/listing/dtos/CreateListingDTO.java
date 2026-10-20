@@ -1,6 +1,6 @@
 package com.wick66d.gamix_spring.store.listing.dtos;
 
-import com.wick66d.gamix_spring.global_enums.ListingType;
+import com.wick66d.gamix_spring.store.ListingType;
 import jakarta.validation.constraints.*;
 
 import java.math.BigDecimal;

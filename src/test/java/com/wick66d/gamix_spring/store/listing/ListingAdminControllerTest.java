@@ -95,7 +95,7 @@ class ListingAdminControllerTest {
                 .andExpect(jsonPath("$.title").value(TITLE))
                 .andExpect(jsonPath("$.status").value("PENDING_REVIEW"))
                 .andExpect(jsonPath("$.sellerId").value(SELLER_ID.toString()))
-                .andExpect(jsonPath("$.submittedAt").value(SUBMITTED_AT.toString()));
+                .andExpect(jsonPath("$.lastSubmittedAt").value(SUBMITTED_AT.toString()));
 
         verify(listingService).getPendingListing(LISTING_ID);
     }

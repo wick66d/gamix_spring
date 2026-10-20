@@ -2,8 +2,8 @@ package com.wick66d.gamix_spring.store.listing.entities;
 
 import com.wick66d.gamix_spring.exception.InvalidListingTransitionException;
 import com.wick66d.gamix_spring.exception.InvalidPurchaseQuantityException;
-import com.wick66d.gamix_spring.global_enums.*;
 import com.wick66d.gamix_spring.identity.entities.User;
+import com.wick66d.gamix_spring.store.*;
 import com.wick66d.gamix_spring.store.category.entities.Category;
 import com.wick66d.gamix_spring.store.platform.Platform;
 import com.wick66d.gamix_spring.store.product.entities.Product;

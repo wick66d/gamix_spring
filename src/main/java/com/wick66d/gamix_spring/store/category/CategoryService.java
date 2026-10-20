@@ -1,12 +1,12 @@
 package com.wick66d.gamix_spring.store.category;
 
-import com.wick66d.gamix_spring.events.CategoryCreatedEvent;
-import com.wick66d.gamix_spring.events.CategoryDeletedEvent;
-import com.wick66d.gamix_spring.events.CategoryUpdatedEvent;
 import com.wick66d.gamix_spring.exception.CategoryMismatchException;
 import com.wick66d.gamix_spring.exception.CategoryNotSupportedException;
 import com.wick66d.gamix_spring.exception.DuplicateCategoryException;
 import com.wick66d.gamix_spring.exception.ProductNotFoundException;
+import com.wick66d.gamix_spring.store.CategoryCreatedEvent;
+import com.wick66d.gamix_spring.store.CategoryDeletedEvent;
+import com.wick66d.gamix_spring.store.CategoryUpdatedEvent;
 import com.wick66d.gamix_spring.store.category.dtos.CategoryDTO;
 import com.wick66d.gamix_spring.store.category.dtos.CreateCategoryDTO;
 import com.wick66d.gamix_spring.store.category.dtos.UpdateCategoryDTO;

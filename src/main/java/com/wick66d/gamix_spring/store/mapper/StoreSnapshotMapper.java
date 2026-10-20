@@ -1,16 +1,16 @@
 package com.wick66d.gamix_spring.store.mapper;
 
+import com.wick66d.gamix_spring.store.*;
 import com.wick66d.gamix_spring.store.category.entities.Category;
 import com.wick66d.gamix_spring.store.listing.entities.Listing;
 import com.wick66d.gamix_spring.store.platform.Platform;
 import com.wick66d.gamix_spring.store.product.entities.Product;
 import com.wick66d.gamix_spring.store.region.Region;
-import com.wick66d.gamix_spring.sync.snapshotDTOs.*;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
+import org.mapstruct.ReportingPolicy;
 
-@Mapper(componentModel = "spring")
-//    These maps are used only for the sync to search-svc.
+@Mapper(componentModel = "spring", unmappedTargetPolicy = ReportingPolicy.ERROR)
 public interface StoreSnapshotMapper {
     @Mapping(target = "categoryId", source = "category.id")
     @Mapping(target = "categoryName", source = "category.name")
@@ -23,11 +23,17 @@ public interface StoreSnapshotMapper {
     @Mapping(target = "platformName", source = "platform.name")
     @Mapping(target = "regionId", source = "region.id")
     @Mapping(target = "regionName", source = "region.name")
-    ListingSnapshotDTO toListingSnapshot(Listing listing);
-    ProductSnapshotDTO toProductSnapshot(Product product);
-    CategorySnapshotDTO toCategorySnapshot(Category category);
-    @Mapping(target="productId", source= "product.id")
-    PlatformSnapshotDTO toPlatformSnapshot(Platform platform);
-    @Mapping(target="productId", source= "product.id")
-    RegionSnapshotDTO toRegionSnapshot(Region region);
+    ListingSnapshot toListingSnapshot(Listing listing);
+
+    ProductSnapshot toProductSnapshot(Product product);
+
+    CategorySnapshot toCategorySnapshot(Category category);
+
+    @Mapping(target = "productId", source = "product.id")
+    @Mapping(target = "productName", source = "product.name")
+    PlatformSnapshot toPlatformSnapshot(Platform platform);
+
+    @Mapping(target = "productId", source = "product.id")
+    @Mapping(target = "productName", source = "product.name")
+    RegionSnapshot toRegionSnapshot(Region region);
 }

@@ -1,7 +1,6 @@
 package com.wick66d.gamix_spring.order;
 
 
-import com.wick66d.gamix_spring.global_enums.OrderStatus;
 import jakarta.persistence.*;
 import lombok.AccessLevel;
 import lombok.Getter;

@@ -1,9 +1,9 @@
 package com.wick66d.gamix_spring.store.listing;
 
-import com.wick66d.gamix_spring.global_enums.CategoryType;
-import com.wick66d.gamix_spring.global_enums.ListingType;
-import com.wick66d.gamix_spring.global_enums.MarketType;
 import com.wick66d.gamix_spring.identity.entities.User;
+import com.wick66d.gamix_spring.store.CategoryType;
+import com.wick66d.gamix_spring.store.ListingType;
+import com.wick66d.gamix_spring.store.MarketType;
 import com.wick66d.gamix_spring.store.category.entities.Category;
 import com.wick66d.gamix_spring.store.listing.entities.DraftListingDetails;
 import com.wick66d.gamix_spring.store.listing.entities.Listing;

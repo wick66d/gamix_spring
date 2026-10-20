@@ -1,6 +1,6 @@
 package com.wick66d.gamix_spring.store.listing.repositories;
 
-import com.wick66d.gamix_spring.global_enums.ListingStatus;
+import com.wick66d.gamix_spring.store.ListingStatus;
 import com.wick66d.gamix_spring.store.listing.entities.Listing;
 import jakarta.persistence.LockModeType;
 import org.springframework.data.domain.Page;

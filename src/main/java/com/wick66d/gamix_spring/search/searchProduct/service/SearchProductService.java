@@ -1,7 +1,5 @@
 package com.wick66d.gamix_spring.search.searchProduct.service;
 
-import com.wick66d.gamix_spring.global_enums.CategoryType;
-import com.wick66d.gamix_spring.global_enums.MarketType;
 import com.wick66d.gamix_spring.search.mappers.SearchMapper;
 import com.wick66d.gamix_spring.search.searchCategory.SearchCategory;
 import com.wick66d.gamix_spring.search.searchProduct.NavbarEntry;
@@ -9,6 +7,8 @@ import com.wick66d.gamix_spring.search.searchProduct.dto.SearchProductDTO;
 import com.wick66d.gamix_spring.search.searchProduct.entity.SearchProduct;
 import com.wick66d.gamix_spring.search.searchProduct.repository.SearchProductRepository;
 import com.wick66d.gamix_spring.search.utils.Utils;
+import com.wick66d.gamix_spring.store.CategoryType;
+import com.wick66d.gamix_spring.store.MarketType;
 import org.springframework.stereotype.Service;
 import org.springframework.web.bind.annotation.RequestParam;
 

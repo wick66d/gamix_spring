@@ -1,6 +1,5 @@
 package com.wick66d.gamix_spring.order;
 
-import com.wick66d.gamix_spring.global_enums.OrderStatus;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;

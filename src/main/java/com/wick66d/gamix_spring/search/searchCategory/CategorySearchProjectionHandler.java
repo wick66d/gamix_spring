@@ -1,12 +1,12 @@
 package com.wick66d.gamix_spring.search.searchCategory;
 
-import com.wick66d.gamix_spring.events.CategoryCreatedEvent;
-import com.wick66d.gamix_spring.events.CategoryDeletedEvent;
-import com.wick66d.gamix_spring.events.CategoryUpdatedEvent;
 import com.wick66d.gamix_spring.exception.ProductNotFoundException;
 import com.wick66d.gamix_spring.search.mappers.SearchEventMapper;
 import com.wick66d.gamix_spring.search.searchProduct.entity.SearchProduct;
 import com.wick66d.gamix_spring.search.searchProduct.repository.SearchProductRepository;
+import com.wick66d.gamix_spring.store.CategoryCreatedEvent;
+import com.wick66d.gamix_spring.store.CategoryDeletedEvent;
+import com.wick66d.gamix_spring.store.CategoryUpdatedEvent;
 import org.springframework.context.event.EventListener;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;

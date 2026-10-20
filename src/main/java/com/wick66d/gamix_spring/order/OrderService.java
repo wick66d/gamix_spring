@@ -1,13 +1,10 @@
 package com.wick66d.gamix_spring.order;
 
-import com.wick66d.gamix_spring.events.ListingInventoryChangedEvent;
-import com.wick66d.gamix_spring.exception.*;
-import com.wick66d.gamix_spring.global_enums.ListingStatus;
-import com.wick66d.gamix_spring.global_enums.OrderStatus;
-import com.wick66d.gamix_spring.store.listing.entities.Listing;
-import com.wick66d.gamix_spring.store.listing.repositories.ListingRepository;
+import com.wick66d.gamix_spring.exception.OrderNotFoundException;
+import com.wick66d.gamix_spring.exception.UnauthorizedException;
+import com.wick66d.gamix_spring.store.ListingInventory;
+import com.wick66d.gamix_spring.store.ListingReservation;
 import org.springframework.beans.factory.annotation.Value;
-import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
@@ -24,19 +21,17 @@ import java.util.UUID;
 public class OrderService {
     private final BigDecimal platformFee = BigDecimal.valueOf(2); //Change later!
     private final OrderRepository orderRepository;
-    private final ListingRepository listingRepository;
-    private final ApplicationEventPublisher events;
+    private final ListingInventory listingInventory;
     private final OrderMapper orderMapper;
     private final Clock clock;
     private final Duration paymentWindow;
 
 
-    public OrderService(OrderRepository orderRepository, ListingRepository listingRepository,
-                        ApplicationEventPublisher events, OrderMapper orderMapper, Clock clock,
+    public OrderService(OrderRepository orderRepository, ListingInventory listingInventory,
+                        OrderMapper orderMapper, Clock clock,
                         @Value("${gamix.orders.payment-window:PT15M}") Duration paymentWindow) {
         this.orderRepository = orderRepository;
-        this.listingRepository = listingRepository;
-        this.events = events;
+        this.listingInventory = listingInventory;
         this.orderMapper = orderMapper;
         this.clock = clock;
         this.paymentWindow = paymentWindow;
@@ -47,18 +42,12 @@ public class OrderService {
     public OrderResponse buyNow(UUID buyerId, Long listingId, Long quantity) {
         Instant now = clock.instant();
 
-        Listing listing = getAndValidateListing(listingId, buyerId);
-        ListingOrderItemSnapshot listingOrderItemSnapshot = snapshotOf(listing);
-
-        UUID reservationId = UUID.randomUUID();
-
-        listing.reserveStock(reservationId, quantity, now);
-
-        events.publishEvent(new ListingInventoryChangedEvent(listing.getId(), listing.getQuantityInStock(), listing.getInventoryStatus()));
+        ListingReservation reservation = listingInventory.reserve(listingId, quantity, now);
+        ListingOrderItemSnapshot listingOrderItemSnapshot = mapToSnapshot(reservation);
 
         Instant expiresAt = now.plus(paymentWindow);
 
-        PendingOrderDetails orderDetails = new PendingOrderDetails(buyerId, reservationId,
+        PendingOrderDetails orderDetails = new PendingOrderDetails(buyerId, reservation.reservationId(),
                 platformFee, now, expiresAt);
 
         Order order = Order.createPendingOrder(orderDetails, listingOrderItemSnapshot, quantity);
@@ -67,6 +56,7 @@ public class OrderService {
 
         return orderMapper.toResponse(savedOrder);
     }
+
 
     //    begin payment of a reserved order
     @Transactional
@@ -156,11 +146,8 @@ public class OrderService {
         Order order = orderRepository.findById(orderId)
                 .orElseThrow(() -> new OrderNotFoundException("Order hasn't been found"));
 
-        Listing listing = listingRepository.findByIdForUpdate(order.getOrderItem().getListingId())
-                .orElseThrow(() -> new ListingNotFoundException("The listing hasn't been found"));
-
         order.markPaid(capturedAt);
-        listing.consumeReservation(order.getReservationId(), capturedAt);
+        listingInventory.consume(order.getOrderItem().getListingId(), order.getReservationId(), capturedAt);
     }
 
     //    marks an order payment as failed - event handler method
@@ -178,12 +165,10 @@ public class OrderService {
         Order order = orderRepository.findById(orderId)
                 .orElseThrow(() -> new OrderNotFoundException("The specified order hasn't been found"));
 
-        OrderItem item = order.getOrderItem();
         Instant now = clock.instant();
 
-        lockAndPublishReleasedStockEvent(order, item, now);
-
         order.cancelByBuyer(buyerId, now);
+        listingInventory.release(order.getOrderItem().getListingId(), order.getReservationId(), now);
     }
 
     //    OrderExpirationJob.java METHODS
@@ -199,9 +184,7 @@ public class OrderService {
             return;
         }
 
-        OrderItem item = order.getOrderItem();
-
-        lockAndPublishReleasedStockEvent(order, item, now);
+        listingInventory.release(order.getOrderItem().getListingId(), order.getReservationId(), now);
 
         order.markExpired(now);
     }
@@ -215,42 +198,12 @@ public class OrderService {
                 .toList();
     }
 
-    public ListingOrderItemSnapshot snapshotOf(Listing listing) {
-        return new ListingOrderItemSnapshot(
-                listing.getId(), listing.getTitle(),
-                listing.getSeller().getId(), listing.getSeller().getUsername(),
-                listing.getProduct().getId(), listing.getProduct().getName(),
-                listing.getCategory().getId(), listing.getCategory().getName(),
-                listing.getPlatform().getId(), listing.getPlatform().getName(),
-                listing.getRegion().getId(), listing.getRegion().getName(), listing.getPrice());
-    }
-
-//  HELPER METHODS
-
-    //    For buyNow() methods :
-//    validates listing if available to buynow()
-    private Listing getAndValidateListing(Long listingId, UUID buyerId) {
-        Listing listing = this.listingRepository.findByIdForUpdate(listingId)
-                .orElseThrow(() -> new ListingNotFoundException("Listing is not found"));
-
-        if (listing.getStatus() != ListingStatus.ACTIVE) {
-            throw new ListingUnavailableException("Listing is not active for purchase");
-        }
-
-        if (buyerId.equals(listing.getSeller().getId())) {
-            throw new SelfPurchaseNotAllowedException("Owner of listing cannot purchase the item");
-        }
-
-        return listing;
-    }
-
-    private void lockAndPublishReleasedStockEvent(Order order, OrderItem item, Instant now) {
-        Listing listing = listingRepository.findByIdForUpdate(item.getListingId())
-                .orElseThrow(() -> new ListingNotFoundException("The specified listing hasn't been found"));
-
-        listing.releaseStock(order.getReservationId(), now);
-
-        events.publishEvent(new ListingInventoryChangedEvent(listing.getId(), listing.getQuantityInStock(), listing.getInventoryStatus()));
+    private ListingOrderItemSnapshot mapToSnapshot(ListingReservation reservation) {
+        return new ListingOrderItemSnapshot(reservation.listingId(), reservation.title(),
+                reservation.sellerId(), reservation.sellerName(), reservation.productId(),
+                reservation.productName(), reservation.categoryId(), reservation.categoryName(),
+                reservation.platformId(), reservation.platformName(), reservation.regionId(),
+                reservation.regionName(), reservation.unitPrice());
     }
 
 }

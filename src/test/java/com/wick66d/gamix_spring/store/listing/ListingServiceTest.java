@@ -1,15 +1,10 @@
 package com.wick66d.gamix_spring.store.listing;
 
-import com.wick66d.gamix_spring.events.ListingPublishedEvent;
-import com.wick66d.gamix_spring.events.ListingUnpublishedEvent;
-import com.wick66d.gamix_spring.events.ListingUpdatedEvent;
-import com.wick66d.gamix_spring.events.UnpublishReason;
 import com.wick66d.gamix_spring.exception.*;
-import com.wick66d.gamix_spring.global_enums.ListingStatus;
-import com.wick66d.gamix_spring.global_enums.PauseSource;
+import com.wick66d.gamix_spring.identity.UserDirectory;
 import com.wick66d.gamix_spring.identity.entities.User;
-import com.wick66d.gamix_spring.identity.repository.UserRepository;
 import com.wick66d.gamix_spring.seller.SellerEligibility;
+import com.wick66d.gamix_spring.store.*;
 import com.wick66d.gamix_spring.store.category.CategoryRepository;
 import com.wick66d.gamix_spring.store.category.entities.Category;
 import com.wick66d.gamix_spring.store.listing.dtos.CreateListingDTO;
@@ -70,7 +65,7 @@ class ListingServiceTest {
     @Mock
     private RegionRepository regionRepository;
     @Mock
-    private UserRepository userRepository;
+    private UserDirectory userDirectory;
     @Mock
     private ListingModerationActionRepository moderationActionRepository;
     @Mock
@@ -97,7 +92,7 @@ class ListingServiceTest {
                 regionRepository,
                 productRepository,
                 categoryRepository,
-                userRepository,
+                userDirectory,
                 moderationActionRepository,
                 sellerEligibility,
                 new ListingTextNormalizer(),
@@ -570,7 +565,7 @@ class ListingServiceTest {
         }
 
         private void stubCatalog() {
-            when(userRepository.getReferenceById(SELLER_ID)).thenReturn(seller);
+            when(userDirectory.referenceTo(SELLER_ID)).thenReturn(seller);
             when(productRepository.findById(PRODUCT_ID)).thenReturn(Optional.of(product));
             when(categoryRepository.findByIdAndProduct_Id(CATEGORY_ID, PRODUCT_ID)).thenReturn(Optional.of(category));
             when(platformRepository.findByIdAndProduct_Id(PLATFORM_ID, PRODUCT_ID)).thenReturn(Optional.of(platform));

@@ -1,8 +1,7 @@
 package com.wick66d.gamix_spring.payment;
 
 import com.wick66d.gamix_spring.exception.InvalidPaymentTransitionException;
-import com.wick66d.gamix_spring.global_enums.Currency;
-import com.wick66d.gamix_spring.global_enums.PaymentStatus;
+import com.wick66d.gamix_spring.shared.Currency;
 import org.junit.jupiter.api.Test;
 
 import java.math.BigDecimal;

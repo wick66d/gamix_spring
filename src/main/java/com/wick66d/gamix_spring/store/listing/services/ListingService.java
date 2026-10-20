@@ -1,15 +1,10 @@
 package com.wick66d.gamix_spring.store.listing.services;
 
-import com.wick66d.gamix_spring.events.ListingPublishedEvent;
-import com.wick66d.gamix_spring.events.ListingUnpublishedEvent;
-import com.wick66d.gamix_spring.events.UnpublishReason;
 import com.wick66d.gamix_spring.exception.*;
-import com.wick66d.gamix_spring.global_enums.DeleteSource;
-import com.wick66d.gamix_spring.global_enums.ListingStatus;
-import com.wick66d.gamix_spring.global_enums.PauseSource;
+import com.wick66d.gamix_spring.identity.UserDirectory;
 import com.wick66d.gamix_spring.identity.entities.User;
-import com.wick66d.gamix_spring.identity.repository.UserRepository;
 import com.wick66d.gamix_spring.seller.SellerEligibility;
+import com.wick66d.gamix_spring.store.*;
 import com.wick66d.gamix_spring.store.category.CategoryRepository;
 import com.wick66d.gamix_spring.store.category.entities.Category;
 import com.wick66d.gamix_spring.store.listing.ListingTextNormalizer;
@@ -57,7 +52,7 @@ public class ListingService {
     private final CategoryRepository categoryRepository;
     private final PlatformRepository platformRepository;
     private final RegionRepository regionRepository;
-    private final UserRepository userRepository;
+    private final UserDirectory userDirectory;
     private final ListingModerationActionRepository moderationActionRepository;
     private final SellerEligibility sellerEligibility;
     private final ListingTextNormalizer textNormalizer;
@@ -68,13 +63,13 @@ public class ListingService {
     private static final String OFFER_FINGERPRINT_CONSTRAINT = "uq_listing_offer_fingerprint_not_deleted";
 
     public ListingService(ListingRepository listingRepository, PlatformRepository platformRepository, RegionRepository regionRepository,
-                          ProductRepository productRepository, CategoryRepository categoryRepository, UserRepository userRepository, ListingModerationActionRepository moderationActionRepository, SellerEligibility sellerEligibility, ListingTextNormalizer textNormalizer, StoreEventMapper eventMapper, ApplicationEventPublisher events, Clock clock, StoreMapper storeMapper) {
+                          ProductRepository productRepository, CategoryRepository categoryRepository, UserDirectory userDirectory, ListingModerationActionRepository moderationActionRepository, SellerEligibility sellerEligibility, ListingTextNormalizer textNormalizer, StoreEventMapper eventMapper, ApplicationEventPublisher events, Clock clock, StoreMapper storeMapper) {
         this.listingRepository = listingRepository;
         this.platformRepository = platformRepository;
         this.regionRepository = regionRepository;
         this.productRepository = productRepository;
         this.categoryRepository = categoryRepository;
-        this.userRepository = userRepository;
+        this.userDirectory = userDirectory;
         this.moderationActionRepository = moderationActionRepository;
         this.sellerEligibility = sellerEligibility;
         this.textNormalizer = textNormalizer;
@@ -91,7 +86,7 @@ public class ListingService {
         Instant now = clock.instant();
         sellerEligibility.requireVerifiedSeller(sellerId);
 
-        User seller = userRepository.getReferenceById(sellerId);
+        User seller = userDirectory.referenceTo(sellerId);
 
         Product product = getProduct(dto.productId());
         Category category = getCategory(dto.categoryId(), product.getId());

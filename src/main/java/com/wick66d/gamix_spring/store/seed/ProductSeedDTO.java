@@ -1,6 +1,6 @@
 package com.wick66d.gamix_spring.store.seed;
 
-import com.wick66d.gamix_spring.global_enums.MarketType;
+import com.wick66d.gamix_spring.store.MarketType;
 import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;
 import lombok.Getter;

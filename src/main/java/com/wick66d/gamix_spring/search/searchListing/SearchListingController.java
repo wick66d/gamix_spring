@@ -1,6 +1,6 @@
 package com.wick66d.gamix_spring.search.searchListing;
 
-import com.wick66d.gamix_spring.global_enums.MarketType;
+import com.wick66d.gamix_spring.store.MarketType;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.http.ResponseEntity;
@@ -25,18 +25,18 @@ public class SearchListingController {
                                               @RequestParam(required = false) List<Long> regions,
                                               @RequestParam(required = false) List<Long> platforms,
                                               @RequestParam(required = false) String searchTerm,
-                                              Pageable pageable){
+                                              Pageable pageable) {
         return this.searchListingService.getListings(marketType, productId, categoryId, regions, platforms, searchTerm, pageable);
     }
 
     @GetMapping("/listing/{listingId}")
-    public SearchListingDTO getListingById(@PathVariable Long listingId){
+    public SearchListingDTO getListingById(@PathVariable Long listingId) {
         return this.searchListingService.getListingById(listingId);
     }
 
     @GetMapping("/{sellerId}/{currentListingId}/more-listings")
     public ResponseEntity<List<SearchListingDTO>> getMoreListingsFromSeller(@PathVariable UUID sellerId,
-                                                                            @PathVariable Long currentListingId){
+                                                                            @PathVariable Long currentListingId) {
         return ResponseEntity.ok(this.searchListingService.getMoreListingsFromSeller(sellerId, currentListingId));
     }
 }

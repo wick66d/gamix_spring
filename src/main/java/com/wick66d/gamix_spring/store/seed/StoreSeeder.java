@@ -1,8 +1,7 @@
 package com.wick66d.gamix_spring.store.seed;
 
-import com.wick66d.gamix_spring.global_enums.Role;
+import com.wick66d.gamix_spring.identity.UserDirectory;
 import com.wick66d.gamix_spring.identity.entities.User;
-import com.wick66d.gamix_spring.identity.repository.UserRepository;
 import com.wick66d.gamix_spring.seller.SellerProfile;
 import com.wick66d.gamix_spring.seller.SellerProfileRepository;
 import com.wick66d.gamix_spring.store.category.entities.Category;
@@ -47,18 +46,18 @@ public class StoreSeeder implements CommandLineRunner {
     private final RegionRepository regionRepository;
     private final ObjectMapper objectMapper;
     private final ListingRepository listingRepository;
-    private final UserRepository userRepository;
+    private final UserDirectory userDirectory;
     private final SellerProfileRepository sellerProfileRepository;
     private final Clock clock;
     private final ListingTextNormalizer textNormalizer;
 
-    public StoreSeeder(ProductRepository productRepository, PlatformRepository platformRepository, RegionRepository regionRepository, ObjectMapper objectMapper, ListingRepository listingRepository, UserRepository userRepository, SellerProfileRepository sellerProfileRepository, Clock clock, ListingTextNormalizer textNormalizer) {
+    public StoreSeeder(ProductRepository productRepository, PlatformRepository platformRepository, RegionRepository regionRepository, ObjectMapper objectMapper, ListingRepository listingRepository, UserDirectory userDirectory, SellerProfileRepository sellerProfileRepository, Clock clock, ListingTextNormalizer textNormalizer) {
         this.productRepository = productRepository;
         this.platformRepository = platformRepository;
         this.regionRepository = regionRepository;
         this.objectMapper = objectMapper;
         this.listingRepository = listingRepository;
-        this.userRepository = userRepository;
+        this.userDirectory = userDirectory;
         this.sellerProfileRepository = sellerProfileRepository;
         this.clock = clock;
         this.textNormalizer = textNormalizer;
@@ -99,7 +98,7 @@ public class StoreSeeder implements CommandLineRunner {
         Map<Role, List<User>> saved = new EnumMap<>(Role.class);
         for (UserSeedDTO seed : seeds) {
             User user = new User(seed.getId(), seed.getEmail(), seed.getUsername());
-            User savedUser = userRepository.save(user);
+            User savedUser = userDirectory.register(seed.getId(), seed.getEmail(), seed.getUsername());
             saved.computeIfAbsent(seed.getRole(), key -> new ArrayList<User>()).add(savedUser);
         }
 

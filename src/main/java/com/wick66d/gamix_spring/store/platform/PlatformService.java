@@ -1,11 +1,11 @@
 package com.wick66d.gamix_spring.store.platform;
 
-import com.wick66d.gamix_spring.events.PlatformCreatedEvent;
-import com.wick66d.gamix_spring.events.PlatformDeletedEvent;
-import com.wick66d.gamix_spring.events.PlatformUpdatedEvent;
 import com.wick66d.gamix_spring.exception.DuplicatePlatformException;
 import com.wick66d.gamix_spring.exception.PlatformNotSupportedException;
 import com.wick66d.gamix_spring.exception.ProductNotFoundException;
+import com.wick66d.gamix_spring.store.PlatformCreatedEvent;
+import com.wick66d.gamix_spring.store.PlatformDeletedEvent;
+import com.wick66d.gamix_spring.store.PlatformUpdatedEvent;
 import com.wick66d.gamix_spring.store.mapper.StoreEventMapper;
 import com.wick66d.gamix_spring.store.mapper.StoreMapper;
 import com.wick66d.gamix_spring.store.product.ProductRepository;

@@ -1,6 +1,6 @@
 package com.wick66d.gamix_spring.store.category.entities;
 
-import com.wick66d.gamix_spring.global_enums.CategoryType;
+import com.wick66d.gamix_spring.store.CategoryType;
 import com.wick66d.gamix_spring.store.product.entities.Product;
 import jakarta.persistence.*;
 import lombok.AccessLevel;

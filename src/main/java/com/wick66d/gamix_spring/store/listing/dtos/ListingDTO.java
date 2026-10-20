@@ -1,6 +1,6 @@
 package com.wick66d.gamix_spring.store.listing.dtos;
 
-import com.wick66d.gamix_spring.global_enums.*;
+import com.wick66d.gamix_spring.store.*;
 
 import java.math.BigDecimal;
 import java.time.Instant;

@@ -5,7 +5,7 @@ import com.wick66d.gamix_spring.search.searchListing.SearchListing;
 import com.wick66d.gamix_spring.search.searchPlatform.SearchPlatform;
 import com.wick66d.gamix_spring.search.searchProduct.entity.SearchProduct;
 import com.wick66d.gamix_spring.search.searchRegion.SearchRegion;
-import com.wick66d.gamix_spring.store.*;
+import com.wick66d.gamix_spring.store.events.*;
 import org.mapstruct.*;
 
 @Mapper(componentModel = "spring", unmappedTargetPolicy = ReportingPolicy.ERROR)

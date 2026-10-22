@@ -1,8 +1,8 @@
 package com.wick66d.gamix_spring.store.product;
 
 import com.wick66d.gamix_spring.exception.ProductNotFoundException;
-import com.wick66d.gamix_spring.store.ProductCreatedEvent;
-import com.wick66d.gamix_spring.store.ProductDeletedEvent;
+import com.wick66d.gamix_spring.store.events.ProductCreatedEvent;
+import com.wick66d.gamix_spring.store.events.ProductDeletedEvent;
 import com.wick66d.gamix_spring.store.mapper.StoreEventMapper;
 import com.wick66d.gamix_spring.store.mapper.StoreMapper;
 import com.wick66d.gamix_spring.store.product.dtos.CreateProductDTO;

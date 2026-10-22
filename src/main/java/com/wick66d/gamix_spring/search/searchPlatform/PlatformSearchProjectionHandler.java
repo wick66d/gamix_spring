@@ -1,9 +1,9 @@
 package com.wick66d.gamix_spring.search.searchPlatform;
 
 import com.wick66d.gamix_spring.search.mappers.SearchEventMapper;
-import com.wick66d.gamix_spring.store.PlatformCreatedEvent;
-import com.wick66d.gamix_spring.store.PlatformDeletedEvent;
-import com.wick66d.gamix_spring.store.PlatformUpdatedEvent;
+import com.wick66d.gamix_spring.store.events.PlatformCreatedEvent;
+import com.wick66d.gamix_spring.store.events.PlatformDeletedEvent;
+import com.wick66d.gamix_spring.store.events.PlatformUpdatedEvent;
 import jakarta.transaction.Transactional;
 import org.springframework.context.event.EventListener;
 import org.springframework.stereotype.Component;

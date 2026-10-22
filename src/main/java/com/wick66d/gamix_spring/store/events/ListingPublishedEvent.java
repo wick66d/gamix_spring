@@ -1,4 +1,9 @@
-package com.wick66d.gamix_spring.store;
+package com.wick66d.gamix_spring.store.events;
+
+import com.wick66d.gamix_spring.store.InventoryStatus;
+import com.wick66d.gamix_spring.store.ListingStatus;
+import com.wick66d.gamix_spring.store.ListingType;
+import com.wick66d.gamix_spring.store.MarketType;
 
 import java.math.BigDecimal;
 import java.time.Instant;

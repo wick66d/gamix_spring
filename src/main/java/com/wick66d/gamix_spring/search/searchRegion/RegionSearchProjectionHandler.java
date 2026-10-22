@@ -1,9 +1,9 @@
 package com.wick66d.gamix_spring.search.searchRegion;
 
 import com.wick66d.gamix_spring.search.mappers.SearchEventMapper;
-import com.wick66d.gamix_spring.store.RegionCreatedEvent;
-import com.wick66d.gamix_spring.store.RegionDeletedEvent;
-import com.wick66d.gamix_spring.store.RegionUpdatedEvent;
+import com.wick66d.gamix_spring.store.events.RegionCreatedEvent;
+import com.wick66d.gamix_spring.store.events.RegionDeletedEvent;
+import com.wick66d.gamix_spring.store.events.RegionUpdatedEvent;
 import jakarta.transaction.Transactional;
 import org.springframework.context.event.EventListener;
 import org.springframework.stereotype.Component;

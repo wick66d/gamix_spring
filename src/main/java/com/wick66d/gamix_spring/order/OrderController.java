@@ -85,7 +85,7 @@ public class OrderController {
     @PostMapping("/{orderId}/delivery/confirm")
     public ResponseEntity<Void> confirmDelivery(@AuthenticationPrincipal Jwt jwt, @PathVariable UUID orderId) {
         UUID buyerId = UUID.fromString(jwt.getSubject());
-        orderService.confirmDelivery(orderId, buyerId);
+        orderService.completeOrder(orderId, buyerId);
         return ResponseEntity.noContent().build();
     }
 

@@ -177,7 +177,7 @@ public class PaymentWorkflowIntegrationTest {
 
         // Act 6: buyer confirms the next day
         testClock.setInstant(COMPLETION_TIME);
-        orderService.confirmDelivery(order.getId(), BUYER_ID);
+        orderService.completeOrder(order.getId(), BUYER_ID);
 
         order = reloadOrder(createdOrder.id());
         assertEquals(OrderStatus.COMPLETED, order.getOrderStatus());

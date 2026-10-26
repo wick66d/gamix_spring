@@ -50,6 +50,7 @@ public class Order {
     private Instant paidAt;
     private Instant deliveredAt;
     private Instant completedAt;
+    private Instant autoCompleteAt;
 
     public List<OrderStatusChange> getStatusHistory() {
         return List.copyOf(statusHistory);
@@ -67,7 +68,7 @@ public class Order {
                 throw new InvalidOrderDetailsException("Missing required details");
             }
 
-            if (snapshot.id() == null || snapshot.sellerId() == null || snapshot.unitPrice() == null) {
+            if (snapshot.id() == null || snapshot.sellerId() == null || snapshot.unitPrice() == null || snapshot.listingType() == null) {
                 throw new InvalidListingDetailsException("Missing required information from listing");
             }
 
@@ -202,23 +203,32 @@ public class Order {
         } else throw new InvalidOrderTransitionException("Only confirmed orders can be fulfilled");
     }
 
-    public void deliver(UUID sellerId, Instant deliveredAt) {
+    public void deliver(UUID sellerId, Instant deliveredAt, Instant autoCompleteAt) {
         if (!orderItem.getSellerId().equals(sellerId)) {
             throw new UnauthorizedException("Invalid seller");
         }
+        if (autoCompleteAt == null || autoCompleteAt.isBefore(deliveredAt)) {
+            throw new InvalidOrderDetailsException("Auto-complete deadline must not be before delivery");
+        }
+
         if (orderStatus == OrderStatus.IN_FULFILLMENT) {
             OrderStatus before = orderStatus;
 
             orderStatus = OrderStatus.DELIVERED;
             this.deliveredAt = deliveredAt;
+            this.autoCompleteAt = autoCompleteAt;
 
             statusHistory.add(new OrderStatusChange(this, before, orderStatus, OrderActorType.SELLER, sellerId,
                     null, deliveredAt));
-        } else throw new InvalidOrderTransitionException("Only confirmed orders can be delivered");
+        } else throw new InvalidOrderTransitionException("Only in-fulfillment orders can be delivered");
     }
 
 
-    public void complete(Instant completedAt) {
+    public void completeByBuyer(UUID buyerId, Instant completedAt) {
+        if (!this.buyerId.equals(buyerId)) {
+            throw new UnauthorizedException("Unauthorized buyer");
+        }
+
         if (orderStatus != OrderStatus.DELIVERED) {
             throw new InvalidOrderTransitionException("Only a delivered order can be completed");
         }
@@ -230,6 +240,25 @@ public class Order {
 
         statusHistory.add(new OrderStatusChange(this, before, orderStatus, OrderActorType.BUYER, buyerId,
                 null, completedAt));
+    }
+
+    public void autoComplete(Instant now) {
+        if (!canAutoCompleteAt(now)) {
+            throw new InvalidOrderTransitionException("Order cannot be auto-completed yet");
+        }
+
+        OrderStatus before = this.orderStatus;
+
+        orderStatus = OrderStatus.COMPLETED;
+        completedAt = now;
+
+        statusHistory.add(new OrderStatusChange(this, before, orderStatus, OrderActorType.SYSTEM,
+                null, "Buyer did not confirm before the deadline", now));
+    }
+
+    public boolean canAutoCompleteAt(Instant now) {
+        return orderStatus == OrderStatus.DELIVERED &&
+                autoCompleteAt != null && !autoCompleteAt.isAfter(now);
     }
 
     public boolean canExpireAt(Instant now) {

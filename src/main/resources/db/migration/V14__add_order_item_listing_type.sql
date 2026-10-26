@@ -4,7 +4,7 @@ ALTER TABLE order_item
 UPDATE order_item oi
 SET listing_type_snapshot = l.listing_type
 FROM listing l
-WHERE l.id = oi.listing_id
+WHERE l.id = oi.listing_id;
 
 ALTER TABLE order_item
     ALTER COLUMN listing_type_snapshot SET NOT NULL;

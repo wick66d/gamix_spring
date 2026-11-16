@@ -4,6 +4,7 @@ import com.wick66d.gamix_spring.exception.OrderNotFoundException;
 import com.wick66d.gamix_spring.exception.UnauthorizedException;
 import com.wick66d.gamix_spring.store.ListingInventory;
 import com.wick66d.gamix_spring.store.ListingReservation;
+import com.wick66d.gamix_spring.store.ListingType;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -25,16 +26,21 @@ public class OrderService {
     private final OrderMapper orderMapper;
     private final Clock clock;
     private final Duration paymentWindow;
+    private final Duration autoDeliveryWindow;
 
+    private final Duration inGameManualWindow;
 
     public OrderService(OrderRepository orderRepository, ListingInventory listingInventory,
                         OrderMapper orderMapper, Clock clock,
-                        @Value("${gamix.orders.payment-window:PT15M}") Duration paymentWindow) {
+                        @Value("${gamix.orders.payment-window:PT15M}") Duration paymentWindow, @Value("${gamix.orders.auto-complete-window.auto-delivery:24h}") Duration autoDeliveryWindow,
+                        @Value("${gamix.orders.auto-complete-window.manual-trade:72h}") Duration inGameManualWindow) {
         this.orderRepository = orderRepository;
         this.listingInventory = listingInventory;
         this.orderMapper = orderMapper;
         this.clock = clock;
         this.paymentWindow = paymentWindow;
+        this.autoDeliveryWindow = autoDeliveryWindow;
+        this.inGameManualWindow = inGameManualWindow;
     }
 
     //    reserve stock for a listing and create a pending order with an expiration of 15mins.
@@ -108,19 +114,30 @@ public class OrderService {
                 .orElseThrow(() -> new OrderNotFoundException("Order hasn't been found"));
         if (sellerId.equals(order.getOrderItem().getSellerId())) {
             Instant deliveredAt = clock.instant();
-            order.deliver(sellerId, deliveredAt);
+            Instant autoCompleteAt = deliveredAt.plus(autoCompleteWindow(order.getOrderItem().getListingTypeSnapshot()));
+            order.deliver(sellerId, deliveredAt, autoCompleteAt);
         } else throw new UnauthorizedException("Only seller can deliver order");
     }
 
     //  used to complete a delivered order
     @Transactional
-    public void confirmDelivery(UUID orderId, UUID buyerId) {
+    public void completeOrder(UUID orderId, UUID buyerId) {
         Order order = orderRepository.findById(orderId)
                 .orElseThrow(() -> new OrderNotFoundException("Order hasn't been found"));
-        if (buyerId.equals(order.getBuyerId())) {
-            Instant completedAt = clock.instant();
-            order.complete(completedAt);
-        } else throw new UnauthorizedException("Only the buyer can confirm the delivered order.");
+        order.completeByBuyer(buyerId, clock.instant());
+    }
+
+    @Transactional
+    public void autoComplete(UUID orderId) {
+        Order order = orderRepository.findById(orderId)
+                .orElseThrow(() -> new OrderNotFoundException("Order hasn't been found"));
+        Instant now = clock.instant();
+
+        if (!order.canAutoCompleteAt(now)) {
+            return;
+        }
+
+        order.autoComplete(now);
     }
 
     public Page<OrderResponse> getMyPurchases(UUID buyerId, Pageable pageable) {
@@ -190,6 +207,14 @@ public class OrderService {
     }
 
     //  Method to find expired orders and expire them.
+    public List<UUID> findAutoCompleteOrders() {
+        Instant now = clock.instant();
+        return this.orderRepository.findTop100ByOrderStatusAndAutoCompleteAtLessThanEqualOrderByAutoCompleteAtAsc(OrderStatus.DELIVERED, now)
+                .stream()
+                .map(Order::getId)
+                .toList();
+    }
+
     public List<UUID> findExpiredOrders() {
         Instant now = clock.instant();
         return this.orderRepository.findTop100ByOrderStatusAndExpiresAtLessThanEqualOrderByExpiresAtAsc(OrderStatus.PENDING_PAYMENT, now)
@@ -203,7 +228,14 @@ public class OrderService {
                 reservation.sellerId(), reservation.sellerName(), reservation.productId(),
                 reservation.productName(), reservation.categoryId(), reservation.categoryName(),
                 reservation.platformId(), reservation.platformName(), reservation.regionId(),
-                reservation.regionName(), reservation.unitPrice());
+                reservation.regionName(), reservation.listingType(), reservation.unitPrice());
+    }
+
+    private Duration autoCompleteWindow(ListingType listingType) {
+        return switch (listingType) {
+            case AUTODELIVERY -> autoDeliveryWindow;
+            case INGAMEMANUALTRADE -> inGameManualWindow;
+        };
     }
 
 }

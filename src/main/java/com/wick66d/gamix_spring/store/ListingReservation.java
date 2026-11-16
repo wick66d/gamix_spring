@@ -11,6 +11,7 @@ public record ListingReservation(
         Long categoryId, String categoryName,
         Long platformId, String platformName,
         Long regionId, String regionName,
+        ListingType listingType,
         BigDecimal unitPrice
 ) {
 

@@ -1,5 +1,6 @@
 package com.wick66d.gamix_spring.order;
 
+import com.wick66d.gamix_spring.store.ListingType;
 import jakarta.persistence.*;
 import lombok.Getter;
 
@@ -27,7 +28,8 @@ public class OrderItem {
     private String platformNameSnapshot;
     private Long regionId;
     private String regionNameSnapshot;
-
+    @Enumerated(EnumType.STRING)
+    private ListingType listingTypeSnapshot;
 
     private Long quantity;
     private BigDecimal unitPrice;
@@ -55,6 +57,7 @@ public class OrderItem {
         this.regionNameSnapshot = snapshot.regionName();
         this.categoryId = snapshot.categoryId();
         this.categoryNameSnapshot = snapshot.categoryName();
+        this.listingTypeSnapshot = snapshot.listingType();
 
         this.quantity = quantity;
         this.unitPrice = snapshot.unitPrice();
@@ -62,7 +65,6 @@ public class OrderItem {
     }
 
     protected OrderItem() {
-
     }
 
 //    product metadata snapshot?

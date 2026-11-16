@@ -69,8 +69,7 @@ class ListingInventoryService implements ListingInventory {
                 listing.getCategory().getId(), listing.getCategory().getName(),
                 listing.getPlatform().getId(), listing.getPlatform().getName(),
                 listing.getRegion().getId(), listing.getRegion().getName(),
-                listing.getPrice()
-
+                listing.getListingType(), listing.getPrice()
         );
     }
 }

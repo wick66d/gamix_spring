@@ -34,6 +34,10 @@ management:
 gamix:
   orders:
     payment-window: 15m
+    auto-complete-scan-ms: 60000
+    auto-complete-window:
+      auto-delivery: 24h
+      manual-trade: 72h
   payments:
     timeout: 30m
   store:

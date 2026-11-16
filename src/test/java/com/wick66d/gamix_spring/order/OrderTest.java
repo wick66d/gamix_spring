@@ -1,11 +1,14 @@
 package com.wick66d.gamix_spring.order;
 
 import com.wick66d.gamix_spring.exception.InvalidOrderTransitionException;
+import com.wick66d.gamix_spring.exception.UnauthorizedException;
 import com.wick66d.gamix_spring.store.listing.ListingFixtures;
 import org.junit.jupiter.api.Test;
 
+import java.time.Duration;
 import java.time.Instant;
 import java.util.List;
+import java.util.UUID;
 
 import static com.wick66d.gamix_spring.order.OrderFixtures.*;
 import static org.junit.jupiter.api.Assertions.*;
@@ -61,17 +64,18 @@ public class OrderTest {
         Order order = OrderFixtures.inFulfillmentOrder(ListingFixtures.SELLER_ID, OrderFixtures.confirmedOrder(OrderFixtures.processingOrder(pendingOrder())));
         Instant deliveredAt = LATER.plusSeconds(20);
 
-        order.deliver(ListingFixtures.SELLER_ID, deliveredAt);
+        order.deliver(ListingFixtures.SELLER_ID, deliveredAt, deliveredAt.plus(Duration.ofHours(24)));
 
         assertEquals(OrderStatus.DELIVERED, order.getOrderStatus());
         assertEquals(deliveredAt, order.getDeliveredAt());
+        assertEquals(deliveredAt.plus(Duration.ofHours(24)), order.getAutoCompleteAt());
     }
 
     @Test
     void notInProgressOrderCannotBeDelivered() {
         Order order = OrderFixtures.confirmedOrder(OrderFixtures.processingOrder(pendingOrder()));
 
-        assertThrows(InvalidOrderTransitionException.class, () -> order.deliver(ListingFixtures.SELLER_ID, CURRENT));
+        assertThrows(InvalidOrderTransitionException.class, () -> order.deliver(ListingFixtures.SELLER_ID, CURRENT, AUTO_COMPLETE_AT));
     }
 
     @Test
@@ -79,7 +83,7 @@ public class OrderTest {
         Order order = OrderFixtures.deliveredOrder(ListingFixtures.SELLER_ID, OrderFixtures.inFulfillmentOrder(ListingFixtures.SELLER_ID, OrderFixtures.confirmedOrder(OrderFixtures.processingOrder(pendingOrder()))));
         Instant completedAt = LATER.plusSeconds(20);
 
-        order.complete(completedAt);
+        order.completeByBuyer(BUYER_ID, completedAt);
 
 
         assertEquals(OrderStatus.COMPLETED, order.getOrderStatus());
@@ -87,10 +91,48 @@ public class OrderTest {
     }
 
     @Test
+    void deliveredOrderCannotAutoCompleteBeforeDeadline() {
+        Order order = OrderFixtures.deliveredOrder(ListingFixtures.SELLER_ID, OrderFixtures.inFulfillmentOrder(ListingFixtures.SELLER_ID, OrderFixtures.confirmedOrder(OrderFixtures.processingOrder(pendingOrder()))));
+
+        assertThrows(InvalidOrderTransitionException.class, () -> order.autoComplete(AUTO_COMPLETE_AT.minusSeconds(1)));
+
+        assertEquals(OrderStatus.DELIVERED, order.getOrderStatus());
+        assertNull(order.getCompletedAt());
+    }
+
+    @Test
+    void deliveredOrderAutoCompletesExactlyAtDeadline() {
+        Order order = OrderFixtures.deliveredOrder(ListingFixtures.SELLER_ID, OrderFixtures.inFulfillmentOrder(ListingFixtures.SELLER_ID, OrderFixtures.confirmedOrder(OrderFixtures.processingOrder(pendingOrder()))));
+
+        order.autoComplete(AUTO_COMPLETE_AT);
+
+        assertEquals(OrderStatus.COMPLETED, order.getOrderStatus());
+        assertEquals(AUTO_COMPLETE_AT, order.getCompletedAt());
+
+        OrderStatusChange change = lastChange(order);
+        assertEquals(OrderStatus.DELIVERED, change.getFromStatus());
+        assertEquals(OrderStatus.COMPLETED, change.getToStatus());
+        assertEquals(OrderActorType.SYSTEM, change.getActorType());
+        assertNull(change.getActorId());
+
+    }
+
+    @Test
+    void otherBuyerCannotCompleteDeliveredOrder() {
+        Order order = deliveredOrder(SELLER_ID, inFulfillmentOrder(SELLER_ID, confirmedOrder(processingOrder(pendingOrder()))));
+        UUID otherBuyer = UUID.randomUUID();
+
+        assertThrows(UnauthorizedException.class, () -> order.completeByBuyer(otherBuyer, LATER));
+
+        assertEquals(OrderStatus.DELIVERED, order.getOrderStatus());
+        assertNull(order.getCompletedAt());
+    }
+
+    @Test
     void notDeliveredOrderCannotBeCompleted() {
         Order order = OrderFixtures.inFulfillmentOrder(ListingFixtures.SELLER_ID, OrderFixtures.confirmedOrder(OrderFixtures.processingOrder(pendingOrder())));
 
-        assertThrows(InvalidOrderTransitionException.class, () -> order.complete(LATER.plusSeconds(500)));
+        assertThrows(InvalidOrderTransitionException.class, () -> order.completeByBuyer(BUYER_ID, LATER.plusSeconds(500)));
     }
 
     private static OrderStatusChange lastChange(Order order) {

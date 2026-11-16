@@ -5,6 +5,7 @@ import com.wick66d.gamix_spring.exception.ListingUnavailableException;
 import com.wick66d.gamix_spring.exception.SelfPurchaseNotAllowedException;
 import com.wick66d.gamix_spring.exception.UnauthorizedException;
 import com.wick66d.gamix_spring.store.ListingInventory;
+import com.wick66d.gamix_spring.store.ListingType;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.ArgumentCaptor;
@@ -36,11 +37,14 @@ public class OrderServiceTest {
     private OrderRepository orderRepository;
     @Mock
     private ListingInventory listingInventory;
+    private final Duration autoDeliveryWindow = Duration.ofHours(24);
+
+    private final Duration inGameManualWindow = Duration.ofHours(72);
     private final OrderMapper orderMapper = new OrderMapperImpl();
 
     private OrderService serviceAt(Instant now) {
         return new OrderService(orderRepository, listingInventory, orderMapper,
-                Clock.fixed(now, ZoneOffset.UTC), PAYMENT_WINDOW);
+                Clock.fixed(now, ZoneOffset.UTC), PAYMENT_WINDOW, autoDeliveryWindow, inGameManualWindow);
     }
 
     @Test
@@ -123,6 +127,41 @@ public class OrderServiceTest {
         verifyNoInteractions(listingInventory);
     }
 
+    @Test
+    void deliverOrderSetsAutoDeliveryDeadline() {
+        Order order = inFulfillmentOrder(SELLER_ID, confirmedOrder(processingOrder(pendingOrder(ListingType.AUTODELIVERY))));
+        when(orderRepository.findById(ORDER_ID)).thenReturn(Optional.of(order));
+
+        serviceAt(NOW).deliverOrder(ORDER_ID, SELLER_ID);
+
+        assertEquals(OrderStatus.DELIVERED, order.getOrderStatus());
+        assertEquals(NOW, order.getDeliveredAt());
+        assertEquals(NOW.plus(autoDeliveryWindow), order.getAutoCompleteAt());
+    }
+
+    @Test
+    void deliverOrderSetsManualTradeDeadline() {
+        Order order = inFulfillmentOrder(SELLER_ID, confirmedOrder(processingOrder(pendingOrder(ListingType.INGAMEMANUALTRADE))));
+        when(orderRepository.findById(ORDER_ID)).thenReturn(Optional.of(order));
+
+        serviceAt(NOW).deliverOrder(ORDER_ID, SELLER_ID);
+
+        assertEquals(NOW.plus(inGameManualWindow), order.getAutoCompleteAt());
+    }
+
+    @Test
+    void autoCompleteSkipsOrderTheBuyerAlreadyCompleted() {
+        Order order = deliveredOrder(SELLER_ID, inFulfillmentOrder(SELLER_ID, confirmedOrder(processingOrder(pendingOrder()))));
+        order.completeByBuyer(BUYER_ID, LATER);
+        when(orderRepository.findById(ORDER_ID)).thenReturn(Optional.of(order));
+
+        assertDoesNotThrow(() -> serviceAt(AUTO_COMPLETE_AT.plusSeconds(60)).autoComplete(ORDER_ID));
+
+        assertEquals(OrderStatus.COMPLETED, order.getOrderStatus());
+        assertEquals(LATER, order.getCompletedAt());
+        assertEquals(OrderActorType.BUYER, order.getStatusHistory().getLast().getActorType());
+    }
+
     // Expiry
 
     @Test
@@ -197,26 +236,26 @@ public class OrderServiceTest {
     // Buyer confirmation
 
     @Test
-    void buyerCanCompleteOrder() {
+    void buyerCanCompleteByBuyerOrder() {
         Instant confirmedAt = LATER.plusSeconds(60);
         Order order = deliveredOrder(SELLER_ID,
                 inFulfillmentOrder(SELLER_ID, confirmedOrder(processingOrder(pendingOrder()))));
         when(orderRepository.findById(ORDER_ID)).thenReturn(Optional.of(order));
 
-        serviceAt(confirmedAt).confirmDelivery(ORDER_ID, BUYER_ID);
+        serviceAt(confirmedAt).completeOrder(ORDER_ID, BUYER_ID);
 
         assertEquals(OrderStatus.COMPLETED, order.getOrderStatus());
         assertEquals(confirmedAt, order.getCompletedAt());
     }
 
     @Test
-    void otherBuyerCannotCompleteOrder() {
+    void otherBuyerCannotCompleteByBuyerOrder() {
         UUID otherBuyer = UUID.randomUUID();
         Order order = deliveredOrder(SELLER_ID,
                 inFulfillmentOrder(SELLER_ID, confirmedOrder(processingOrder(pendingOrder()))));
         when(orderRepository.findById(ORDER_ID)).thenReturn(Optional.of(order));
 
-        assertThrows(UnauthorizedException.class, () -> serviceAt(NOW).confirmDelivery(ORDER_ID, otherBuyer));
+        assertThrows(UnauthorizedException.class, () -> serviceAt(NOW).completeOrder(ORDER_ID, otherBuyer));
 
         assertEquals(OrderStatus.DELIVERED, order.getOrderStatus());
         assertNull(order.getCompletedAt());

@@ -14,7 +14,7 @@ public class OrderAutocompleteJob {
     private final OrderService orderService;
 
     @Scheduled(fixedDelayString = "${gamix.orders.auto-complete-scan-ms:60000}")
-    public void autoCompleteAutoDeliveryTypes() {
+    public void autoComplete() {
         for (UUID id : orderService.findAutoCompleteOrders()) {
             try {
                 orderService.autoComplete(id);

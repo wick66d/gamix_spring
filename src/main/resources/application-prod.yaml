@@ -20,3 +20,6 @@ gamix:
   search:
     startup-sync:
       enabled: false
+  delivery:
+    encryption-key: ${GAMIX_DELIVERY_ENCRYPTION_KEY}
+    fingerprint-key: ${GAMIX_DELIVERY_FINGERPRINT_KEY}

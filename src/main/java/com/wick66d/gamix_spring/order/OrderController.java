@@ -3,6 +3,7 @@ package com.wick66d.gamix_spring.order;
 import jakarta.validation.Valid;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
+import org.springframework.http.CacheControl;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.oauth2.jwt.Jwt;
@@ -31,6 +32,14 @@ public class OrderController {
         UUID sellerId = UUID.fromString(jwt.getSubject());
 
         return orderService.getSellerOrder(orderId, sellerId);
+    }
+
+    @PostMapping("/{orderId}/delivery")
+    public ResponseEntity<DeliveryCodeResponse> revealDelivery(@AuthenticationPrincipal Jwt jwt, @PathVariable UUID orderId) {
+        UUID buyerId = UUID.fromString(jwt.getSubject());
+        DeliveryCodeResponse response = orderService.revealDelivery(orderId, buyerId);
+
+        return ResponseEntity.ok().cacheControl(CacheControl.noStore()).body(response);
     }
 
     @GetMapping("/my-purchases")

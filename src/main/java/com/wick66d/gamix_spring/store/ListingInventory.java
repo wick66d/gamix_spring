@@ -9,5 +9,8 @@ public interface ListingInventory {
     void release(Long listingId, UUID reservationId, Instant now);
 
     void consume(Long listingId, UUID reservationId, Instant now);
+
+    boolean isPayable(Long listingId);
+
 }
 

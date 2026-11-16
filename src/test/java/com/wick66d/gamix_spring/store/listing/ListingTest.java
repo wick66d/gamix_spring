@@ -1,5 +1,6 @@
 package com.wick66d.gamix_spring.store.listing;
 
+import com.wick66d.gamix_spring.exception.InvalidListingDetailsException;
 import com.wick66d.gamix_spring.exception.InvalidListingTransitionException;
 import com.wick66d.gamix_spring.exception.InvalidPurchaseQuantityException;
 import com.wick66d.gamix_spring.store.*;
@@ -59,14 +60,17 @@ public class ListingTest {
 
         @Test
         void isSoldOutWhenStockIsZero() {
-            Listing listing = ListingFixtures.activeListing(0L, ListingFixtures.PRICE);
+            Listing listing = ListingFixtures.activeListing(1L, ListingFixtures.PRICE);
 
+            listing.reserveStock(UUID.randomUUID(), 1L, NOW);
+
+            assertEquals(0, listing.getQuantityInStock());
             assertEquals(InventoryStatus.SOLD_OUT, listing.getInventoryStatus());
         }
 
         @Test
         void rejectsNonPositivePrice() {
-            assertThrows(IllegalArgumentException.class,
+            assertThrows(InvalidListingDetailsException.class,
                     () -> ListingFixtures.activeListing(ListingFixtures.STOCK, BigDecimal.ZERO));
         }
 
@@ -649,7 +653,7 @@ public class ListingTest {
         void cannotConsumeUnknownReservation() {
             Listing listing = ListingFixtures.activeListing();
 
-            assertThrows(IllegalStateException.class, () ->
+            assertThrows(InvalidListingTransitionException.class, () ->
                     listing.consumeReservation(UUID.randomUUID(), NOW));
         }
     }

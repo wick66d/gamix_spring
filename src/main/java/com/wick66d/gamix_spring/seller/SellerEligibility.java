@@ -4,4 +4,6 @@ import java.util.UUID;
 
 public interface SellerEligibility {
     void requireVerifiedSeller(UUID sellerId);
+
+    boolean canSell(UUID sellerId);
 }

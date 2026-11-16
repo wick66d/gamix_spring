@@ -12,10 +12,14 @@ import java.util.UUID;
 
 @Repository
 public interface OrderRepository extends JpaRepository<Order, UUID> {
+    List<Order> findByOrderStatusAndOrderItem_ListingId(OrderStatus orderStatus, Long listingId);
+
     //    Checking for mypurchases for buyer
     Optional<Order> findByIdAndBuyerId(UUID orderId, UUID buyerId);
 
     Optional<Order> findByOrderItem_SellerIdAndId(UUID sellerId, UUID id);
+
+    Optional<Order> findByReservationId(UUID reservationId);
 
     Page<Order> findByBuyerIdOrderByCreatedAtDesc(UUID buyerId, Pageable pageable);
 

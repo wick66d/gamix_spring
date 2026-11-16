@@ -25,7 +25,22 @@ public interface ListingRepository extends JpaRepository<Listing, Long> {
 
     Optional<Listing> findByIdAndSeller_Id(Long id, UUID sellerId);
 
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    @Query("""
+            select l from Listing l where l.id = :id and l.seller.id = :sellerId
+            """)
+    Optional<Listing> findByIdAndSellerIdForUpdate(@Param("id") Long id, @Param("sellerId") UUID sellerId);
+
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    @Query("""
+            select l from Listing l where l.seller.id = :sellerId and l.status = :status
+                        order by l.id
+            """)
+    List<Listing> findAllBySellerIdAndStatusForUpdate(@Param("sellerId") UUID sellerId, @Param("status") ListingStatus status);
+
     List<Listing> findAllByStatus(ListingStatus status);
+
+    boolean existsByIdAndSeller_Id(Long listingId, UUID sellerId);
 
     //    duplicate checker
     boolean existsBySeller_IdAndProduct_IdAndCategory_IdAndPlatform_IdAndRegion_IdAndTitleKeyAndStatusNot(

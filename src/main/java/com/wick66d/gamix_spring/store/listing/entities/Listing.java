@@ -1,5 +1,6 @@
 package com.wick66d.gamix_spring.store.listing.entities;
 
+import com.wick66d.gamix_spring.exception.InvalidListingDetailsException;
 import com.wick66d.gamix_spring.exception.InvalidListingTransitionException;
 import com.wick66d.gamix_spring.exception.InvalidPurchaseQuantityException;
 import com.wick66d.gamix_spring.identity.entities.User;
@@ -132,20 +133,23 @@ public class Listing {
                                       Instant now) {
 
         if (details.price() == null || details.price().signum() <= 0) {
-            throw new IllegalArgumentException("Price must be positive");
+            throw new InvalidListingDetailsException("Price must be positive");
         }
 
-        if (details.quantityInStock() < 0) {
-            throw new IllegalArgumentException("Stock cannot be negative");
+        if (details.listingType() == ListingType.AUTODELIVERY) {
+            if (details.quantityInStock() != null) {
+                throw new InvalidListingDetailsException("Auto-delivery stock comes from uploaded codes");
+            }
+        } else if (details.quantityInStock() == null || details.quantityInStock() < 1) {
+            throw new InvalidListingDetailsException("Quantity must be at least 1");
         }
-
 
         Listing listing = new Listing();
         listing.title = details.title();
         listing.titleKey = details.titleKey();
         listing.description = details.description();
         listing.price = details.price();
-        listing.quantityInStock = details.quantityInStock();
+        listing.quantityInStock = details.listingType() == ListingType.AUTODELIVERY ? 0L : details.quantityInStock();
         listing.listingType = details.listingType();
 
         listing.seller = seller;
@@ -157,12 +161,24 @@ public class Listing {
         listing.marketType = product.getMarketType();
 
         listing.status = ListingStatus.DRAFT;
-        listing.inventoryStatus = details.quantityInStock() == 0 ? InventoryStatus.SOLD_OUT : InventoryStatus.AVAILABLE;
+        listing.refreshInventoryStatus();
 
         listing.createdAt = now;
         listing.lastUpdatedAt = now;
 
         return listing;
+    }
+
+    public boolean acceptsPayment() {
+        return switch (status) {
+            case ACTIVE, PENDING_REVIEW -> true;
+            case PAUSED -> lastPauseSource == PauseSource.SELLER;
+            case DRAFT, REJECTED, DELETED -> false;
+        };
+    }
+
+    private void refreshInventoryStatus() {
+        inventoryStatus = quantityInStock == 0 ? InventoryStatus.SOLD_OUT : InventoryStatus.AVAILABLE;
     }
 
     public boolean updateDetails(@NonNull UpdateListingDetails details, @NonNull Instant now) {
@@ -189,7 +205,7 @@ public class Listing {
 
         if (details.price() != null) {
             if (details.price().signum() <= 0) {
-                throw new IllegalArgumentException("Price cannot be negative or zero");
+                throw new InvalidListingDetailsException("Price cannot be negative or zero");
             }
 
             priceChanged = details.price().compareTo(price) != 0;
@@ -208,9 +224,11 @@ public class Listing {
 
         boolean quantityChanged = false;
 
-        if (details.quantityInStock() != null) {
+        if (details.quantityInStock() != null && listingType == ListingType.AUTODELIVERY) {
+            throw new InvalidListingDetailsException("Quantity cannot be changed manually for auto delivery listing types");
+        } else if (details.quantityInStock() != null) {
             if (details.quantityInStock() < 0) {
-                throw new IllegalArgumentException("Stock cannot be negative");
+                throw new InvalidListingDetailsException("Stock cannot be negative");
             }
 
             quantityChanged = !details.quantityInStock().equals(quantityInStock);
@@ -218,7 +236,7 @@ public class Listing {
             if (quantityChanged) {
                 quantityInStock = details.quantityInStock();
 
-                inventoryStatus = quantityInStock == 0 ? InventoryStatus.SOLD_OUT : InventoryStatus.AVAILABLE;
+                refreshInventoryStatus();
             }
         }
 
@@ -264,7 +282,7 @@ public class Listing {
         if (status == ListingStatus.DELETED || status == ListingStatus.PENDING_REVIEW
                 || status == ListingStatus.PAUSED && lastPauseSource == PauseSource.ADMIN
                 || status == ListingStatus.PAUSED && lastPauseSource == PauseSource.SYSTEM) {
-            throw new InvalidListingTransitionException("Only draft, active, rejected, paused by seller listings can be edited");
+            throw new InvalidListingTransitionException("Only draft, active, rejected, paused by seller listings can be modified");
         }
     }
 
@@ -287,6 +305,9 @@ public class Listing {
 
     public void submitForReview(Instant submittedAt, Instant updatedAt) {
         if (status == ListingStatus.DRAFT) {
+            if (listingType == ListingType.AUTODELIVERY && quantityInStock == 0) {
+                throw new InvalidListingTransitionException("Upload at least 1 code before submitting");
+            }
             status = ListingStatus.PENDING_REVIEW;
             this.submittedAt = submittedAt;
             this.lastUpdatedAt = updatedAt;
@@ -317,7 +338,7 @@ public class Listing {
             throw new InvalidListingTransitionException("Listing cannot be paused");
         }
 
-        if (pauseSource == null || actorId == null) {
+        if (pauseSource == null || (actorId != null && pauseSource == PauseSource.SYSTEM)) {
             throw new IllegalArgumentException("Pause source and actor are required");
         }
 
@@ -404,23 +425,47 @@ public class Listing {
         }
 
         quantityInStock += reservedQuantity;
-        inventoryStatus = InventoryStatus.AVAILABLE;
+        refreshInventoryStatus();
 
         lastUpdatedAt = Objects.requireNonNull(now);
     }
 
-    public void consumeReservation(UUID reservationId, Instant now) {
+    public Long consumeReservation(UUID reservationId, Instant now) {
         if (reservationId == null) {
             throw new IllegalArgumentException("Reservation id is required");
         }
 
-        if (!activeReservations.containsKey(reservationId)) {
-            throw new IllegalStateException("No active reservation exists for this id");
+        Long removedQuantity = activeReservations.remove(reservationId);
+
+        if (removedQuantity == null) {
+            throw new InvalidListingTransitionException("No active reservation exists for this id");
         }
 
-        activeReservations.remove(reservationId);
-
         lastUpdatedAt = Objects.requireNonNull(now);
+
+        return removedQuantity;
+    }
+
+    public void addDeliveryStock(long count, Instant now) {
+        if (count <= 0) {
+            throw new InvalidListingDetailsException("Added stock must be positive");
+        }
+        if (listingType == ListingType.AUTODELIVERY) {
+            requireEditable();
+            quantityInStock += count;
+            refreshInventoryStatus();
+            lastUpdatedAt = now;
+        } else throw new InvalidListingTransitionException("Only auto-delivery listing types can add stock");
+    }
+
+    public void removeDeliveryStock(Instant now) {
+        if (listingType == ListingType.AUTODELIVERY && quantityInStock > 0) {
+            requireEditable();
+            quantityInStock--;
+            refreshInventoryStatus();
+            lastUpdatedAt = now;
+        } else
+            throw new InvalidListingTransitionException("Only positive quantity auto-delivery types can remove stock");
     }
 
 }

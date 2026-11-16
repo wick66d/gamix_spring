@@ -2,6 +2,7 @@ package com.wick66d.gamix_spring.order;
 
 import com.wick66d.gamix_spring.exception.*;
 import com.wick66d.gamix_spring.shared.Currency;
+import com.wick66d.gamix_spring.store.ListingType;
 import jakarta.persistence.*;
 import lombok.Getter;
 
@@ -51,6 +52,7 @@ public class Order {
     private Instant deliveredAt;
     private Instant completedAt;
     private Instant autoCompleteAt;
+    private Instant firstRevealedAt;
 
     public List<OrderStatusChange> getStatusHistory() {
         return List.copyOf(statusHistory);
@@ -119,6 +121,7 @@ public class Order {
         if (!buyerId.equals(authenticatedBuyerId)) {
             throw new UnauthorizedException("This order belongs to a different buyer");
         }
+
 
         if (orderStatus != OrderStatus.PENDING_PAYMENT) {
             throw new InvalidOrderTransitionException("Order is not awaiting payment");
@@ -189,6 +192,17 @@ public class Order {
         } else throw new InvalidOrderTransitionException("Invalid cancellation");
     }
 
+    public void cancelBySystem(String reason, Instant now) {
+        if (orderStatus == OrderStatus.PENDING_PAYMENT) {
+            OrderStatus before = orderStatus;
+
+            orderStatus = OrderStatus.CANCELLED;
+
+            statusHistory.add(new OrderStatusChange(this, before, orderStatus, OrderActorType.SYSTEM, null,
+                    reason, now));
+        } else throw new InvalidOrderTransitionException("Invalid cancellation");
+    }
+
     public void startFulfillment(UUID sellerId, Instant now) {
         if (!orderItem.getSellerId().equals(sellerId)) {
             throw new UnauthorizedException("Invalid seller");
@@ -221,6 +235,26 @@ public class Order {
             statusHistory.add(new OrderStatusChange(this, before, orderStatus, OrderActorType.SELLER, sellerId,
                     null, deliveredAt));
         } else throw new InvalidOrderTransitionException("Only in-fulfillment orders can be delivered");
+    }
+
+    public void deliverAutomatically(Instant now, Instant autoCompleteAt) {
+        if (orderItem.getListingTypeSnapshot() != ListingType.AUTODELIVERY) {
+            throw new InvalidOrderTransitionException("Only auto-delivery types can be auto-delivered");
+        }
+        if (autoCompleteAt == null || autoCompleteAt.isBefore(now)) {
+            throw new InvalidOrderDetailsException("Auto-complete deadline must not be before delivery");
+        }
+
+        if (orderStatus == OrderStatus.CONFIRMED) {
+            OrderStatus before = orderStatus;
+
+            orderStatus = OrderStatus.DELIVERED;
+            this.deliveredAt = now;
+            this.autoCompleteAt = autoCompleteAt;
+
+            statusHistory.add(new OrderStatusChange(this, before, orderStatus, OrderActorType.SYSTEM, null,
+                    "Automatically delivered after auto-complete time has expired", deliveredAt));
+        } else throw new InvalidOrderTransitionException("Only confirmed orders can be auto-delivered");
     }
 
 
@@ -256,6 +290,12 @@ public class Order {
                 null, "Buyer did not confirm before the deadline", now));
     }
 
+    public void recordFirstReveal(Instant now) {
+        if (firstRevealedAt == null) {
+            this.firstRevealedAt = now;
+        }
+    }
+
     public boolean canAutoCompleteAt(Instant now) {
         return orderStatus == OrderStatus.DELIVERED &&
                 autoCompleteAt != null && !autoCompleteAt.isAfter(now);
@@ -265,4 +305,6 @@ public class Order {
         return orderStatus == OrderStatus.PENDING_PAYMENT &&
                 !expiresAt.isAfter(now);
     }
+
+
 }

@@ -41,3 +41,6 @@ gamix:
   search:
     startup-sync:
       enabled: true
+  delivery:
+    encryption-key: 5VMZd7P1TyuGYQY37yRFqKdufYOKYmmwqMhHXM67uoI=
+    fingerprint-key: jVd/qoA1D0lhKHEakfiXto6nsjf2vYiOppO0V9wJENU=

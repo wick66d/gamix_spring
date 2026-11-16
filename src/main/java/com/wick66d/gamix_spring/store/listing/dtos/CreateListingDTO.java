@@ -10,7 +10,7 @@ public record CreateListingDTO(@NotNull @Positive Long categoryId, @NotNull @Pos
                                @NotBlank @Size(min = 8, max = 120) String title,
                                @NotBlank @Size(min = 8, max = 2000) String description,
                                @NotNull @DecimalMin("0.01") BigDecimal price,
-                               @NotNull @Positive @Min(value = 1) Long quantityInStock,
+                               @Positive Long quantityInStock,
                                @NotNull Long platformId, @NotNull Long regionId,
                                @NotNull ListingType listingType) {
 

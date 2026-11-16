@@ -53,6 +53,13 @@ public class GlobalExceptionHandler {
         return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(ex.getMessage());
     }
 
+
+    @ExceptionHandler(InvalidDeliveryTransitionException.class)
+    public ResponseEntity<String> handleInvalidDeliveryTransitionException(InvalidDeliveryTransitionException ex) {
+        return ResponseEntity.status(HttpStatus.CONFLICT).body(ex.getMessage());
+    }
+
+
     @ExceptionHandler(DuplicateRegionException.class)
     public ResponseEntity<String> handleDuplicateRegion(DuplicateRegionException ex) {
         return ResponseEntity.status(HttpStatus.CONFLICT).body(ex.getMessage());
@@ -63,6 +70,15 @@ public class GlobalExceptionHandler {
         return ResponseEntity.status(HttpStatus.CONFLICT).body(ex.getMessage());
     }
 
+    @ExceptionHandler(DuplicateDeliveryCodeException.class)
+    public ResponseEntity<String> handleDuplicateDeliveryCodeException(DuplicateDeliveryCodeException ex) {
+        return ResponseEntity.status(HttpStatus.CONFLICT).body(ex.getMessage());
+    }
+
+    @ExceptionHandler(DeliveryCodeNotFoundException.class)
+    public ResponseEntity<String> handleDeliveryCodeNotFoundException(DeliveryCodeNotFoundException ex) {
+        return ResponseEntity.status(HttpStatus.NOT_FOUND).body(ex.getMessage());
+    }
 
     @ExceptionHandler(ProductNotFoundException.class)
     public ResponseEntity<String> handleProductNotFound(ProductNotFoundException ex) {

@@ -91,6 +91,19 @@ public final class ListingFixtures {
 
 
     //    INTERNAL METHODS
+
+    public static Listing autoDeliveryDraft(User seller, Product product, Category category,
+                                            Platform platform, Region region) {
+        ListingTextNormalizer.NormalizedText title = NORMALIZER.normalizeTitle(TITLE);
+        DraftListingDetails details = new DraftListingDetails(title.displayValue(), title.comparisonKey(),
+                DESCRIPTION, PRICE, null, ListingType.AUTODELIVERY);   // stock comes from uploaded codes
+        return Listing.createDraft(details, seller, product, category, platform, region, CREATED_AT);
+    }
+
+    public static Listing submitAndApprove(Listing listing) {
+        return approve(submit(listing));
+    }
+    
     private static Listing inMemoryDraft(long stock, BigDecimal price) {
         Product product = product();
 
@@ -99,6 +112,11 @@ public final class ListingFixtures {
 
         ReflectionTestUtils.setField(listing, "id", LISTING_ID);
         return listing;
+    }
+
+    public static Listing draftListing(User seller, Product product, Category category,
+                                       Platform platform, Region region) {
+        return newDraft(STOCK, PRICE, seller, product, category, platform, region);
     }
 
     private static Listing newDraft(long stock, BigDecimal price, User seller, Product product,

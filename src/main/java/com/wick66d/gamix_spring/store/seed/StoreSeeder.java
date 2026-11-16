@@ -6,7 +6,8 @@ import com.wick66d.gamix_spring.seller.SellerProfile;
 import com.wick66d.gamix_spring.seller.SellerProfileRepository;
 import com.wick66d.gamix_spring.store.category.entities.Category;
 import com.wick66d.gamix_spring.store.listing.ListingTextNormalizer;
-import com.wick66d.gamix_spring.store.listing.entities.Listing;
+import com.wick66d.gamix_spring.store.listing.delivery.DeliveryCodeRepository;
+import com.wick66d.gamix_spring.store.listing.delivery.DeliverySecretCipher;
 import com.wick66d.gamix_spring.store.listing.repositories.ListingRepository;
 import com.wick66d.gamix_spring.store.platform.Platform;
 import com.wick66d.gamix_spring.store.platform.PlatformRepository;
@@ -48,10 +49,12 @@ public class StoreSeeder implements CommandLineRunner {
     private final ListingRepository listingRepository;
     private final UserDirectory userDirectory;
     private final SellerProfileRepository sellerProfileRepository;
+    private final DeliverySecretCipher cipher;
+    private final DeliveryCodeRepository deliveryCodeRepository;
     private final Clock clock;
     private final ListingTextNormalizer textNormalizer;
 
-    public StoreSeeder(ProductRepository productRepository, PlatformRepository platformRepository, RegionRepository regionRepository, ObjectMapper objectMapper, ListingRepository listingRepository, UserDirectory userDirectory, SellerProfileRepository sellerProfileRepository, Clock clock, ListingTextNormalizer textNormalizer) {
+    public StoreSeeder(ProductRepository productRepository, PlatformRepository platformRepository, RegionRepository regionRepository, ObjectMapper objectMapper, ListingRepository listingRepository, UserDirectory userDirectory, SellerProfileRepository sellerProfileRepository, DeliverySecretCipher cipher, DeliveryCodeRepository deliveryCodeRepository, Clock clock, ListingTextNormalizer textNormalizer) {
         this.productRepository = productRepository;
         this.platformRepository = platformRepository;
         this.regionRepository = regionRepository;
@@ -59,6 +62,8 @@ public class StoreSeeder implements CommandLineRunner {
         this.listingRepository = listingRepository;
         this.userDirectory = userDirectory;
         this.sellerProfileRepository = sellerProfileRepository;
+        this.cipher = cipher;
+        this.deliveryCodeRepository = deliveryCodeRepository;
         this.clock = clock;
         this.textNormalizer = textNormalizer;
     }
@@ -81,14 +86,16 @@ public class StoreSeeder implements CommandLineRunner {
         List<SeededProduct> catalog = seedCatalog();
 
         ListingSeedGenerator generator = new ListingSeedGenerator(
-                new Random(RANDOM_SEED), textNormalizer, now, adminId
+                new Random(RANDOM_SEED), textNormalizer, cipher, now, adminId
         );
-        List<Listing> listings = generator.generate(catalog, sellers,
+        ListingSeedGenerator.GeneratedListings generated = generator.generate(catalog, sellers,
                 LISTING_COUNT);
-        listingRepository.saveAll(listings);
 
-        log.info("Seeded {} users ({} sellers), {} products and {} listings",
-                size, sellers.size(), catalog.size(), listings.size());
+        listingRepository.saveAll(generated.listings());
+        deliveryCodeRepository.saveAll(generated.deliveredCodes());
+
+        log.info("Seeded {} users ({} sellers), {} products and {} listings and {} delivery codes",
+                size, sellers.size(), catalog.size(), generated.listings().size(), generated.deliveredCodes().size());
     }
 
     private Map<Role, List<User>> seedUsers() throws Exception {

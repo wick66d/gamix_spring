@@ -1,9 +1,7 @@
 package com.wick66d.gamix_spring.order;
 
-import com.wick66d.gamix_spring.exception.InvalidOrderTransitionException;
-import com.wick66d.gamix_spring.exception.ListingUnavailableException;
-import com.wick66d.gamix_spring.exception.SelfPurchaseNotAllowedException;
-import com.wick66d.gamix_spring.exception.UnauthorizedException;
+import com.wick66d.gamix_spring.exception.*;
+import com.wick66d.gamix_spring.store.DeliveredCodes;
 import com.wick66d.gamix_spring.store.ListingInventory;
 import com.wick66d.gamix_spring.store.ListingType;
 import org.junit.jupiter.api.Test;
@@ -17,6 +15,7 @@ import java.time.Clock;
 import java.time.Duration;
 import java.time.Instant;
 import java.time.ZoneOffset;
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -37,14 +36,16 @@ public class OrderServiceTest {
     private OrderRepository orderRepository;
     @Mock
     private ListingInventory listingInventory;
-    private final Duration autoDeliveryWindow = Duration.ofHours(24);
+    @Mock
+    private DeliveredCodes deliveredCodes;
+    private final Duration AUTO_DELIVERY_WINDOW = Duration.ofHours(24);
 
-    private final Duration inGameManualWindow = Duration.ofHours(72);
+    private final Duration INGAME_MANUAL_DELIVERY_WINDOW = Duration.ofHours(72);
     private final OrderMapper orderMapper = new OrderMapperImpl();
 
     private OrderService serviceAt(Instant now) {
-        return new OrderService(orderRepository, listingInventory, orderMapper,
-                Clock.fixed(now, ZoneOffset.UTC), PAYMENT_WINDOW, autoDeliveryWindow, inGameManualWindow);
+        return new OrderService(orderRepository, listingInventory, deliveredCodes, orderMapper,
+                Clock.fixed(now, ZoneOffset.UTC), PAYMENT_WINDOW, AUTO_DELIVERY_WINDOW, INGAME_MANUAL_DELIVERY_WINDOW);
     }
 
     @Test
@@ -102,16 +103,45 @@ public class OrderServiceTest {
 
     // Payment result
 
+//    @Test
+//    void captureConfirmsTheOrderAndConsumesTheReservation() {
+//        Order order = processingOrder(pendingOrder());
+//        Instant capturedAt = LATER;
+//        when(orderRepository.findById(ORDER_ID)).thenReturn(Optional.of(order));
+//
+//        serviceAt(capturedAt).markPaymentCaptured(ORDER_ID);
+//
+//        assertEquals(OrderStatus.DELIVERED, order.getOrderStatus());
+//        assertEquals(capturedAt, order.getPaidAt());
+//        verify(listingInventory).consume(LISTING_ID, RESERVATION_ID, capturedAt);
+//    }
+
     @Test
-    void captureConfirmsTheOrderAndConsumesTheReservation() {
-        Order order = processingOrder(pendingOrder());
+    void captureConfirmsAManualTradeAndConsumesTheReservation() {
+        Order order = processingOrder(pendingOrder(ListingType.INGAMEMANUALTRADE));
         Instant capturedAt = LATER;
         when(orderRepository.findById(ORDER_ID)).thenReturn(Optional.of(order));
 
-        serviceAt(capturedAt).markPaymentCaptured(ORDER_ID, capturedAt);
+        serviceAt(capturedAt).markPaymentCaptured(ORDER_ID);
 
         assertEquals(OrderStatus.CONFIRMED, order.getOrderStatus());
+        assertNull(order.getDeliveredAt());
+        verify(listingInventory).consume(LISTING_ID, RESERVATION_ID, capturedAt);
+    }
+
+    @Test
+    void captureConfirmsAnAutoDeliveryOrderImmediately() {
+        Order order = processingOrder(pendingOrder(ListingType.AUTODELIVERY));
+        Instant capturedAt = LATER;
+        when(orderRepository.findById(ORDER_ID)).thenReturn(Optional.of(order));
+
+        serviceAt(capturedAt).markPaymentCaptured(ORDER_ID);
+
+        assertEquals(OrderStatus.DELIVERED, order.getOrderStatus());
         assertEquals(capturedAt, order.getPaidAt());
+        assertEquals(capturedAt, order.getDeliveredAt());
+        assertEquals(capturedAt.plus(AUTO_DELIVERY_WINDOW), order.getAutoCompleteAt());
+
         verify(listingInventory).consume(LISTING_ID, RESERVATION_ID, capturedAt);
     }
 
@@ -121,7 +151,7 @@ public class OrderServiceTest {
         when(orderRepository.findById(ORDER_ID)).thenReturn(Optional.of(order));
 
         assertThrows(InvalidOrderTransitionException.class,
-                () -> serviceAt(LATER).markPaymentCaptured(ORDER_ID, LATER));
+                () -> serviceAt(LATER).markPaymentCaptured(ORDER_ID));
 
         // the order's guard must run before the store is touched
         verifyNoInteractions(listingInventory);
@@ -136,7 +166,7 @@ public class OrderServiceTest {
 
         assertEquals(OrderStatus.DELIVERED, order.getOrderStatus());
         assertEquals(NOW, order.getDeliveredAt());
-        assertEquals(NOW.plus(autoDeliveryWindow), order.getAutoCompleteAt());
+        assertEquals(NOW.plus(AUTO_DELIVERY_WINDOW), order.getAutoCompleteAt());
     }
 
     @Test
@@ -146,7 +176,7 @@ public class OrderServiceTest {
 
         serviceAt(NOW).deliverOrder(ORDER_ID, SELLER_ID);
 
-        assertEquals(NOW.plus(inGameManualWindow), order.getAutoCompleteAt());
+        assertEquals(NOW.plus(INGAME_MANUAL_DELIVERY_WINDOW), order.getAutoCompleteAt());
     }
 
     @Test
@@ -259,5 +289,71 @@ public class OrderServiceTest {
 
         assertEquals(OrderStatus.DELIVERED, order.getOrderStatus());
         assertNull(order.getCompletedAt());
+    }
+
+    // Reveal
+
+    @Test
+    void revealReturnsTheCodesAndRecordsTheFirstReveal() {
+        Order order = autoDeliveredOrder();
+        when(orderRepository.findByIdAndBuyerId(ORDER_ID, BUYER_ID)).thenReturn(Optional.of(order));
+        when(deliveredCodes.codesFor(RESERVATION_ID)).thenReturn(List.of("CODE-1", "CODE-2"));
+
+        DeliveryCodeResponse response = serviceAt(NOW).revealDelivery(ORDER_ID, BUYER_ID);
+
+        assertEquals(List.of("CODE-1", "CODE-2"), response.codes());
+        assertEquals(NOW, order.getFirstRevealedAt());
+        assertEquals(NOW, response.firstRevealedAt());
+        assertFalse(response.toString().contains("CODE-1"));   // debug logging must not print the codes
+    }
+
+    @Test
+    void secondRevealKeepsTheFirstRevealTime() {
+        Order order = autoDeliveredOrder();
+        order.recordFirstReveal(CURRENT);
+        when(orderRepository.findByIdAndBuyerId(ORDER_ID, BUYER_ID)).thenReturn(Optional.of(order));
+        when(deliveredCodes.codesFor(RESERVATION_ID)).thenReturn(List.of("CODE-1"));
+
+        DeliveryCodeResponse response = serviceAt(NOW).revealDelivery(ORDER_ID, BUYER_ID);
+
+        assertEquals(CURRENT, order.getFirstRevealedAt());
+        assertEquals(CURRENT, response.firstRevealedAt());
+    }
+
+    @Test
+    void someoneElsesOrderIsNotFoundAndNoCodesAreRead() {
+        when(orderRepository.findByIdAndBuyerId(ORDER_ID, BUYER_ID)).thenReturn(Optional.empty());
+
+        assertThrows(OrderNotFoundException.class, () -> serviceAt(NOW).revealDelivery(ORDER_ID, BUYER_ID));
+        verifyNoInteractions(deliveredCodes);
+    }
+
+    @Test
+    void manualTradeOrderHasNoCodesToReveal() {
+        Order order = manualDeliveredOrder();
+        when(orderRepository.findByIdAndBuyerId(ORDER_ID, BUYER_ID)).thenReturn(Optional.of(order));
+
+        assertThrows(InvalidOrderTransitionException.class, () -> serviceAt(NOW).revealDelivery(ORDER_ID, BUYER_ID));
+        verifyNoInteractions(deliveredCodes);
+    }
+
+    @Test
+    void unpaidOrderCannotBeRevealed() {
+        Order order = pendingOrder(ListingType.AUTODELIVERY);
+        when(orderRepository.findByIdAndBuyerId(ORDER_ID, BUYER_ID)).thenReturn(Optional.of(order));
+
+        assertThrows(InvalidOrderTransitionException.class, () -> serviceAt(NOW).revealDelivery(ORDER_ID, BUYER_ID));
+        verifyNoInteractions(deliveredCodes);
+        assertNull(order.getFirstRevealedAt());
+    }
+
+    @Test
+    void deliveredOrderWithoutCodesIsAnInvariantError() {
+        Order order = autoDeliveredOrder();
+        when(orderRepository.findByIdAndBuyerId(ORDER_ID, BUYER_ID)).thenReturn(Optional.of(order));
+        when(deliveredCodes.codesFor(RESERVATION_ID)).thenReturn(List.of());
+
+        assertThrows(IllegalStateException.class, () -> serviceAt(NOW).revealDelivery(ORDER_ID, BUYER_ID));
+        assertNull(order.getFirstRevealedAt());
     }
 }

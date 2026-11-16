@@ -224,7 +224,7 @@ class ListingServiceTest {
     class SellerLifecycle {
         @Test
         void submitOwnReviewMovesToPendingAndRecordsSubmission() {
-            Listing listing = owned(ListingFixtures.draftListing());
+            Listing listing = ownedNoUpdate(ListingFixtures.draftListing());
 
             listingService.submitOwnReview(SELLER_ID, LISTING_ID);
 
@@ -590,13 +590,19 @@ class ListingServiceTest {
 //    deleteOwnListing as a draft = draft = none = DELETED
 
     //    HELPERS
-    private Listing owned(Listing listing) {
+
+    private Listing ownedNoUpdate(Listing listing) {
         when(listingRepository.findByIdAndSeller_Id(LISTING_ID, SELLER_ID)).thenReturn(Optional.of(listing));
         return listing;
     }
 
+    private Listing owned(Listing listing) {
+        when(listingRepository.findByIdAndSellerIdForUpdate(LISTING_ID, SELLER_ID)).thenReturn(Optional.of(listing));
+        return listing;
+    }
+
     private Listing moderated(Listing listing) {
-        when(listingRepository.findById(LISTING_ID)).thenReturn(Optional.of(listing));
+        when(listingRepository.findByIdForUpdate(LISTING_ID)).thenReturn(Optional.of(listing));
         return listing;
     }
 

@@ -7,6 +7,8 @@ import com.wick66d.gamix_spring.store.ListingType;
 import com.wick66d.gamix_spring.store.PauseSource;
 import com.wick66d.gamix_spring.store.category.entities.Category;
 import com.wick66d.gamix_spring.store.listing.ListingTextNormalizer;
+import com.wick66d.gamix_spring.store.listing.delivery.DeliveryCode;
+import com.wick66d.gamix_spring.store.listing.delivery.DeliverySecretCipher;
 import com.wick66d.gamix_spring.store.listing.entities.DraftListingDetails;
 import com.wick66d.gamix_spring.store.listing.entities.Listing;
 import com.wick66d.gamix_spring.store.platform.Platform;
@@ -75,28 +77,37 @@ final class ListingSeedGenerator {
     private static final List<String> PAUSE_REASONS = List.of(
             "Restocking", "Away for a few days", "Too many open orders");
 
+    record GeneratedListings(List<Listing> listings, List<DeliveryCode> deliveredCodes) {
+    }
+
+    private static final int MAX_SEED_CODES = 20;
+
     private final Random random;
     private final ListingTextNormalizer normalizer;
+    private final DeliverySecretCipher cipher;
     private final Instant now;
     private final UUID adminId;
 
     private final Set<String> usedFingerprints = new HashSet<>();
 
+    private final List<DeliveryCode> deliveryCodes = new ArrayList<>();
+    private int codeSequence;
 
-    ListingSeedGenerator(Random random, ListingTextNormalizer normalizer, Instant now, UUID adminId) {
+    ListingSeedGenerator(Random random, ListingTextNormalizer normalizer, DeliverySecretCipher cipher, Instant now, UUID adminId) {
         this.random = random;
         this.normalizer = normalizer;
+        this.cipher = cipher;
         this.now = now;
         this.adminId = adminId;
     }
 
-    List<Listing> generate(List<SeededProduct> catalog,
-                           List<User> sellers, int count) {
+    GeneratedListings generate(List<SeededProduct> catalog,
+                               List<User> sellers, int count) {
         List<Listing> listings = new ArrayList<>(count);
         for (int i = 0; i < count; i++) {
             nextUniqueListing(catalog, sellers).ifPresent(listings::add);
         }
-        return listings;
+        return new GeneratedListings(listings, List.copyOf(deliveryCodes));
     }
 
     private Optional<Listing> nextUniqueListing(List<SeededProduct> catalog,
@@ -120,14 +131,22 @@ final class ListingSeedGenerator {
 
             CategoryType type = category.getCategoryType();
             ListingType listingType = listingType(type);
+            Long stock = listingType == ListingType.AUTODELIVERY ? null : manualStock(type);
+
             DraftListingDetails details = new DraftListingDetails(title.displayValue(), title.comparisonKey(), description(listingType),
-                    price(type), stock(type), listingType);
+                    price(type), stock, listingType);
 
             Instant createdAt = now.minus(between(4, 90), ChronoUnit.DAYS)
                     .minusSeconds(random.nextInt(86_400));
 
             Listing listing = Listing.createDraft(details, seller, product, category, platform, region, createdAt);
+
+            if (listingType == ListingType.AUTODELIVERY) {
+                uploadFakeCodes(listing, type, createdAt);
+            }
+
             moveToRandomStatus(listing, seller, createdAt);
+
             return Optional.of(listing);
         }
         return Optional.empty();
@@ -204,22 +223,31 @@ final class ListingSeedGenerator {
         };
     }
 
+    private long manualStock(CategoryType type) {
+        return type == CategoryType.ACCOUNT ? 1 : between(1, 50);
+    }
+
+    private void uploadFakeCodes(Listing listing, CategoryType type, Instant uploadedAt) {
+        int count = type == CategoryType.ACCOUNT ? 1 : between(1, MAX_SEED_CODES);
+        for (int i = 0; i < count; i++) {
+            String code = fakeCode();
+            deliveryCodes.add(DeliveryCode.upload(listing, code, cipher.fingerprint(code), uploadedAt));
+        }
+        listing.addDeliveryStock(count, uploadedAt);
+    }
+
+    private String fakeCode() {
+        codeSequence++;
+        return "SEED-%06d-%04X".formatted(codeSequence, random.nextInt(0x10000));
+    }
+
     private BigDecimal euros(int min, int max) {
         return BigDecimal.valueOf(between(min * 100, max * 100), 2);
     }
 
-    private long stock(CategoryType type) {
-        if (random.nextInt(100) < 8) {
-            return 0; //few soldout listings
-        }
-
-        return type == CategoryType.ACCOUNT ? 1 : between(1, 50);
-    }
-
     private ListingType listingType(CategoryType type) {
         return switch (type) {
-            case CURRENCY, ITEMS, SERVICE -> ListingType.INGAMEMANUALTRADE;
-            case ACCOUNT -> random.nextBoolean() ? ListingType.AUTODELIVERY : ListingType.INGAMEMANUALTRADE;
+            case CURRENCY, ITEMS, SERVICE, ACCOUNT -> ListingType.INGAMEMANUALTRADE;
             default -> ListingType.AUTODELIVERY;
         };
     }

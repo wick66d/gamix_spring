@@ -5,6 +5,8 @@ import com.wick66d.gamix_spring.exception.OrderNotFoundException;
 import com.wick66d.gamix_spring.identity.entities.User;
 import com.wick66d.gamix_spring.identity.repository.UserRepository;
 import com.wick66d.gamix_spring.order.*;
+import com.wick66d.gamix_spring.seller.SellerProfile;
+import com.wick66d.gamix_spring.seller.SellerProfileRepository;
 import com.wick66d.gamix_spring.store.category.entities.Category;
 import com.wick66d.gamix_spring.store.listing.ListingFixtures;
 import com.wick66d.gamix_spring.store.listing.entities.Listing;
@@ -99,7 +101,11 @@ public class PaymentWorkflowIntegrationTest {
     @Autowired
     private MutableClock testClock;
 
+    @Autowired
+    private SellerProfileRepository sellerProfileRepository;
+
     private Listing listing;
+
 
     @TestConfiguration(proxyBeanMethods = false)
     public static class TestClockConfiguration {
@@ -114,8 +120,13 @@ public class PaymentWorkflowIntegrationTest {
     void setUp() {
         testClock.setInstant(NOW);
 
-        User seller = saveUser(ListingFixtures.seller());
-        saveUser(new User(BUYER_ID, "buyer@gamix.test", "test-buyer"));
+        User seller = userRepository.saveAndFlush(ListingFixtures.seller());
+        userRepository.saveAndFlush(new User(BUYER_ID, "buyer@gamix.test", "test-buyer"));
+
+        SellerProfile profile = new SellerProfile(seller, NOW);
+        profile.submitForReview(NOW);
+        profile.verify(NOW);
+        sellerProfileRepository.saveAndFlush(profile);
 
         Product product = ListingFixtures.product();
         Category category = ListingFixtures.category(product);
@@ -335,10 +346,6 @@ public class PaymentWorkflowIntegrationTest {
     }
 
     // Helpers
-
-    private User saveUser(User user) {
-        return userRepository.saveAndFlush(user);
-    }
 
     private void flushAndClear() {
         entityManager.flush();

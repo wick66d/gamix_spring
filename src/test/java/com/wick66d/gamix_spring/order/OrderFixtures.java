@@ -24,7 +24,7 @@ public final class OrderFixtures {
     public static final Long quantity = 2L;
 
     public static Order pendingOrder() {
-        return pendingOrder(ListingType.AUTODELIVERY);
+        return pendingOrder(ListingType.INGAMEMANUALTRADE);
     }
 
     public static Order pendingOrder(ListingType listingType) {
@@ -51,6 +51,18 @@ public final class OrderFixtures {
         return order;
     }
 
+    public static Order autoDeliveredOrder() {
+        Order order = confirmedOrder(processingOrder(pendingOrder(ListingType.AUTODELIVERY)));
+        order.deliverAutomatically(CURRENT, AUTO_COMPLETE_AT);
+        return order;
+    }
+
+    public static Order manualDeliveredOrder() {
+        return deliveredOrder(SELLER_ID,
+                inFulfillmentOrder(SELLER_ID, confirmedOrder(processingOrder(pendingOrder(ListingType.INGAMEMANUALTRADE)))));
+    }
+
+
     public static PendingOrderDetails createOrderDetails() {
         return new PendingOrderDetails(BUYER_ID, RESERVATION_ID, PLATFORM_FEE,
                 CURRENT, EXPIRATION);
@@ -72,10 +84,6 @@ public final class OrderFixtures {
                 new BigDecimal("10.00"));
     }
 
-
-    public static ListingOrderItemSnapshot createListingSnapshot() {
-        return createListingSnapshot(ListingType.AUTODELIVERY);
-    }
 
     public static ListingOrderItemSnapshot createListingSnapshot(ListingType listingType) {
         return new ListingOrderItemSnapshot(LISTING_ID, TITLE,

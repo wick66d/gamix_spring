@@ -153,6 +153,16 @@ public class OrderTest {
     }
 
     @Test
+    void firstRevealIsRecordedOnlyOnce() {
+        Order order = autoDeliveredOrder();
+
+        order.recordFirstReveal(CURRENT);
+        order.recordFirstReveal(LATER);
+
+        assertEquals(CURRENT, order.getFirstRevealedAt());
+    }
+
+    @Test
     void beginPaymentRecordsTheBuyerAtThatMoment() {
         Order order = pendingOrder();
         Instant startedAt = CURRENT.plusSeconds(30);

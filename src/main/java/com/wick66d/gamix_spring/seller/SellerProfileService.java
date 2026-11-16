@@ -40,8 +40,15 @@ public class SellerProfileService implements SellerEligibility {
         if (!sellerProfile.canSell()) {
             throw new SellerNotVerifiedException("Only verified sellers can perform this operation");
         }
-
     }
+
+    @Override
+    @Transactional(readOnly = true)
+    public boolean canSell(UUID sellerId) {
+        return sellerProfileRepository.findById(sellerId)
+                .map(SellerProfile::canSell).orElse(false);
+    }
+
 
     @Transactional
     public SellerProfileResponse createProfile(UUID userId) {

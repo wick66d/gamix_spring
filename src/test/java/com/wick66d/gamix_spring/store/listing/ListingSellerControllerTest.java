@@ -9,6 +9,7 @@ import com.wick66d.gamix_spring.store.InventoryStatus;
 import com.wick66d.gamix_spring.store.ListingStatus;
 import com.wick66d.gamix_spring.store.MarketType;
 import com.wick66d.gamix_spring.store.listing.controllers.ListingSellerController;
+import com.wick66d.gamix_spring.store.listing.delivery.DeliveryCodeService;
 import com.wick66d.gamix_spring.store.listing.dtos.CreateListingDTO;
 import com.wick66d.gamix_spring.store.listing.dtos.ListingDTO;
 import com.wick66d.gamix_spring.store.listing.dtos.UpdateListingDTO;
@@ -58,6 +59,9 @@ public class ListingSellerControllerTest {
 
     @Autowired
     private MockMvc mockMvc;
+
+    @MockitoBean
+    private DeliveryCodeService deliveryCodeService;
 
     @MockitoBean
     private ListingService listingService;

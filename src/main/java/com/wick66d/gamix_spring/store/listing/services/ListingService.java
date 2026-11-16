@@ -149,7 +149,7 @@ public class ListingService {
     public ListingDTO updateOwnListing(UUID sellerId, Long listingId, UpdateListingDTO dto) {
         sellerEligibility.requireVerifiedSeller(sellerId);
 
-        Listing listing = getOwnedListing(listingId, sellerId);
+        Listing listing = getOwnedLockedListing(listingId, sellerId);
 
         listing.requireEditable();
 
@@ -254,11 +254,19 @@ public class ListingService {
     public void deleteOwnListing(UUID sellerId, String reason, Long listingId) {
         sellerEligibility.requireVerifiedSeller(sellerId);
 
-        Listing listing = getOwnedListing(listingId, sellerId);
+        Listing listing = getOwnedLockedListing(listingId, sellerId);
+
         ListingStatus before = listing.getStatus();
 
         boolean wasPublic = listing.getStatus() == ListingStatus.ACTIVE;
         Instant now = clock.instant();
+
+        if (!listing.getActiveReservations().isEmpty()) {
+            throw new InvalidListingTransitionException("A listing with pending reservations for order cannot be deleted. " +
+                    "Start by pausing a listing to reject new orders.");
+        }
+
+
         listing.markDeleted(DeleteSource.SELLER, sellerId, reason, now);
         if (wasPublic) {
             events.publishEvent(new ListingUnpublishedEvent(listing.getId(), UnpublishReason.DELETED));
@@ -284,7 +292,7 @@ public class ListingService {
     public void pauseOwnListing(UUID sellerId, Long listingId, String pauseReason) {
         sellerEligibility.requireVerifiedSeller(sellerId);
 
-        Listing listing = getOwnedListing(listingId, sellerId);
+        Listing listing = getOwnedLockedListing(listingId, sellerId);
         ListingStatus before = listing.getStatus();
         Instant now = clock.instant();
 
@@ -299,7 +307,7 @@ public class ListingService {
     public void resumeOwnListing(UUID sellerId, Long listingId) {
         sellerEligibility.requireVerifiedSeller(sellerId);
 
-        Listing listing = getOwnedListing(listingId, sellerId);
+        Listing listing = getOwnedLockedListing(listingId, sellerId);
         ListingStatus before = listing.getStatus();
         Instant now = clock.instant();
 
@@ -516,8 +524,13 @@ public class ListingService {
                 .orElseThrow(() -> new ListingNotFoundException("Specified listing was not found."));
     }
 
+    private @NonNull Listing getOwnedLockedListing(Long listingId, UUID sellerId) {
+        return this.listingRepository.findByIdAndSellerIdForUpdate(listingId, sellerId)
+                .orElseThrow(() -> new ListingNotFoundException("Specified listing was not found."));
+    }
+
     private @NonNull Listing getListingForModeration(Long listingId) {
-        return this.listingRepository.findById(listingId)
+        return this.listingRepository.findByIdForUpdate(listingId)
                 .orElseThrow(() -> new ListingNotFoundException("Specified listing was not found."));
     }
 

@@ -96,7 +96,7 @@ class PaymentService {
         Instant capturedAt = clock.instant();
 
         payment.markCaptured(capturedAt);                                   // the payment's own rule first
-        orderService.markPaymentCaptured(payment.getOrderId(), capturedAt); // then tell the order
+        orderService.markPaymentCaptured(payment.getOrderId()); // then tell the order
 
         return PaymentResponse.from(payment);
     }

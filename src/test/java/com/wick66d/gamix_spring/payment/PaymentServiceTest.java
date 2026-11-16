@@ -110,7 +110,7 @@ public class PaymentServiceTest {
         PaymentResponse result = paymentService.captureMockPayment(PROVIDER_PAYMENT_ID, BUYER_ID);
 
         assertEquals(PaymentStatus.CAPTURED, result.status());
-        verify(orderService).markPaymentCaptured(ORDER_ID, NOW);
+        verify(orderService).markPaymentCaptured(ORDER_ID);
         verify(orderService, never()).markPaymentFailed(any());
     }
 
@@ -152,7 +152,7 @@ public class PaymentServiceTest {
 
         assertEquals(PaymentStatus.FAILED, result.status());
         verify(orderService).markPaymentFailed(ORDER_ID);
-        verify(orderService, never()).markPaymentCaptured(any(), any());
+        verify(orderService, never()).markPaymentCaptured(any());
     }
 
     // Timeout

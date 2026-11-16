@@ -1,7 +1,9 @@
 package com.wick66d.gamix_spring.order;
 
+import com.wick66d.gamix_spring.exception.InvalidOrderTransitionException;
 import com.wick66d.gamix_spring.exception.OrderNotFoundException;
 import com.wick66d.gamix_spring.exception.UnauthorizedException;
+import com.wick66d.gamix_spring.store.DeliveredCodes;
 import com.wick66d.gamix_spring.store.ListingInventory;
 import com.wick66d.gamix_spring.store.ListingReservation;
 import com.wick66d.gamix_spring.store.ListingType;
@@ -23,6 +25,7 @@ public class OrderService {
     private final BigDecimal platformFee = BigDecimal.valueOf(2); //Change later!
     private final OrderRepository orderRepository;
     private final ListingInventory listingInventory;
+    private final DeliveredCodes deliveredCodes;
     private final OrderMapper orderMapper;
     private final Clock clock;
     private final Duration paymentWindow;
@@ -30,12 +33,13 @@ public class OrderService {
 
     private final Duration inGameManualWindow;
 
-    public OrderService(OrderRepository orderRepository, ListingInventory listingInventory,
+    public OrderService(OrderRepository orderRepository, ListingInventory listingInventory, DeliveredCodes deliveredCodes,
                         OrderMapper orderMapper, Clock clock,
                         @Value("${gamix.orders.payment-window:PT15M}") Duration paymentWindow, @Value("${gamix.orders.auto-complete-window.auto-delivery:24h}") Duration autoDeliveryWindow,
                         @Value("${gamix.orders.auto-complete-window.manual-trade:72h}") Duration inGameManualWindow) {
         this.orderRepository = orderRepository;
         this.listingInventory = listingInventory;
+        this.deliveredCodes = deliveredCodes;
         this.orderMapper = orderMapper;
         this.clock = clock;
         this.paymentWindow = paymentWindow;
@@ -67,8 +71,12 @@ public class OrderService {
     //    begin payment of a reserved order
     @Transactional
     public PayableOrder beginPayment(UUID orderId, UUID buyerId) {
-        Order order = orderRepository.findById(orderId)
+        Order order = orderRepository.findByIdAndBuyerId(orderId, buyerId)
                 .orElseThrow(() -> new OrderNotFoundException("The specified order has not been found"));
+
+        if (!listingInventory.isPayable(order.getOrderItem().getListingId())) {
+            throw new InvalidOrderTransitionException("This listing is no longer available. You have not been charged.");
+        }
 
         Instant now = clock.instant();
 
@@ -159,13 +167,21 @@ public class OrderService {
 
     //    marks an order payment as accepted - event handler method
     @Transactional
-    public void markPaymentCaptured(UUID orderId, Instant capturedAt) {
+    public void markPaymentCaptured(UUID orderId) {
         Order order = orderRepository.findById(orderId)
                 .orElseThrow(() -> new OrderNotFoundException("Order hasn't been found"));
 
-        order.markPaid(capturedAt);
-        listingInventory.consume(order.getOrderItem().getListingId(), order.getReservationId(), capturedAt);
+        Instant now = clock.instant();
+
+        order.markPaid(now);
+        listingInventory.consume(order.getOrderItem().getListingId(), order.getReservationId(), now);
+
+        if (order.getOrderItem().getListingTypeSnapshot() == ListingType.AUTODELIVERY) {
+            Instant autoCompleteAt = now.plus(autoCompleteWindow(order.getOrderItem().getListingTypeSnapshot()));
+            order.deliverAutomatically(now, autoCompleteAt);
+        }
     }
+
 
     //    marks an order payment as failed - event handler method
     @Transactional
@@ -178,6 +194,31 @@ public class OrderService {
     }
 
     @Transactional
+    public DeliveryCodeResponse revealDelivery(UUID orderId, UUID buyerId) {
+        Order order = orderRepository.findByIdAndBuyerId(orderId, buyerId)
+                .orElseThrow(() -> new OrderNotFoundException("Order hasn't been found"));
+
+        if ((order.getOrderStatus() == OrderStatus.DELIVERED || order.getOrderStatus() == OrderStatus.COMPLETED)
+                && order.getOrderItem().getListingTypeSnapshot() == ListingType.AUTODELIVERY) {
+
+            List<String> revealedCodes = deliveredCodes.codesFor(order.getReservationId());
+            if (revealedCodes.isEmpty()) {
+                throw new IllegalStateException("Delivered auto-delivery has no codes");
+            }
+
+            Instant now = clock.instant();
+
+            order.recordFirstReveal(now);
+
+            DeliveryCodeResponse response = new DeliveryCodeResponse(order.getId(), revealedCodes, order.getFirstRevealedAt());
+
+            return response;
+
+        } else throw new InvalidOrderTransitionException("Only delivered, completed orders can be viewed");
+
+    }
+
+    @Transactional
     public void cancelOrder(UUID orderId, UUID buyerId) {
         Order order = orderRepository.findById(orderId)
                 .orElseThrow(() -> new OrderNotFoundException("The specified order hasn't been found"));
@@ -185,6 +226,17 @@ public class OrderService {
         Instant now = clock.instant();
 
         order.cancelByBuyer(buyerId, now);
+        listingInventory.release(order.getOrderItem().getListingId(), order.getReservationId(), now);
+    }
+
+    @Transactional
+    public void cancelOrderBySystem(UUID orderId) {
+        Order order = orderRepository.findById(orderId)
+                .orElseThrow(() -> new OrderNotFoundException("The specified order hasn't been found"));
+
+        Instant now = clock.instant();
+
+        order.cancelBySystem("This listing is no longer available. You have not been charged.", now);
         listingInventory.release(order.getOrderItem().getListingId(), order.getReservationId(), now);
     }
 
@@ -206,7 +258,7 @@ public class OrderService {
         order.markExpired(now);
     }
 
-    //  Method to find expired orders and expire them.
+    //  Method to find orders and expire them.
     public List<UUID> findAutoCompleteOrders() {
         Instant now = clock.instant();
         return this.orderRepository.findTop100ByOrderStatusAndAutoCompleteAtLessThanEqualOrderByAutoCompleteAtAsc(OrderStatus.DELIVERED, now)
@@ -237,5 +289,6 @@ public class OrderService {
             case INGAMEMANUALTRADE -> inGameManualWindow;
         };
     }
+
 
 }

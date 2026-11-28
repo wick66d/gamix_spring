@@ -3,7 +3,6 @@ package com.wick66d.gamix_spring.store.listing.services;
 import com.wick66d.gamix_spring.exception.ListingNotFoundException;
 import com.wick66d.gamix_spring.exception.ListingUnavailableException;
 import com.wick66d.gamix_spring.seller.SellerEligibility;
-import com.wick66d.gamix_spring.seller.SellerProfileRepository;
 import com.wick66d.gamix_spring.store.ListingInventory;
 import com.wick66d.gamix_spring.store.ListingReservation;
 import com.wick66d.gamix_spring.store.ListingStatus;
@@ -31,14 +30,12 @@ class ListingInventoryService implements ListingInventory {
     private final ListingRepository listingRepository;
     private final SellerEligibility sellerEligibility;
     private final ApplicationEventPublisher events;
-    private final SellerProfileRepository sellerProfileRepository;
 
-    ListingInventoryService(DeliveryCodeRepository codeRepository, ListingRepository listingRepository, SellerEligibility sellerEligibility, ApplicationEventPublisher events, SellerProfileRepository sellerProfileRepository) {
+    ListingInventoryService(DeliveryCodeRepository codeRepository, ListingRepository listingRepository, SellerEligibility sellerEligibility, ApplicationEventPublisher events) {
         this.codeRepository = codeRepository;
         this.listingRepository = listingRepository;
         this.sellerEligibility = sellerEligibility;
         this.events = events;
-        this.sellerProfileRepository = sellerProfileRepository;
     }
 
     @Override
@@ -99,10 +96,10 @@ class ListingInventoryService implements ListingInventory {
                 listing.getTitle(), listing.getSeller().getId(),
                 listing.getSeller().getUsername(),
                 listing.getProduct().getId(), listing.getProduct().getName(),
-                listing.getCategory().getId(), listing.getCategory().getName(),
+                listing.getCategory().getId(), listing.getCategory().getName(), listing.getCategory().getCategoryType(),
                 listing.getPlatform().getId(), listing.getPlatform().getName(),
                 listing.getRegion().getId(), listing.getRegion().getName(),
-                listing.getListingType(), listing.getPrice()
+                listing.getListingType(), listing.getCurrency(), listing.getPrice()
         );
     }
 }

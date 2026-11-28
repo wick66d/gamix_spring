@@ -4,6 +4,7 @@ import com.wick66d.gamix_spring.exception.DuplicateListingException;
 import com.wick66d.gamix_spring.exception.ListingNotFoundException;
 import com.wick66d.gamix_spring.identity.config.SecurityConfig;
 import com.wick66d.gamix_spring.identity.services.UserService;
+import com.wick66d.gamix_spring.shared.Currency;
 import com.wick66d.gamix_spring.store.CategoryType;
 import com.wick66d.gamix_spring.store.InventoryStatus;
 import com.wick66d.gamix_spring.store.ListingStatus;
@@ -49,6 +50,7 @@ public class ListingSellerControllerTest {
                 "productId": 1,
                 "title": "10000 WoW gold",
                 "description": "Test listing description",
+                "currency": "EUR",
                 "price": 10.00,
                 "quantityInStock": 10,
                 "platformId": 3,
@@ -75,7 +77,7 @@ public class ListingSellerControllerTest {
 
     @Test
     void createListingReturnsCreatedDraftForAuthenticatedSeller() throws Exception {
-        CreateListingDTO expectedDto = new CreateListingDTO(2L, 1L, TITLE, DESCRIPTION,
+        CreateListingDTO expectedDto = new CreateListingDTO(2L, 1L, TITLE, DESCRIPTION, Currency.EUR,
                 PRICE, STOCK, 3L, 4L, LISTING_TYPE);
 
         when(listingService.createDraftListing(expectedDto, SELLER_ID))
@@ -125,7 +127,7 @@ public class ListingSellerControllerTest {
     @Test
     void creatingDuplicateListingReturnsConflict() throws Exception {
         CreateListingDTO expectedDto = new CreateListingDTO(2L, 1L, TITLE, DESCRIPTION,
-                PRICE, STOCK, 3L, 4L, LISTING_TYPE);
+                Currency.EUR, PRICE, STOCK, 3L, 4L, LISTING_TYPE);
 
         when(listingService.createDraftListing(expectedDto, SELLER_ID))
                 .thenThrow(new DuplicateListingException("You already have this offer"));

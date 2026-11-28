@@ -21,17 +21,17 @@ public class OrderController {
     }
 
     @GetMapping("/{orderId}")
-    public ResponseEntity<OrderResponse> getBuyerOrder(@AuthenticationPrincipal Jwt jwt, @PathVariable UUID orderId) {
+    public ResponseEntity<OrderBuyerResponse> getBuyerOrder(@AuthenticationPrincipal Jwt jwt, @PathVariable UUID orderId) {
         UUID buyerId = UUID.fromString(jwt.getSubject());
 
         return ResponseEntity.ok(orderService.getBuyerOrder(orderId, buyerId));
     }
 
     @GetMapping("/{orderId}/seller")
-    public OrderResponse getSellerOrder(@AuthenticationPrincipal Jwt jwt, @PathVariable UUID orderId) {
+    public ResponseEntity<OrderSellerResponse> getSellerOrder(@AuthenticationPrincipal Jwt jwt, @PathVariable UUID orderId) {
         UUID sellerId = UUID.fromString(jwt.getSubject());
 
-        return orderService.getSellerOrder(orderId, sellerId);
+        return ResponseEntity.ok(orderService.getSellerOrder(orderId, sellerId));
     }
 
     @PostMapping("/{orderId}/delivery")
@@ -43,21 +43,21 @@ public class OrderController {
     }
 
     @GetMapping("/my-purchases")
-    public Page<OrderResponse> myPurchases(@AuthenticationPrincipal Jwt jwt, Pageable pageable) {
+    public Page<OrderBuyerResponse> myPurchases(@AuthenticationPrincipal Jwt jwt, Pageable pageable) {
         UUID buyerId = UUID.fromString(jwt.getSubject());
 
         return this.orderService.getMyPurchases(buyerId, pageable);
     }
 
     @GetMapping("/my-sales")
-    public Page<OrderResponse> mySales(@AuthenticationPrincipal Jwt jwt, Pageable pageable) {
+    public Page<OrderSellerResponse> mySales(@AuthenticationPrincipal Jwt jwt, Pageable pageable) {
         UUID sellerId = UUID.fromString(jwt.getSubject());
 
         return this.orderService.getMySales(sellerId, pageable);
     }
 
     @GetMapping("/awaiting-seller-sales")
-    public Page<OrderResponse> awaitingSellerSales(@AuthenticationPrincipal Jwt jwt, Pageable pageable) {
+    public Page<OrderSellerResponse> awaitingSellerSales(@AuthenticationPrincipal Jwt jwt, Pageable pageable) {
         UUID sellerId = UUID.fromString(jwt.getSubject());
 
         return this.orderService.getAwaitingSellerFulfillmentSales(sellerId, pageable);

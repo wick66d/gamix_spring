@@ -53,6 +53,11 @@ public class GlobalExceptionHandler {
         return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(ex.getMessage());
     }
 
+    @ExceptionHandler(InvalidFeeDetailsException.class)
+    public ResponseEntity<String> handleInvalidFeeDetails(InvalidFeeDetailsException ex) {
+        return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(ex.getMessage());
+    }
+
 
     @ExceptionHandler(InvalidDeliveryTransitionException.class)
     public ResponseEntity<String> handleInvalidDeliveryTransitionException(InvalidDeliveryTransitionException ex) {

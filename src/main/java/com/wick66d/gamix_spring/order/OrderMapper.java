@@ -10,6 +10,18 @@ public interface OrderMapper {
     OrderResponse toResponse(Order order);
 
     @Mapping(
+            target = "lineTotal",
+            source = "order.orderItem.lineTotal"
+    )
+    OrderBuyerResponse toBuyerResponse(Order order);
+
+    @Mapping(
+            target = "lineTotal",
+            source = "order.orderItem.lineTotal"
+    )
+    OrderSellerResponse toSellerResponse(Order order);
+
+    @Mapping(
             target = "listingTitle",
             source = "listingTitleSnapshot"
     )

@@ -13,7 +13,6 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.math.BigDecimal;
 import java.time.Clock;
 import java.time.Duration;
 import java.time.Instant;
@@ -22,7 +21,6 @@ import java.util.UUID;
 
 @Service
 public class OrderService {
-    private final BigDecimal platformFee = BigDecimal.valueOf(2); //Change later!
     private final OrderRepository orderRepository;
     private final ListingInventory listingInventory;
     private final DeliveredCodes deliveredCodes;
@@ -32,11 +30,12 @@ public class OrderService {
     private final Duration autoDeliveryWindow;
 
     private final Duration inGameManualWindow;
+    private final FeePolicy feePolicy;
 
     public OrderService(OrderRepository orderRepository, ListingInventory listingInventory, DeliveredCodes deliveredCodes,
                         OrderMapper orderMapper, Clock clock,
                         @Value("${gamix.orders.payment-window:PT15M}") Duration paymentWindow, @Value("${gamix.orders.auto-complete-window.auto-delivery:24h}") Duration autoDeliveryWindow,
-                        @Value("${gamix.orders.auto-complete-window.manual-trade:72h}") Duration inGameManualWindow) {
+                        @Value("${gamix.orders.auto-complete-window.manual-trade:72h}") Duration inGameManualWindow, FeePolicy feePolicy) {
         this.orderRepository = orderRepository;
         this.listingInventory = listingInventory;
         this.deliveredCodes = deliveredCodes;
@@ -45,6 +44,7 @@ public class OrderService {
         this.paymentWindow = paymentWindow;
         this.autoDeliveryWindow = autoDeliveryWindow;
         this.inGameManualWindow = inGameManualWindow;
+        this.feePolicy = feePolicy;
     }
 
     //    reserve stock for a listing and create a pending order with an expiration of 15mins.
@@ -58,9 +58,9 @@ public class OrderService {
         Instant expiresAt = now.plus(paymentWindow);
 
         PendingOrderDetails orderDetails = new PendingOrderDetails(buyerId, reservation.reservationId(),
-                platformFee, now, expiresAt);
+                now, expiresAt);
 
-        Order order = Order.createPendingOrder(orderDetails, listingOrderItemSnapshot, quantity);
+        Order order = Order.createPendingOrder(orderDetails, listingOrderItemSnapshot, feePolicy, quantity);
 
         Order savedOrder = orderRepository.save(order);
 
@@ -90,18 +90,18 @@ public class OrderService {
         );
     }
 
-    public OrderResponse getBuyerOrder(UUID orderId, UUID buyerId) {
+    public OrderBuyerResponse getBuyerOrder(UUID orderId, UUID buyerId) {
         Order order = orderRepository.findByIdAndBuyerId(orderId, buyerId)
                 .orElseThrow(() -> new OrderNotFoundException("The specified order has not been found"));
 
-        return orderMapper.toResponse(order);
+        return orderMapper.toBuyerResponse(order);
     }
 
-    public OrderResponse getSellerOrder(UUID orderId, UUID sellerId) {
+    public OrderSellerResponse getSellerOrder(UUID orderId, UUID sellerId) {
         Order order = orderRepository.findByOrderItem_SellerIdAndId(sellerId, orderId)
                 .orElseThrow(() -> new OrderNotFoundException("The specified order has not been found"));
 
-        return orderMapper.toResponse(order);
+        return orderMapper.toSellerResponse(order);
     }
 
     //  when payment is done - order is confirmed, seller part - to start fulfillment of the order that was paid for.
@@ -148,19 +148,19 @@ public class OrderService {
         order.autoComplete(now);
     }
 
-    public Page<OrderResponse> getMyPurchases(UUID buyerId, Pageable pageable) {
+    public Page<OrderBuyerResponse> getMyPurchases(UUID buyerId, Pageable pageable) {
         return orderRepository.findByBuyerIdOrderByCreatedAtDesc(buyerId, pageable)
-                .map(orderMapper::toResponse);
+                .map(orderMapper::toBuyerResponse);
     }
 
-    public Page<OrderResponse> getMySales(UUID sellerId, Pageable pageable) {
+    public Page<OrderSellerResponse> getMySales(UUID sellerId, Pageable pageable) {
         return orderRepository.findByOrderItem_SellerIdAndOrderStatusOrderByCreatedAtDesc(sellerId, OrderStatus.COMPLETED, pageable)
-                .map(orderMapper::toResponse);
+                .map(orderMapper::toSellerResponse);
     }
 
-    public Page<OrderResponse> getAwaitingSellerFulfillmentSales(UUID sellerId, Pageable pageable) {
+    public Page<OrderSellerResponse> getAwaitingSellerFulfillmentSales(UUID sellerId, Pageable pageable) {
         return orderRepository.findByOrderItem_SellerIdAndOrderStatusOrderByCreatedAtDesc(sellerId, OrderStatus.CONFIRMED, pageable)
-                .map(orderMapper::toResponse);
+                .map(orderMapper::toSellerResponse);
     }
 
 //    EVENT HANDLER METHODS
@@ -278,9 +278,9 @@ public class OrderService {
     private ListingOrderItemSnapshot mapToSnapshot(ListingReservation reservation) {
         return new ListingOrderItemSnapshot(reservation.listingId(), reservation.title(),
                 reservation.sellerId(), reservation.sellerName(), reservation.productId(),
-                reservation.productName(), reservation.categoryId(), reservation.categoryName(),
+                reservation.productName(), reservation.categoryId(), reservation.categoryName(), reservation.categoryType(),
                 reservation.platformId(), reservation.platformName(), reservation.regionId(),
-                reservation.regionName(), reservation.listingType(), reservation.unitPrice());
+                reservation.regionName(), reservation.listingType(), reservation.currency(), reservation.unitPrice());
     }
 
     private Duration autoCompleteWindow(ListingType listingType) {

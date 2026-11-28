@@ -38,11 +38,63 @@ gamix:
     auto-complete-window:
       auto-delivery: 24h
       manual-trade: 72h
+
+
+  fees:
+    buyer:
+      percentage-rate: 0.00
+      fixed-rate: 0.00
+    commission:
+      currency:
+        percentage-rate: 0.05
+        fixed-rate: 0.00
+      account:
+        percentage-rate: 0.12
+        fixed-rate: 0.00
+      items:
+        percentage-rate: 0.08
+        fixed-rate: 0.00
+      service:
+        percentage-rate: 0.10
+        fixed-rate: 0.00
+      topups:
+        percentage-rate: 0.03
+        fixed-rate: 0.00
+      games:
+        percentage-rate: 0.06
+        fixed-rate: 0.20
+      software:
+        percentage-rate: 0.08
+        fixed-rate: 0.25
+      giftcards:
+        percentage-rate: 0.04
+        fixed-rate: 0.10
+      courses:
+        percentage-rate: 0.05
+        fixed-rate: 0.10
+      subscriptions:
+        percentage-rate: 0.05
+        fixed-rate: 0.10
+
   payments:
     timeout: 30m
   store:
     seeding:
       enabled: false
+    minimum-price-property:
+      minimum-prices:
+        currency: 0.10        # percentage-only rates: any positive price nets > 0, 0.10 is a sane floor
+        account: 0.10
+        items: 0.10
+        service: 0.10
+        topups: 0.10
+        games: 0.22           # 0.20 / (1 - 0.06) = 0.2128 → round up
+        software: 0.28        # 0.25 / (1 - 0.08) = 0.2717
+        giftcards: 0.11       # 0.10 / (1 - 0.04) = 0.1042
+        courses: 0.11         # 0.10 / (1 - 0.05) = 0.1053
+        subscriptions: 0.11
+
+  
   search:
     startup-sync:
       enabled: false

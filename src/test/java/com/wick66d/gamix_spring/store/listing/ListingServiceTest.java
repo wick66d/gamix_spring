@@ -4,7 +4,9 @@ import com.wick66d.gamix_spring.exception.*;
 import com.wick66d.gamix_spring.identity.UserDirectory;
 import com.wick66d.gamix_spring.identity.entities.User;
 import com.wick66d.gamix_spring.seller.SellerEligibility;
+import com.wick66d.gamix_spring.shared.Currency;
 import com.wick66d.gamix_spring.store.ListingStatus;
+import com.wick66d.gamix_spring.store.MinimumPricePolicyImpl;
 import com.wick66d.gamix_spring.store.PauseSource;
 import com.wick66d.gamix_spring.store.UnpublishReason;
 import com.wick66d.gamix_spring.store.category.CategoryRepository;
@@ -75,12 +77,14 @@ class ListingServiceTest {
     private ListingModerationActionRepository moderationActionRepository;
     @Mock
     private SellerEligibility sellerEligibility;
+    private final static MinimumPricePolicyImpl minimumPricePolicy = ListingFixtures.minimumPricePolicy;
     @Mock
     private StoreEventMapper eventMapper;
     @Mock
     private StoreMapper storeMapper;
     @Mock
     private ApplicationEventPublisher eventPublisher;
+
     private ListingService listingService;
 
     private static final String FINGERPRINT_CONSTRAINT =
@@ -104,7 +108,7 @@ class ListingServiceTest {
                 eventMapper,
                 eventPublisher,
                 Clock.fixed(NOW, ZoneOffset.UTC),
-                storeMapper
+                storeMapper, minimumPricePolicy
         );
     }
 
@@ -578,7 +582,7 @@ class ListingServiceTest {
         }
 
         private CreateListingDTO createDto(String title) {
-            return new CreateListingDTO(CATEGORY_ID, PRODUCT_ID, title, ListingFixtures.DESCRIPTION,
+            return new CreateListingDTO(CATEGORY_ID, PRODUCT_ID, title, ListingFixtures.DESCRIPTION, Currency.EUR,
                     ListingFixtures.PRICE, ListingFixtures.STOCK, PLATFORM_ID, REGION_ID,
                     ListingFixtures.LISTING_TYPE);
         }

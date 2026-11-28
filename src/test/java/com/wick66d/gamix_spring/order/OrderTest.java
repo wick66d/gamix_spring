@@ -44,6 +44,18 @@ public class OrderTest {
         assertEquals(OrderStatus.EXPIRED, order.getOrderStatus());
     }
 
+    @Test
+    void pendingOrderCalculatesFeeQuote() {
+        Order order = pendingOrder();
+
+        assertNotNull(order.getBuyerFee());
+        assertNotNull(order.getCommission());
+        assertNotNull(order.getSellerNet());
+        assertNotNull(order.getSellerPercentageRate());
+        assertNotNull(order.getSellerFixedRate());
+
+    }
+
 
     @Test
     void confirmedOrderCanStartFulfillment() {

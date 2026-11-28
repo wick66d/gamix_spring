@@ -1,11 +1,16 @@
 package com.wick66d.gamix_spring.order;
 
+import com.wick66d.gamix_spring.shared.Currency;
+import com.wick66d.gamix_spring.store.CategoryType;
 import com.wick66d.gamix_spring.store.ListingReservation;
 import com.wick66d.gamix_spring.store.ListingType;
+import org.jspecify.annotations.NonNull;
 
 import java.math.BigDecimal;
 import java.time.Duration;
 import java.time.Instant;
+import java.util.HashMap;
+import java.util.Map;
 import java.util.UUID;
 
 public final class OrderFixtures {
@@ -20,7 +25,7 @@ public final class OrderFixtures {
     public static final String TITLE = "10000 WoW gold";
     public static final Long LISTING_ID = 1448L;
     public static final UUID RESERVATION_ID = UUID.fromString("30000000-0000-0000-0000-000000000003");
-    public static final BigDecimal PLATFORM_FEE = BigDecimal.valueOf(2L);
+    public static FeePolicyImpl feePolicyImpl = new FeePolicyImpl(new FeeProperties(getCategoryTypeFeeRateMap(), new FeeRate(BigDecimal.valueOf(0.04), BigDecimal.valueOf(0.20))));
     public static final Long quantity = 2L;
 
     public static Order pendingOrder() {
@@ -28,7 +33,7 @@ public final class OrderFixtures {
     }
 
     public static Order pendingOrder(ListingType listingType) {
-        return Order.createPendingOrder(createOrderDetails(), createListingSnapshot(listingType), quantity);
+        return Order.createPendingOrder(createOrderDetails(), createListingSnapshot(listingType), feePolicyImpl, quantity);
     }
 
     public static Order processingOrder(Order order) {
@@ -64,7 +69,7 @@ public final class OrderFixtures {
 
 
     public static PendingOrderDetails createOrderDetails() {
-        return new PendingOrderDetails(BUYER_ID, RESERVATION_ID, PLATFORM_FEE,
+        return new PendingOrderDetails(BUYER_ID, RESERVATION_ID,
                 CURRENT, EXPIRATION);
     }
 
@@ -77,10 +82,11 @@ public final class OrderFixtures {
                 LISTING_ID, TITLE,
                 sellerId, "test-seller",
                 200L, "World of Warcraft",
-                50L, "Gold",
+                50L, "Gold", CategoryType.CURRENCY,
                 10L, "PC",
                 8L, "EU",
                 ListingType.AUTODELIVERY,
+                Currency.EUR,
                 new BigDecimal("10.00"));
     }
 
@@ -92,12 +98,29 @@ public final class OrderFixtures {
                 "World of Warcraft",
                 50L,
                 "Gold",
+                CategoryType.CURRENCY,
                 10L,
                 "PC",
                 8L,
                 "EU",
                 listingType,
+                Currency.EUR,
                 new BigDecimal("10.00")
         );
+    }
+
+    public static @NonNull Map<CategoryType, FeeRate> getCategoryTypeFeeRateMap() {
+        Map<CategoryType, FeeRate> commission = new HashMap<>();
+        commission.put(CategoryType.ACCOUNT, new FeeRate(BigDecimal.valueOf(0.02), BigDecimal.valueOf(2)));
+        commission.put(CategoryType.CURRENCY, new FeeRate(BigDecimal.valueOf(0.04), BigDecimal.valueOf(4)));
+        commission.put(CategoryType.SERVICE, new FeeRate(BigDecimal.valueOf(0.06), BigDecimal.valueOf(6)));
+        commission.put(CategoryType.COURSES, new FeeRate(BigDecimal.valueOf(0.08), BigDecimal.valueOf(8)));
+        commission.put(CategoryType.GAMES, new FeeRate(BigDecimal.valueOf(0.10), BigDecimal.valueOf(10)));
+        commission.put(CategoryType.GIFTCARDS, new FeeRate(BigDecimal.valueOf(0.12), BigDecimal.valueOf(12)));
+        commission.put(CategoryType.ITEMS, new FeeRate(BigDecimal.valueOf(0.14), BigDecimal.valueOf(14)));
+        commission.put(CategoryType.SOFTWARE, new FeeRate(BigDecimal.valueOf(0.16), BigDecimal.valueOf(16)));
+        commission.put(CategoryType.TOPUPS, new FeeRate(BigDecimal.valueOf(0.18), BigDecimal.valueOf(18)));
+        commission.put(CategoryType.SUBSCRIPTIONS, new FeeRate(BigDecimal.valueOf(0.20), BigDecimal.valueOf(20)));
+        return commission;
     }
 }

@@ -7,6 +7,7 @@ import com.wick66d.gamix_spring.identity.repository.UserRepository;
 import com.wick66d.gamix_spring.search.searchListing.SearchListingDTO;
 import com.wick66d.gamix_spring.search.searchListing.SearchListingService;
 import com.wick66d.gamix_spring.seller.SellerProfile;
+import com.wick66d.gamix_spring.shared.Currency;
 import com.wick66d.gamix_spring.store.InventoryStatus;
 import com.wick66d.gamix_spring.store.ListingStatus;
 import com.wick66d.gamix_spring.store.category.entities.Category;
@@ -268,7 +269,7 @@ public class ListingIntegrationTest {
         User customer = saveUser(new User(ListingFixtures.CUSTOMER_ID,
                 "buyer@gamix.test", "test-buyer"));
         CreateListingDTO dto = new CreateListingDTO(category.getId(), product.getId(), ListingFixtures.TITLE, ListingFixtures.DESCRIPTION,
-                ListingFixtures.PRICE, ListingFixtures.STOCK, platform.getId(), region.getId(),
+                Currency.EUR, ListingFixtures.PRICE, ListingFixtures.STOCK, platform.getId(), region.getId(),
                 ListingFixtures.LISTING_TYPE);
 
         assertThrows(SellerNotFoundException.class, () -> listingService.createDraftListing(dto, customer.getId()));
@@ -309,7 +310,7 @@ public class ListingIntegrationTest {
 
     private ListingDTO createDraft(String title) {
         CreateListingDTO dto = new CreateListingDTO(category.getId(), product.getId(), title, ListingFixtures.DESCRIPTION,
-                ListingFixtures.PRICE, ListingFixtures.STOCK, platform.getId(), region.getId(),
+                Currency.EUR, ListingFixtures.PRICE, ListingFixtures.STOCK, platform.getId(), region.getId(),
                 ListingFixtures.LISTING_TYPE);
 
         return listingService.createDraftListing(dto, seller.getId());
@@ -317,7 +318,7 @@ public class ListingIntegrationTest {
 
     private ListingDTO createDraft(String title, UUID actingUserId) {
         CreateListingDTO dto = new CreateListingDTO(category.getId(), product.getId(), title, ListingFixtures.DESCRIPTION,
-                ListingFixtures.PRICE, ListingFixtures.STOCK, platform.getId(), region.getId(),
+                Currency.EUR, ListingFixtures.PRICE, ListingFixtures.STOCK, platform.getId(), region.getId(),
                 ListingFixtures.LISTING_TYPE);
 
         return listingService.createDraftListing(dto, actingUserId);

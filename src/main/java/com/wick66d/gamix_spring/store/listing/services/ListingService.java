@@ -4,10 +4,7 @@ import com.wick66d.gamix_spring.exception.*;
 import com.wick66d.gamix_spring.identity.UserDirectory;
 import com.wick66d.gamix_spring.identity.entities.User;
 import com.wick66d.gamix_spring.seller.SellerEligibility;
-import com.wick66d.gamix_spring.store.DeleteSource;
-import com.wick66d.gamix_spring.store.ListingStatus;
-import com.wick66d.gamix_spring.store.PauseSource;
-import com.wick66d.gamix_spring.store.UnpublishReason;
+import com.wick66d.gamix_spring.store.*;
 import com.wick66d.gamix_spring.store.category.CategoryRepository;
 import com.wick66d.gamix_spring.store.category.entities.Category;
 import com.wick66d.gamix_spring.store.events.ListingPublishedEvent;
@@ -65,10 +62,11 @@ public class ListingService {
     private final ApplicationEventPublisher events;
     private final Clock clock;
     private final StoreMapper storeMapper;
+    private final MinimumPricePolicy minimumPricePolicy;
     private static final String OFFER_FINGERPRINT_CONSTRAINT = "uq_listing_offer_fingerprint_not_deleted";
 
     public ListingService(ListingRepository listingRepository, PlatformRepository platformRepository, RegionRepository regionRepository,
-                          ProductRepository productRepository, CategoryRepository categoryRepository, UserDirectory userDirectory, ListingModerationActionRepository moderationActionRepository, SellerEligibility sellerEligibility, ListingTextNormalizer textNormalizer, StoreEventMapper eventMapper, ApplicationEventPublisher events, Clock clock, StoreMapper storeMapper) {
+                          ProductRepository productRepository, CategoryRepository categoryRepository, UserDirectory userDirectory, ListingModerationActionRepository moderationActionRepository, SellerEligibility sellerEligibility, ListingTextNormalizer textNormalizer, StoreEventMapper eventMapper, ApplicationEventPublisher events, Clock clock, StoreMapper storeMapper, MinimumPricePolicy minimumPricePolicy) {
         this.listingRepository = listingRepository;
         this.platformRepository = platformRepository;
         this.regionRepository = regionRepository;
@@ -82,6 +80,7 @@ public class ListingService {
         this.events = events;
         this.clock = clock;
         this.storeMapper = storeMapper;
+        this.minimumPricePolicy = minimumPricePolicy;
     }
 
     //SELLER METHODS
@@ -113,17 +112,21 @@ public class ListingService {
         if (duplicateExists)
             throw new DuplicateListingException("You already have this offer for the selected product, platform and region");
 
+
         DraftListingDetails details = new DraftListingDetails(
                 normalizedText.displayValue(),
                 normalizedText.comparisonKey(),
                 dto.description(),
                 dto.price(),
+                dto.currency(),
                 dto.quantityInStock(),
                 dto.listingType()
         );
 
+
         Listing listing = Listing.createDraft(
                 details,
+                minimumPricePolicy,
                 seller,
                 product,
                 category,
@@ -215,6 +218,7 @@ public class ListingService {
             }
         }
 
+
         UpdateListingDetails details = new UpdateListingDetails(
                 normalizedTitle == null ? null : normalizedTitle.displayValue(),
                 normalizedTitle == null ? null : normalizedTitle.comparisonKey(),
@@ -227,7 +231,7 @@ public class ListingService {
 
         ListingStatus statusBefore = listing.getStatus();
 
-        boolean changed = listing.updateDetails(details, now);
+        boolean changed = listing.updateDetails(details, minimumPricePolicy, now);
 
         if (changed) {
             try {

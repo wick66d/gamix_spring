@@ -1,10 +1,8 @@
 package com.wick66d.gamix_spring.store.seed;
 
 import com.wick66d.gamix_spring.identity.entities.User;
-import com.wick66d.gamix_spring.store.CategoryType;
-import com.wick66d.gamix_spring.store.DeleteSource;
-import com.wick66d.gamix_spring.store.ListingType;
-import com.wick66d.gamix_spring.store.PauseSource;
+import com.wick66d.gamix_spring.shared.Currency;
+import com.wick66d.gamix_spring.store.*;
 import com.wick66d.gamix_spring.store.category.entities.Category;
 import com.wick66d.gamix_spring.store.listing.ListingTextNormalizer;
 import com.wick66d.gamix_spring.store.listing.delivery.DeliveryCode;
@@ -87,16 +85,18 @@ final class ListingSeedGenerator {
     private final DeliverySecretCipher cipher;
     private final Instant now;
     private final UUID adminId;
+    private final MinimumPricePolicy minimumPricePolicy;
 
     private final Set<String> usedFingerprints = new HashSet<>();
 
     private final List<DeliveryCode> deliveryCodes = new ArrayList<>();
     private int codeSequence;
 
-    ListingSeedGenerator(Random random, ListingTextNormalizer normalizer, DeliverySecretCipher cipher, Instant now, UUID adminId) {
+    ListingSeedGenerator(Random random, ListingTextNormalizer normalizer, DeliverySecretCipher cipher, MinimumPricePolicy minimumPricePolicy, Instant now, UUID adminId) {
         this.random = random;
         this.normalizer = normalizer;
         this.cipher = cipher;
+        this.minimumPricePolicy = minimumPricePolicy;
         this.now = now;
         this.adminId = adminId;
     }
@@ -134,12 +134,12 @@ final class ListingSeedGenerator {
             Long stock = listingType == ListingType.AUTODELIVERY ? null : manualStock(type);
 
             DraftListingDetails details = new DraftListingDetails(title.displayValue(), title.comparisonKey(), description(listingType),
-                    price(type), stock, listingType);
+                    price(type), Currency.EUR, stock, listingType);
 
             Instant createdAt = now.minus(between(4, 90), ChronoUnit.DAYS)
                     .minusSeconds(random.nextInt(86_400));
 
-            Listing listing = Listing.createDraft(details, seller, product, category, platform, region, createdAt);
+            Listing listing = Listing.createDraft(details, minimumPricePolicy, seller, product, category, platform, region, createdAt);
 
             if (listingType == ListingType.AUTODELIVERY) {
                 uploadFakeCodes(listing, type, createdAt);

@@ -15,7 +15,7 @@ public interface LedgerAccountRepository extends JpaRepository<LedgerAccount, UU
     @Query(value = """
             INSERT into ledger_account (id, type, owner_id, currency)
                         VALUES (gen_random_uuid(), :type, :ownerId, :currency)
-            ON CONFLICT DO nothing 
+            ON CONFLICT DO nothing;
             """, nativeQuery = true)
     void insertIfMissing(String type, UUID ownerId, String currency);
 }

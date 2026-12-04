@@ -9,6 +9,7 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.ArgumentCaptor;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.context.ApplicationEventPublisher;
 
 import java.math.BigDecimal;
 import java.time.Clock;
@@ -38,6 +39,8 @@ public class OrderServiceTest {
     private ListingInventory listingInventory;
     @Mock
     private DeliveredCodes deliveredCodes;
+    @Mock
+    private ApplicationEventPublisher eventPublisher;
     private final FeePolicyImpl feePolicyImpl = OrderFixtures.feePolicyImpl;
     private final Duration AUTO_DELIVERY_WINDOW = Duration.ofHours(24);
 
@@ -46,7 +49,7 @@ public class OrderServiceTest {
 
     private OrderService serviceAt(Instant now) {
         return new OrderService(orderRepository, listingInventory, deliveredCodes, orderMapper,
-                Clock.fixed(now, ZoneOffset.UTC), PAYMENT_WINDOW, AUTO_DELIVERY_WINDOW, INGAME_MANUAL_DELIVERY_WINDOW, feePolicyImpl);
+                Clock.fixed(now, ZoneOffset.UTC), PAYMENT_WINDOW, AUTO_DELIVERY_WINDOW, eventPublisher, INGAME_MANUAL_DELIVERY_WINDOW, feePolicyImpl);
     }
 
     @Test

@@ -8,6 +8,7 @@ import com.wick66d.gamix_spring.store.ListingInventory;
 import com.wick66d.gamix_spring.store.ListingReservation;
 import com.wick66d.gamix_spring.store.ListingType;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
@@ -28,13 +29,14 @@ public class OrderService {
     private final Clock clock;
     private final Duration paymentWindow;
     private final Duration autoDeliveryWindow;
+    private final ApplicationEventPublisher eventPublisher;
 
     private final Duration inGameManualWindow;
     private final FeePolicy feePolicy;
 
     public OrderService(OrderRepository orderRepository, ListingInventory listingInventory, DeliveredCodes deliveredCodes,
                         OrderMapper orderMapper, Clock clock,
-                        @Value("${gamix.orders.payment-window:PT15M}") Duration paymentWindow, @Value("${gamix.orders.auto-complete-window.auto-delivery:24h}") Duration autoDeliveryWindow,
+                        @Value("${gamix.orders.payment-window:PT15M}") Duration paymentWindow, @Value("${gamix.orders.auto-complete-window.auto-delivery:24h}") Duration autoDeliveryWindow, ApplicationEventPublisher eventPublisher,
                         @Value("${gamix.orders.auto-complete-window.manual-trade:72h}") Duration inGameManualWindow, FeePolicy feePolicy) {
         this.orderRepository = orderRepository;
         this.listingInventory = listingInventory;
@@ -43,6 +45,7 @@ public class OrderService {
         this.clock = clock;
         this.paymentWindow = paymentWindow;
         this.autoDeliveryWindow = autoDeliveryWindow;
+        this.eventPublisher = eventPublisher;
         this.inGameManualWindow = inGameManualWindow;
         this.feePolicy = feePolicy;
     }
@@ -133,6 +136,9 @@ public class OrderService {
         Order order = orderRepository.findById(orderId)
                 .orElseThrow(() -> new OrderNotFoundException("Order hasn't been found"));
         order.completeByBuyer(buyerId, clock.instant());
+
+        eventPublisher.publishEvent(new OrderCompletedEvent(orderId, order.getOrderItem().getSellerId(), order.getCurrency(),
+                order.getTotalAmount(), order.getSellerNet(), order.getCommission(), order.getBuyerFee()));
     }
 
     @Transactional
@@ -146,6 +152,9 @@ public class OrderService {
         }
 
         order.autoComplete(now);
+
+        eventPublisher.publishEvent(new OrderCompletedEvent(orderId, order.getOrderItem().getSellerId(), order.getCurrency(),
+                order.getTotalAmount(), order.getSellerNet(), order.getCommission(), order.getBuyerFee()));
     }
 
     public Page<OrderBuyerResponse> getMyPurchases(UUID buyerId, Pageable pageable) {
@@ -180,6 +189,9 @@ public class OrderService {
             Instant autoCompleteAt = now.plus(autoCompleteWindow(order.getOrderItem().getListingTypeSnapshot()));
             order.deliverAutomatically(now, autoCompleteAt);
         }
+
+        eventPublisher.publishEvent(new OrderPaidEvent(orderId, order.getOrderItem().getSellerId(), order.getCurrency(),
+                order.getTotalAmount(), order.getSellerNet(), order.getCommission(), order.getBuyerFee()));
     }
 
 

@@ -4,7 +4,6 @@ import com.wick66d.gamix_spring.exception.*;
 import com.wick66d.gamix_spring.identity.UserDirectory;
 import com.wick66d.gamix_spring.identity.entities.User;
 import com.wick66d.gamix_spring.seller.SellerEligibility;
-import com.wick66d.gamix_spring.shared.Currency;
 import com.wick66d.gamix_spring.store.ListingStatus;
 import com.wick66d.gamix_spring.store.MinimumPricePolicyImpl;
 import com.wick66d.gamix_spring.store.PauseSource;
@@ -582,7 +581,7 @@ class ListingServiceTest {
         }
 
         private CreateListingDTO createDto(String title) {
-            return new CreateListingDTO(CATEGORY_ID, PRODUCT_ID, title, ListingFixtures.DESCRIPTION, Currency.EUR,
+            return new CreateListingDTO(CATEGORY_ID, PRODUCT_ID, title, ListingFixtures.DESCRIPTION,
                     ListingFixtures.PRICE, ListingFixtures.STOCK, PLATFORM_ID, REGION_ID,
                     ListingFixtures.LISTING_TYPE);
         }

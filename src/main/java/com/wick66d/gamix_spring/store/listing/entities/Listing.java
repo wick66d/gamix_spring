@@ -149,6 +149,10 @@ public class Listing {
             throw new InvalidListingDetailsException("Currency must be set");
         }
 
+        if (details.currency() != Currency.DEFAULT) {
+            throw new InvalidListingDetailsException("Only EUR is available");
+        }
+
         if (details.listingType() == ListingType.AUTODELIVERY) {
             if (details.quantityInStock() != null) {
                 throw new InvalidListingDetailsException("Auto-delivery stock comes from uploaded codes");

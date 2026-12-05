@@ -15,13 +15,13 @@ public class LedgerPosting {
     private UUID id;
     @Enumerated(EnumType.STRING)
     private PostingType type;
-    private UUID orderId;
+    private UUID referenceId;
     private Instant occurredAt;
 
 
-    public LedgerPosting(PostingType type, UUID orderId, Instant occurredAt) {
+    public LedgerPosting(PostingType type, UUID referenceId, Instant occurredAt) {
         this.type = type;
-        this.orderId = orderId;
+        this.referenceId = referenceId;
         this.occurredAt = occurredAt;
     }
 }

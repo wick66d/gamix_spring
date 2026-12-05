@@ -27,6 +27,10 @@ class FeePolicyImpl implements FeePolicy {
         BigDecimal buyerPercentageRate = buyerRate.percentageRate();
         BigDecimal buyerFixedRate = buyerRate.fixedRate();
 
+        if (currency != Currency.DEFAULT) {
+            throw new InvalidFeeDetailsException("Currency must be EUR");
+        }
+
         int scale = java.util.Currency.getInstance(currency.name()).getDefaultFractionDigits();
 
         BigDecimal commission = calculateSellerFee(quantity, lineTotal, percentageRate, fixedRate, scale);

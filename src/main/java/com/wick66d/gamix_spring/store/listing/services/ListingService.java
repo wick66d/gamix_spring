@@ -4,6 +4,7 @@ import com.wick66d.gamix_spring.exception.*;
 import com.wick66d.gamix_spring.identity.UserDirectory;
 import com.wick66d.gamix_spring.identity.entities.User;
 import com.wick66d.gamix_spring.seller.SellerEligibility;
+import com.wick66d.gamix_spring.shared.Currency;
 import com.wick66d.gamix_spring.store.*;
 import com.wick66d.gamix_spring.store.category.CategoryRepository;
 import com.wick66d.gamix_spring.store.category.entities.Category;
@@ -118,7 +119,7 @@ public class ListingService {
                 normalizedText.comparisonKey(),
                 dto.description(),
                 dto.price(),
-                dto.currency(),
+                Currency.EUR,
                 dto.quantityInStock(),
                 dto.listingType()
         );

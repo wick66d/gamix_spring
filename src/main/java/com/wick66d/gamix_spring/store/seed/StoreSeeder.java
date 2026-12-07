@@ -4,6 +4,7 @@ import com.wick66d.gamix_spring.identity.UserDirectory;
 import com.wick66d.gamix_spring.identity.entities.User;
 import com.wick66d.gamix_spring.seller.SellerProfile;
 import com.wick66d.gamix_spring.seller.SellerProfileRepository;
+import com.wick66d.gamix_spring.store.MinimumPricePolicy;
 import com.wick66d.gamix_spring.store.category.entities.Category;
 import com.wick66d.gamix_spring.store.listing.ListingTextNormalizer;
 import com.wick66d.gamix_spring.store.listing.delivery.DeliveryCodeRepository;
@@ -53,8 +54,9 @@ public class StoreSeeder implements CommandLineRunner {
     private final DeliveryCodeRepository deliveryCodeRepository;
     private final Clock clock;
     private final ListingTextNormalizer textNormalizer;
+    private final MinimumPricePolicy minimumPricePolicy;
 
-    public StoreSeeder(ProductRepository productRepository, PlatformRepository platformRepository, RegionRepository regionRepository, ObjectMapper objectMapper, ListingRepository listingRepository, UserDirectory userDirectory, SellerProfileRepository sellerProfileRepository, DeliverySecretCipher cipher, DeliveryCodeRepository deliveryCodeRepository, Clock clock, ListingTextNormalizer textNormalizer) {
+    public StoreSeeder(ProductRepository productRepository, PlatformRepository platformRepository, RegionRepository regionRepository, ObjectMapper objectMapper, ListingRepository listingRepository, UserDirectory userDirectory, SellerProfileRepository sellerProfileRepository, DeliverySecretCipher cipher, DeliveryCodeRepository deliveryCodeRepository, Clock clock, ListingTextNormalizer textNormalizer, MinimumPricePolicy minimumPricePolicy) {
         this.productRepository = productRepository;
         this.platformRepository = platformRepository;
         this.regionRepository = regionRepository;
@@ -66,6 +68,7 @@ public class StoreSeeder implements CommandLineRunner {
         this.deliveryCodeRepository = deliveryCodeRepository;
         this.clock = clock;
         this.textNormalizer = textNormalizer;
+        this.minimumPricePolicy = minimumPricePolicy;
     }
 
     @Override
@@ -86,7 +89,7 @@ public class StoreSeeder implements CommandLineRunner {
         List<SeededProduct> catalog = seedCatalog();
 
         ListingSeedGenerator generator = new ListingSeedGenerator(
-                new Random(RANDOM_SEED), textNormalizer, cipher, now, adminId
+                new Random(RANDOM_SEED), textNormalizer, cipher, minimumPricePolicy, now, adminId
         );
         ListingSeedGenerator.GeneratedListings generated = generator.generate(catalog, sellers,
                 LISTING_COUNT);

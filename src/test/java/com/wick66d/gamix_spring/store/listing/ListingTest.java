@@ -45,6 +45,23 @@ public class ListingTest {
         }
 
         @Test
+        void noStartAsDraftWithLessThanMinimumPrice() {
+            assertThrows(InvalidListingDetailsException.class, ListingFixtures::draftListingBelowMinimum);
+        }
+
+        @Test
+        void startAsDraftWithEqualToMinimumPrice() {
+            Listing listing = ListingFixtures.draftEqualToMinimumListing();
+
+            assertEquals(ListingStatus.DRAFT, listing.getStatus());
+            assertEquals(ListingFixtures.TITLE, listing.getTitle());
+            assertEquals("10000 wow gold", listing.getTitleKey());
+            assertEquals(ListingFixtures.MINIMUM_PRICE, listing.getPrice());
+            assertEquals(ListingFixtures.STOCK, listing.getQuantityInStock());
+            assertNull(listing.getSubmittedAt());
+        }
+
+        @Test
         void copiesMarketTypeFromProduct() {
             Listing listing = ListingFixtures.draftListing();
 
@@ -338,7 +355,7 @@ public class ListingTest {
         void titleChangeSendsActiveListingBackToReview() {
             Listing listing = ListingFixtures.activeListing();
 
-            boolean changed = listing.updateDetails(title("Cheap WoW gold 20k", "cheap wow gold 20k"), LATER);
+            boolean changed = listing.updateDetails(title("Cheap WoW gold 20k", "cheap wow gold 20k"), ListingFixtures.minimumPricePolicy, LATER);
 
             assertTrue(changed);
             assertEquals(ListingStatus.PENDING_REVIEW, listing.getStatus());
@@ -351,7 +368,7 @@ public class ListingTest {
         void descriptionChangeSendsActiveListingBackToReview() {
             Listing listing = ListingFixtures.activeListing();
 
-            listing.updateDetails(description("A completely new description"), LATER);
+            listing.updateDetails(description("A completely new description"), ListingFixtures.minimumPricePolicy, LATER);
 
             assertEquals(ListingStatus.PENDING_REVIEW, listing.getStatus());
             assertEquals("A completely new description", listing.getDescription());
@@ -361,7 +378,7 @@ public class ListingTest {
         void stockChangeKeepsActiveListingActive() {
             Listing listing = ListingFixtures.activeListing();
 
-            boolean changed = listing.updateDetails(stock(25L), LATER);
+            boolean changed = listing.updateDetails(stock(25L), ListingFixtures.minimumPricePolicy, LATER);
 
             assertTrue(changed);
             assertEquals(ListingStatus.ACTIVE, listing.getStatus());
@@ -372,17 +389,17 @@ public class ListingTest {
         void stockChangeToZeroMarksSoldOutAndBackMarksAvailable() {
             Listing listing = ListingFixtures.activeListing();
 
-            listing.updateDetails(stock(0L), LATER);
+            listing.updateDetails(stock(0L), ListingFixtures.minimumPricePolicy, LATER);
             assertEquals(InventoryStatus.SOLD_OUT, listing.getInventoryStatus());
 
-            listing.updateDetails(stock(5L), LATER);
+            listing.updateDetails(stock(5L), ListingFixtures.minimumPricePolicy, LATER);
             assertEquals(InventoryStatus.AVAILABLE, listing.getInventoryStatus());
         }
 
         @Test
         void smallPriceChangeKeepsActiveListingActive() {
             Listing listing = ListingFixtures.activeListing(); //price 10.00
-            listing.updateDetails(price("10.50"), LATER); //5%
+            listing.updateDetails(price("10.50"), ListingFixtures.minimumPricePolicy, LATER); //5%
 
             assertEquals(ListingStatus.ACTIVE, listing.getStatus());
             assertEquals(new BigDecimal("10.50"), listing.getPrice());
@@ -391,10 +408,16 @@ public class ListingTest {
         @Test
         void largePriceChangeSendsActiveListingBackToReview() {
             Listing listing = ListingFixtures.activeListing(); //price 10.00
-            listing.updateDetails(price("12.00"), LATER); //20%
+            listing.updateDetails(price("12.00"), ListingFixtures.minimumPricePolicy, LATER); //20%
 
             assertEquals(ListingStatus.PENDING_REVIEW, listing.getStatus());
             assertEquals(new BigDecimal("12.00"), listing.getPrice());
+        }
+
+        @Test
+        void lessThanMinimumPriceChangeThrows() {
+            Listing listing = ListingFixtures.activeListing();
+            assertThrows(InvalidListingDetailsException.class, () -> listing.updateDetails(price("0.08"), ListingFixtures.minimumPricePolicy, LATER));
         }
 
         @Test
@@ -403,7 +426,7 @@ public class ListingTest {
             Platform xbox = new Platform("Xbox", listing.getProduct());
             xbox.setId(2L);
 
-            listing.updateDetails(platform(xbox), LATER);
+            listing.updateDetails(platform(xbox), ListingFixtures.minimumPricePolicy, LATER);
 
             assertEquals(ListingStatus.PENDING_REVIEW, listing.getStatus());
             assertSame(xbox, listing.getPlatform());
@@ -415,7 +438,7 @@ public class ListingTest {
             Region eu = new Region("EU", listing.getProduct());
             eu.setId(2L);
 
-            listing.updateDetails(region(eu), LATER);
+            listing.updateDetails(region(eu), ListingFixtures.minimumPricePolicy, LATER);
 
             assertEquals(ListingStatus.PENDING_REVIEW, listing.getStatus());
             assertSame(eu, listing.getRegion());
@@ -433,7 +456,7 @@ public class ListingTest {
             foreignPlatform.setId(2L);
 
             assertThrows(IllegalArgumentException.class, () ->
-                    listing.updateDetails(platform(foreignPlatform), LATER));
+                    listing.updateDetails(platform(foreignPlatform), ListingFixtures.minimumPricePolicy, LATER));
         }
 
         @Test
@@ -451,7 +474,7 @@ public class ListingTest {
                     null
             );
 
-            boolean changed = listing.updateDetails(sameValues, LATER);
+            boolean changed = listing.updateDetails(sameValues, ListingFixtures.minimumPricePolicy, LATER);
 
             assertFalse(changed);
             assertEquals(ListingStatus.ACTIVE, listing.getStatus());
@@ -462,7 +485,7 @@ public class ListingTest {
         void returnsFalseWhenNothingIsProvided() {
             Listing listing = ListingFixtures.activeListing();
 
-            boolean changed = listing.updateDetails(nothing(), LATER);
+            boolean changed = listing.updateDetails(nothing(), ListingFixtures.minimumPricePolicy, LATER);
 
             assertFalse(changed);
             assertEquals(ListingStatus.ACTIVE, listing.getStatus());
@@ -472,7 +495,7 @@ public class ListingTest {
         void editingDraftKeepsItDraft() {
             Listing listing = ListingFixtures.draftListing();
 
-            listing.updateDetails(title("Cheap WoW gold 20k", "cheap wow gold 20k"), LATER);
+            listing.updateDetails(title("Cheap WoW gold 20k", "cheap wow gold 20k"), ListingFixtures.minimumPricePolicy, LATER);
 
             assertEquals(ListingStatus.DRAFT, listing.getStatus());
         }
@@ -481,7 +504,7 @@ public class ListingTest {
         void editingRejectedListingReturnsItToDraftAndClearsRejection() {
             Listing listing = rejected();
 
-            listing.updateDetails(description("Fixed the description"), LATER);
+            listing.updateDetails(description("Fixed the description"), ListingFixtures.minimumPricePolicy, LATER);
 
             assertEquals(ListingStatus.DRAFT, listing.getStatus());
             assertNull(listing.getLastRejectedBy());
@@ -493,7 +516,7 @@ public class ListingTest {
         void sensitiveEditOnSellerPausedListingSendsItToReview() {
             Listing listing = pausedBySeller();
 
-            listing.updateDetails(description("Updated while paused"), LATER);
+            listing.updateDetails(description("Updated while paused"), ListingFixtures.minimumPricePolicy, LATER);
 
             assertEquals(ListingStatus.PENDING_REVIEW, listing.getStatus());
         }
@@ -502,7 +525,7 @@ public class ListingTest {
         void stockEditOnSellerPausedListingKeepsItPaused() {
             Listing listing = pausedBySeller();
 
-            listing.updateDetails(stock(3L), LATER);
+            listing.updateDetails(stock(3L), ListingFixtures.minimumPricePolicy, LATER);
 
             assertEquals(ListingStatus.PAUSED, listing.getStatus());
         }
@@ -512,7 +535,7 @@ public class ListingTest {
             Listing listing = ListingFixtures.pendingReviewListing();
 
             assertThrows(InvalidListingTransitionException.class, () ->
-                    listing.updateDetails(stock(3L), LATER));
+                    listing.updateDetails(stock(3L), ListingFixtures.minimumPricePolicy, LATER));
 
             assertEquals(ListingFixtures.STOCK, listing.getQuantityInStock());
         }
@@ -522,7 +545,7 @@ public class ListingTest {
             Listing listing = pausedByAdmin();
 
             assertThrows(InvalidListingTransitionException.class, () ->
-                    listing.updateDetails(stock(3L), LATER));
+                    listing.updateDetails(stock(3L), ListingFixtures.minimumPricePolicy, LATER));
         }
 
         @Test
@@ -531,7 +554,7 @@ public class ListingTest {
             listing.markDeleted(DeleteSource.SELLER, SELLER_ID, "Gone", NOW);
 
             assertThrows(InvalidListingTransitionException.class,
-                    () -> listing.updateDetails(stock(3L), LATER));
+                    () -> listing.updateDetails(stock(3L), ListingFixtures.minimumPricePolicy, LATER));
         }
     }
 
@@ -681,8 +704,8 @@ public class ListingTest {
 
     //    UpdateListingDetails entities with one changed property
     private static UpdateListingDetails title(String title, String titleKey) {
-        return new UpdateListingDetails(title, titleKey,
-                null, null, null, null, null);
+        return new UpdateListingDetails(title, titleKey, null,
+                null, null, null, null);
     }
 
     private static UpdateListingDetails description(String description) {

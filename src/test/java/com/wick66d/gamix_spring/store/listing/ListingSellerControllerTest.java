@@ -49,6 +49,7 @@ public class ListingSellerControllerTest {
                 "productId": 1,
                 "title": "10000 WoW gold",
                 "description": "Test listing description",
+                "currency": "EUR",
                 "price": 10.00,
                 "quantityInStock": 10,
                 "platformId": 3,

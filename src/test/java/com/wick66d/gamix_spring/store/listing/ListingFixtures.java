@@ -1,24 +1,27 @@
 package com.wick66d.gamix_spring.store.listing;
 
 import com.wick66d.gamix_spring.identity.entities.User;
-import com.wick66d.gamix_spring.store.CategoryType;
-import com.wick66d.gamix_spring.store.ListingType;
-import com.wick66d.gamix_spring.store.MarketType;
+import com.wick66d.gamix_spring.shared.Currency;
+import com.wick66d.gamix_spring.store.*;
 import com.wick66d.gamix_spring.store.category.entities.Category;
 import com.wick66d.gamix_spring.store.listing.entities.DraftListingDetails;
 import com.wick66d.gamix_spring.store.listing.entities.Listing;
 import com.wick66d.gamix_spring.store.platform.Platform;
 import com.wick66d.gamix_spring.store.product.entities.Product;
 import com.wick66d.gamix_spring.store.region.Region;
+import org.jspecify.annotations.NonNull;
 import org.springframework.test.util.ReflectionTestUtils;
 
 import java.math.BigDecimal;
 import java.time.Instant;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 
 public final class ListingFixtures {
     public static final UUID SELLER_ID = UUID.fromString("10000000-0000-0000-0000-000000000001");
+
     public static final UUID ADMIN_ID = UUID.fromString("20000000-0000-0000-0000-000000000002");
     public static final UUID CUSTOMER_ID = UUID.fromString("90000009-0000-0000-0000-900000000009");
     public static final Long LISTING_ID = 1L;
@@ -33,8 +36,13 @@ public final class ListingFixtures {
     public static final String TITLE = "10000 WoW gold";
     public static final String DESCRIPTION = "Test listing description";
     public static final BigDecimal PRICE = new BigDecimal("10.00");
+    public static final BigDecimal PRICE_BELOW_MINIMUM = new BigDecimal("0.01");
+
+    public static final BigDecimal MINIMUM_PRICE = new BigDecimal("0.22");
     public static final long STOCK = 10L;
     public static final ListingType LISTING_TYPE = ListingType.INGAMEMANUALTRADE;
+    public static MinimumPricePolicyImpl minimumPricePolicy = new MinimumPricePolicyImpl(new MinimumPriceProperties(getCategoryTypeMinimumPriceMap()));
+
 
     private static final ListingTextNormalizer NORMALIZER = new ListingTextNormalizer();
 
@@ -70,6 +78,14 @@ public final class ListingFixtures {
         return inMemoryDraft(STOCK, PRICE);
     }
 
+    public static Listing draftEqualToMinimumListing() {
+        return inMemoryDraft(STOCK, MINIMUM_PRICE);
+    }
+
+    public static Listing draftListingBelowMinimum() {
+        return inMemoryDraft(STOCK, PRICE_BELOW_MINIMUM);
+    }
+
     public static Listing pendingReviewListing() {
         return submit(draftListing());
     }
@@ -78,7 +94,6 @@ public final class ListingFixtures {
         return activeListing(STOCK, PRICE);
     }
 
-
     public static Listing activeListing(long stock, BigDecimal price) {
         return approve(submit(inMemoryDraft(stock, price)));
     }
@@ -86,7 +101,7 @@ public final class ListingFixtures {
     //  Integration tests
     public static Listing activeListing(User seller, Product product, Category category,
                                         Platform platform, Region region) {
-        return approve(submit(newDraft(STOCK, PRICE, seller, product, category, platform, region)));
+        return approve(submit(newDraft(STOCK, Currency.EUR, PRICE, seller, product, category, platform, region)));
     }
 
 
@@ -96,18 +111,19 @@ public final class ListingFixtures {
                                             Platform platform, Region region) {
         ListingTextNormalizer.NormalizedText title = NORMALIZER.normalizeTitle(TITLE);
         DraftListingDetails details = new DraftListingDetails(title.displayValue(), title.comparisonKey(),
-                DESCRIPTION, PRICE, null, ListingType.AUTODELIVERY);   // stock comes from uploaded codes
-        return Listing.createDraft(details, seller, product, category, platform, region, CREATED_AT);
+                DESCRIPTION, PRICE, Currency.EUR, null, ListingType.AUTODELIVERY);   // stock comes from uploaded codes
+        return Listing.createDraft(details, minimumPricePolicy, seller, product, category, platform, region, CREATED_AT);
     }
 
-    public static Listing submitAndApprove(Listing listing) {
-        return approve(submit(listing));
+
+    public static void submitAndApprove(Listing listing) {
+        approve(submit(listing));
     }
-    
+
     private static Listing inMemoryDraft(long stock, BigDecimal price) {
         Product product = product();
 
-        Listing listing = newDraft(stock, price, seller(), product,
+        Listing listing = newDraft(stock, Currency.EUR, price, seller(), product,
                 category(product), platform(product), region(product));
 
         ReflectionTestUtils.setField(listing, "id", LISTING_ID);
@@ -116,10 +132,10 @@ public final class ListingFixtures {
 
     public static Listing draftListing(User seller, Product product, Category category,
                                        Platform platform, Region region) {
-        return newDraft(STOCK, PRICE, seller, product, category, platform, region);
+        return newDraft(STOCK, Currency.EUR, PRICE, seller, product, category, platform, region);
     }
 
-    private static Listing newDraft(long stock, BigDecimal price, User seller, Product product,
+    private static Listing newDraft(long stock, Currency currency, BigDecimal price, User seller, Product product,
                                     Category category, Platform platform, Region region) {
         ListingTextNormalizer.NormalizedText title = NORMALIZER.normalizeTitle(TITLE);
 
@@ -128,12 +144,13 @@ public final class ListingFixtures {
                 title.comparisonKey(),
                 DESCRIPTION,
                 price,
+                currency,
                 stock,
                 LISTING_TYPE
         );
-
-        return Listing.createDraft(listingDetails, seller, product,
+        return Listing.createDraft(listingDetails, minimumPricePolicy, seller, product,
                 category, platform, region, CREATED_AT);
+
     }
 
     private static Listing submit(Listing listing) {
@@ -146,5 +163,19 @@ public final class ListingFixtures {
         return listing;
     }
 
+    public static @NonNull Map<CategoryType, BigDecimal> getCategoryTypeMinimumPriceMap() {
+        Map<CategoryType, BigDecimal> minimumPrices = new HashMap<>();
+        minimumPrices.put(CategoryType.ACCOUNT, new BigDecimal("0.10"));
+        minimumPrices.put(CategoryType.CURRENCY, new BigDecimal("0.10"));
+        minimumPrices.put(CategoryType.SERVICE, new BigDecimal("0.10"));
+        minimumPrices.put(CategoryType.COURSES, new BigDecimal("0.20"));
+        minimumPrices.put(CategoryType.GAMES, new BigDecimal("0.28"));
+        minimumPrices.put(CategoryType.GIFTCARDS, new BigDecimal("0.10"));
+        minimumPrices.put(CategoryType.ITEMS, new BigDecimal("0.12"));
+        minimumPrices.put(CategoryType.SOFTWARE, new BigDecimal("0.10"));
+        minimumPrices.put(CategoryType.TOPUPS, new BigDecimal("0.10"));
+        minimumPrices.put(CategoryType.SUBSCRIPTIONS, new BigDecimal("0.12"));
+        return minimumPrices;
+    }
 
 }

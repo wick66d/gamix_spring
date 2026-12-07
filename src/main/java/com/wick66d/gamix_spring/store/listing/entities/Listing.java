@@ -4,6 +4,7 @@ import com.wick66d.gamix_spring.exception.InvalidListingDetailsException;
 import com.wick66d.gamix_spring.exception.InvalidListingTransitionException;
 import com.wick66d.gamix_spring.exception.InvalidPurchaseQuantityException;
 import com.wick66d.gamix_spring.identity.entities.User;
+import com.wick66d.gamix_spring.shared.Currency;
 import com.wick66d.gamix_spring.store.*;
 import com.wick66d.gamix_spring.store.category.entities.Category;
 import com.wick66d.gamix_spring.store.platform.Platform;
@@ -36,6 +37,10 @@ public class Listing {
     @Column(length = 2000)
     private String description;
     private BigDecimal price;
+
+    @Enumerated(EnumType.STRING)
+    private Currency currency;
+
     private Long quantityInStock;
 
     @Enumerated(EnumType.STRING)
@@ -125,6 +130,7 @@ public class Listing {
 
 
     public static Listing createDraft(DraftListingDetails details,
+                                      MinimumPricePolicy minimumPricePolicy,
                                       @NonNull User seller,
                                       @NonNull Product product,
                                       @NonNull Category category,
@@ -134,6 +140,17 @@ public class Listing {
 
         if (details.price() == null || details.price().signum() <= 0) {
             throw new InvalidListingDetailsException("Price must be positive");
+        }
+
+        boolean minimumPriceMet = details.price().compareTo(minimumPricePolicy.getMinimumPrice(category.getCategoryType())) >= 0;
+        if (!minimumPriceMet) throw new InvalidListingDetailsException("Minimum price not met");
+
+        if (details.currency() == null) {
+            throw new InvalidListingDetailsException("Currency must be set");
+        }
+
+        if (details.currency() != Currency.DEFAULT) {
+            throw new InvalidListingDetailsException("Only EUR is available");
         }
 
         if (details.listingType() == ListingType.AUTODELIVERY) {
@@ -151,7 +168,7 @@ public class Listing {
         listing.price = details.price();
         listing.quantityInStock = details.listingType() == ListingType.AUTODELIVERY ? 0L : details.quantityInStock();
         listing.listingType = details.listingType();
-
+        listing.currency = details.currency();
         listing.seller = seller;
         listing.product = product;
         listing.category = category;
@@ -181,7 +198,7 @@ public class Listing {
         inventoryStatus = quantityInStock == 0 ? InventoryStatus.SOLD_OUT : InventoryStatus.AVAILABLE;
     }
 
-    public boolean updateDetails(@NonNull UpdateListingDetails details, @NonNull Instant now) {
+    public boolean updateDetails(@NonNull UpdateListingDetails details, MinimumPricePolicy minimumPricePolicy, @NonNull Instant now) {
         boolean moderationSensitiveFieldChanged = false;
 
         requireEditable();
@@ -211,6 +228,9 @@ public class Listing {
             priceChanged = details.price().compareTo(price) != 0;
 
             if (priceChanged) {
+                BigDecimal minimum = minimumPricePolicy.getMinimumPrice(category.getCategoryType());
+                if (details.price().compareTo(minimum) < 0)
+                    throw new InvalidListingDetailsException("Minimum price not met");
                 boolean priceRequiresReview =
                         DEFAULT_PRICE_RULE.requiresReview(price, details.price());
 

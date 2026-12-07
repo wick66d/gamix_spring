@@ -11,7 +11,6 @@ public record OrderResponse(
         UUID buyerId,
         OrderStatus orderStatus,
         Currency currency,
-        BigDecimal platformFeeAmount,
         BigDecimal totalAmount,
         Instant createdAt,
         Instant expiresAt,

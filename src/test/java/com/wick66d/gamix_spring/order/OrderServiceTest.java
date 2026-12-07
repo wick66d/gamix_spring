@@ -9,6 +9,7 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.ArgumentCaptor;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.context.ApplicationEventPublisher;
 
 import java.math.BigDecimal;
 import java.time.Clock;
@@ -38,6 +39,9 @@ public class OrderServiceTest {
     private ListingInventory listingInventory;
     @Mock
     private DeliveredCodes deliveredCodes;
+    @Mock
+    private ApplicationEventPublisher eventPublisher;
+    private final FeePolicyImpl feePolicyImpl = OrderFixtures.feePolicyImpl;
     private final Duration AUTO_DELIVERY_WINDOW = Duration.ofHours(24);
 
     private final Duration INGAME_MANUAL_DELIVERY_WINDOW = Duration.ofHours(72);
@@ -45,7 +49,7 @@ public class OrderServiceTest {
 
     private OrderService serviceAt(Instant now) {
         return new OrderService(orderRepository, listingInventory, deliveredCodes, orderMapper,
-                Clock.fixed(now, ZoneOffset.UTC), PAYMENT_WINDOW, AUTO_DELIVERY_WINDOW, INGAME_MANUAL_DELIVERY_WINDOW);
+                Clock.fixed(now, ZoneOffset.UTC), PAYMENT_WINDOW, AUTO_DELIVERY_WINDOW, eventPublisher, INGAME_MANUAL_DELIVERY_WINDOW, feePolicyImpl);
     }
 
     @Test
@@ -66,7 +70,7 @@ public class OrderServiceTest {
         assertEquals(OrderStatus.PENDING_PAYMENT, order.getOrderStatus());
         assertEquals(NOW, order.getCreatedAt());
         assertEquals(NOW.plus(PAYMENT_WINDOW), order.getExpiresAt());
-        assertEquals(new BigDecimal("22.00"), order.getTotalAmount());
+        assertEquals(new BigDecimal("21.00"), order.getTotalAmount());
 
         OrderItem item = order.getOrderItem();
         assertEquals(LISTING_ID, item.getListingId());

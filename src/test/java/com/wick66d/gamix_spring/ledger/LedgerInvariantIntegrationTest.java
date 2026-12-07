@@ -1,0 +1,92 @@
+package com.wick66d.gamix_spring.ledger;
+
+import com.wick66d.gamix_spring.order.OrderCompletedEvent;
+import com.wick66d.gamix_spring.order.OrderPaidEvent;
+import com.wick66d.gamix_spring.shared.Currency;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.testcontainers.service.connection.ServiceConnection;
+import org.springframework.context.ApplicationEventPublisher;
+import org.springframework.test.context.ActiveProfiles;
+import org.springframework.transaction.annotation.Transactional;
+import org.testcontainers.junit.jupiter.Container;
+import org.testcontainers.junit.jupiter.Testcontainers;
+import org.testcontainers.postgresql.PostgreSQLContainer;
+
+import java.math.BigDecimal;
+import java.util.UUID;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+
+@Testcontainers
+@ActiveProfiles("test")
+@SpringBootTest
+@Transactional
+class LedgerInvariantIntegrationTest {
+
+    @Container
+    @ServiceConnection
+    static PostgreSQLContainer postgres = new PostgreSQLContainer("postgres:17");
+
+    @Autowired
+    private ApplicationEventPublisher events;
+
+    @Autowired
+    private SellerBalances sellerBalances;
+
+    @Autowired
+    private LedgerAccountRepository accountRepository;
+
+    @Autowired
+    private LedgerTransferRepository transferRepository;
+
+    @Test
+    void allAccountsSumToZeroAndEscrowMatchesUnfinishedOrders() {
+        UUID seller1 = UUID.randomUUID();
+        UUID seller2 = UUID.randomUUID();
+
+        // Order 1: paid, NOT completed yet (remains in escrow = 49.00)
+        UUID unfinishedOrder = UUID.randomUUID();
+        events.publishEvent(new OrderPaidEvent(unfinishedOrder, seller1, Currency.DEFAULT,
+                new BigDecimal("49.00"), new BigDecimal("40.00"), new BigDecimal("7.00"), new BigDecimal("2.00")));
+
+        // Order 2: paid + completed, seller settles a payout
+        UUID completedOrder1 = UUID.randomUUID();
+        events.publishEvent(new OrderPaidEvent(completedOrder1, seller1, Currency.DEFAULT,
+                new BigDecimal("100.00"), new BigDecimal("90.00"), new BigDecimal("8.00"), new BigDecimal("2.00")));
+        events.publishEvent(new OrderCompletedEvent(completedOrder1, seller1, Currency.DEFAULT,
+                new BigDecimal("100.00"), new BigDecimal("90.00"), new BigDecimal("8.00"), new BigDecimal("2.00")));
+
+        UUID settledPayout = UUID.randomUUID();
+        sellerBalances.hold(settledPayout, new BigDecimal("50.00"), seller1, Currency.DEFAULT);
+        sellerBalances.settle(settledPayout, new BigDecimal("50.00"), seller1, Currency.DEFAULT);
+
+        // Order 3: paid + completed, seller has one failed payout and one still pending
+        UUID completedOrder2 = UUID.randomUUID();
+        events.publishEvent(new OrderPaidEvent(completedOrder2, seller2, Currency.DEFAULT,
+                new BigDecimal("60.00"), new BigDecimal("52.00"), new BigDecimal("6.00"), new BigDecimal("2.00")));
+        events.publishEvent(new OrderCompletedEvent(completedOrder2, seller2, Currency.DEFAULT,
+                new BigDecimal("60.00"), new BigDecimal("52.00"), new BigDecimal("6.00"), new BigDecimal("2.00")));
+
+        UUID failedPayout = UUID.randomUUID();
+        sellerBalances.hold(failedPayout, new BigDecimal("20.00"), seller2, Currency.DEFAULT);
+        sellerBalances.release(failedPayout, new BigDecimal("20.00"), seller2, Currency.DEFAULT);
+
+        UUID pendingPayout = UUID.randomUUID();
+        sellerBalances.hold(pendingPayout, new BigDecimal("30.00"), seller2, Currency.DEFAULT);
+
+        // Invariant 1: Every euro in the double-entry ledger sums to 0.00
+        BigDecimal totalLedgerSum = accountRepository.findAll().stream()
+                .map(transferRepository::balanceOf)
+                .reduce(BigDecimal.ZERO, BigDecimal::add);
+        assertEquals(0, BigDecimal.ZERO.compareTo(totalLedgerSum));
+
+        // Invariant 2: Total escrow (SELLER_PENDING + PLATFORM_PENDING) equals paid unfinished orders (49.00)
+        BigDecimal totalEscrow = accountRepository.findAll().stream()
+                .filter(acc -> acc.getType() == LedgerType.SELLER_PENDING || acc.getType() == LedgerType.PLATFORM_PENDING)
+                .map(transferRepository::balanceOf)
+                .reduce(BigDecimal.ZERO, BigDecimal::add);
+        assertEquals(0, new BigDecimal("49.00").compareTo(totalEscrow));
+    }
+}

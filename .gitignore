@@ -14,6 +14,7 @@ target/
 .sts4-cache
 
 # CLAUDE
+CLAUDE.md
 CLAUDE.local.md
 .claude/settings.local.json
 
@@ -38,3 +39,4 @@ build/
 /.claude/rules/obsidian-notes.md
 /.claude/settings.local.json.backup
 /.claude/skills/obsidian-note/SKILL.md
+/.claude/CLAUDE.local.md.backup

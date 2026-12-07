@@ -40,7 +40,15 @@ public class Order {
     @Enumerated(EnumType.STRING)
     @Column(nullable = false)
     private Currency currency;
-    private BigDecimal platformFeeAmount;
+
+    private BigDecimal buyerFee;
+    private BigDecimal buyerPercentageRate;
+    private BigDecimal buyerFixedRate;
+    private BigDecimal commission;
+    private BigDecimal sellerNet;
+    private BigDecimal sellerPercentageRate;
+    private BigDecimal sellerFixedRate;
+
     private BigDecimal totalAmount;
 
     @Version
@@ -61,12 +69,12 @@ public class Order {
     protected Order() {
     }
 
-    public static Order createPendingOrder(PendingOrderDetails orderDetails, ListingOrderItemSnapshot snapshot, Long quantity) {
+    public static Order createPendingOrder(PendingOrderDetails orderDetails, ListingOrderItemSnapshot snapshot, FeePolicy feePolicy, Long quantity) {
         if (orderDetails != null && snapshot != null) {
             Order order = new Order();
 
             if (orderDetails.buyerId() == null || orderDetails.reservationId() == null ||
-                    orderDetails.createdAt() == null || orderDetails.expiresAt() == null || orderDetails.platformFeeAmount() == null) {
+                    orderDetails.createdAt() == null || orderDetails.expiresAt() == null) {
                 throw new InvalidOrderDetailsException("Missing required details");
             }
 
@@ -86,10 +94,6 @@ public class Order {
                 throw new InvalidListingDetailsException("Unsupported price");
             }
 
-            if (orderDetails.platformFeeAmount().compareTo(BigDecimal.valueOf(0)) < 0) {
-                throw new InvalidListingDetailsException("Unsupported price");
-            }
-
             if (orderDetails.createdAt().compareTo(orderDetails.expiresAt()) > 0) {
                 throw new InvalidOrderDetailsException("Incorrect time captures");
             }
@@ -101,9 +105,18 @@ public class Order {
 
             order.orderItem = new OrderItem(order, snapshot, quantity);
 
-            order.currency = Currency.EUR;
-            order.platformFeeAmount = orderDetails.platformFeeAmount();
-            order.totalAmount = order.orderItem.getLineTotal().add(orderDetails.platformFeeAmount());
+            FeeQuote quote = feePolicy.calculateFeeDetails(quantity, snapshot.categoryType(),
+                    order.getOrderItem().getLineTotal(), snapshot.currency());
+
+            order.currency = snapshot.currency();
+            order.buyerFee = quote.buyerFee();
+            order.buyerPercentageRate = quote.buyerRates().percentageRate();
+            order.buyerFixedRate = quote.buyerRates().fixedRate();
+            order.commission = quote.commission();
+            order.sellerNet = quote.sellerNet();
+            order.sellerPercentageRate = quote.sellerRates().percentageRate();
+            order.sellerFixedRate = quote.sellerRates().fixedRate();
+            order.totalAmount = quote.totalAmount();
 
             order.createdAt = orderDetails.createdAt();
             order.expiresAt = orderDetails.expiresAt();

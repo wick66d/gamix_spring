@@ -6,9 +6,9 @@ import java.util.Optional;
 import java.util.UUID;
 
 public interface LedgerPostingRepository extends JpaRepository<LedgerPosting, UUID> {
-    Optional<LedgerPosting> findByTypeAndOrderId(PostingType type, UUID orderId);
+    Optional<LedgerPosting> findByTypeAndReferenceId(PostingType type, UUID referenceId);
 
-    long countByOrderId(UUID orderId);
+    long countByReferenceId(UUID referenceId);
 
-    boolean existsByTypeAndOrderId(PostingType type, UUID orderId);
+    boolean existsByTypeAndReferenceId(PostingType type, UUID referenceId);
 }

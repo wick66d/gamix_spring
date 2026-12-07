@@ -43,7 +43,7 @@ public class LedgerOrderHandler {
         );
 
         Optional<LedgerPosting> existing = postingRepository
-                .findByTypeAndOrderId(PostingType.ORDER_PAID, event.orderId());
+                .findByTypeAndReferenceId(PostingType.ORDER_PAID, event.orderId());
 
         if (existing.isPresent()) {
             if (matchesValues(existing.get(), expected)) {
@@ -83,7 +83,7 @@ public class LedgerOrderHandler {
         );
 
         Optional<LedgerPosting> existing = postingRepository
-                .findByTypeAndOrderId(PostingType.ORDER_COMPLETED, event.orderId());
+                .findByTypeAndReferenceId(PostingType.ORDER_COMPLETED, event.orderId());
 
         if (existing.isPresent()) {
             if (matchesValues(existing.get(), expected)) {

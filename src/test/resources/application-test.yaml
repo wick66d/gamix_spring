@@ -9,6 +9,8 @@ spring:
 gamix:
   payment:
     provider: mock
+  payout:
+    provider: mock
   store:
     seeding:
       enabled: false

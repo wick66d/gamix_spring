@@ -35,6 +35,8 @@ logging:
 gamix:
   payment:
     provider: mock
+  payout:
+    provider: mock
   store:
     seeding:
       enabled: true

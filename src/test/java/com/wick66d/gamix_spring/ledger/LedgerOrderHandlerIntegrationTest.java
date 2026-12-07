@@ -121,7 +121,7 @@ public class LedgerOrderHandlerIntegrationTest {
     void completeFlowWithManualCompletion() {
         UUID orderId = deliveredOrder(BUYER_ID);
 
-        assertTrue(postingRepository.existsByTypeAndOrderId(PostingType.ORDER_PAID, orderId));
+        assertTrue(postingRepository.existsByTypeAndReferenceId(PostingType.ORDER_PAID, orderId));
         assertEquals(0, new BigDecimal("-20.00").compareTo(balance(LedgerType.PROVIDER, null)));
         assertEquals(0, new BigDecimal("1.00").compareTo(balance(LedgerType.PLATFORM_PENDING, null)));
         assertEquals(0, new BigDecimal("19.00").compareTo(balance(LedgerType.SELLER_PENDING, SELLER_ID)));
@@ -129,7 +129,7 @@ public class LedgerOrderHandlerIntegrationTest {
         orderService.completeOrder(orderId, BUYER_ID);
 
         // -20 + 0 + 19 + 0 + 1 + 0 = 0: every euro is accounted for
-        assertTrue(postingRepository.existsByTypeAndOrderId(PostingType.ORDER_COMPLETED, orderId));
+        assertTrue(postingRepository.existsByTypeAndReferenceId(PostingType.ORDER_COMPLETED, orderId));
         assertEquals(0, new BigDecimal("-20.00").compareTo(balance(LedgerType.PROVIDER, null)));
         assertEquals(0, BigDecimal.ZERO.compareTo(balance(LedgerType.SELLER_PENDING, SELLER_ID)));
         assertEquals(0, new BigDecimal("19.00").compareTo(balance(LedgerType.SELLER_AVAILABLE, SELLER_ID)));
@@ -145,7 +145,7 @@ public class LedgerOrderHandlerIntegrationTest {
         testClock.setInstant(NOW.plus(Duration.ofDays(4)));   // past the 72h manual-trade window
         orderService.autoComplete(orderId);
 
-        assertTrue(postingRepository.existsByTypeAndOrderId(PostingType.ORDER_COMPLETED, orderId));
+        assertTrue(postingRepository.existsByTypeAndReferenceId(PostingType.ORDER_COMPLETED, orderId));
         assertEquals(0, new BigDecimal("19.00").compareTo(balance(LedgerType.SELLER_AVAILABLE, SELLER_ID)));
         assertEquals(0, new BigDecimal("1.00").compareTo(balance(LedgerType.COMMISSION_REVENUE, null)));
         assertEquals(0, BigDecimal.ZERO.compareTo(balance(LedgerType.PLATFORM_PENDING, null)));
@@ -173,7 +173,7 @@ public class LedgerOrderHandlerIntegrationTest {
         eventPublisher.publishEvent(new OrderPaidEvent(orderId, SELLER_ID, Currency.EUR,
                 new BigDecimal("20.00"), new BigDecimal("19.00"), new BigDecimal("1.00"), new BigDecimal("0.00")));
 
-        assertEquals(1, postingRepository.countByOrderId(orderId));
+        assertEquals(1, postingRepository.countByReferenceId(orderId));
         assertEquals(0, new BigDecimal("19.00").compareTo(balance(LedgerType.SELLER_PENDING, SELLER_ID)));
         assertEquals(0, new BigDecimal("1.00").compareTo(balance(LedgerType.PLATFORM_PENDING, null)));
     }
@@ -186,7 +186,7 @@ public class LedgerOrderHandlerIntegrationTest {
         eventPublisher.publishEvent(new OrderCompletedEvent(orderId, SELLER_ID, Currency.EUR,
                 new BigDecimal("20.00"), new BigDecimal("19.00"), new BigDecimal("1.00"), new BigDecimal("0.00")));
 
-        assertEquals(2, postingRepository.countByOrderId(orderId));   // one PAID, one COMPLETED
+        assertEquals(2, postingRepository.countByReferenceId(orderId));   // one PAID, one COMPLETED
         assertEquals(0, new BigDecimal("19.00").compareTo(balance(LedgerType.SELLER_AVAILABLE, SELLER_ID)));
         assertEquals(0, new BigDecimal("1.00").compareTo(balance(LedgerType.COMMISSION_REVENUE, null)));
     }

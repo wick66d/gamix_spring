@@ -2,6 +2,7 @@ package com.wick66d.gamix_spring.ledger;
 
 import com.wick66d.gamix_spring.order.OrderCompletedEvent;
 import com.wick66d.gamix_spring.order.OrderPaidEvent;
+import com.wick66d.gamix_spring.order.PaymentMethod;
 import com.wick66d.gamix_spring.shared.Currency;
 import org.jspecify.annotations.NonNull;
 import org.springframework.context.event.EventListener;
@@ -54,7 +55,9 @@ public class LedgerOrderHandler {
             );
         }
 
-        LedgerAccount providerAccount = getPlatformAccount(LedgerType.PROVIDER, event.currency());
+        LedgerType sourceType = (event.paymentMethod() == PaymentMethod.BALANCE) ? LedgerType.BALANCE_CLEARING : LedgerType.PROVIDER;
+        LedgerAccount sourceAccount = getPlatformAccount(sourceType, event.currency());
+
         LedgerAccount pendingPlatformAccount = getPlatformAccount(LedgerType.PLATFORM_PENDING, event.currency());
         LedgerAccount pendingSellerAccount = getOrCreateSellerLedgerAccount(LedgerType.SELLER_PENDING, event.sellerId(), event.currency());
 
@@ -62,12 +65,12 @@ public class LedgerOrderHandler {
         postingRepository.save(posting);
 
         if (totalFee.signum() > 0) {
-            LedgerTransfer transferToPlatform = new LedgerTransfer(providerAccount, pendingPlatformAccount, posting, totalFee);
+            LedgerTransfer transferToPlatform = new LedgerTransfer(sourceAccount, pendingPlatformAccount, posting, totalFee);
             transferRepository.save(transferToPlatform);
         }
 
         if (event.sellerNet().signum() > 0) {
-            LedgerTransfer transferToSeller = new LedgerTransfer(providerAccount, pendingSellerAccount, posting, event.sellerNet());
+            LedgerTransfer transferToSeller = new LedgerTransfer(sourceAccount, pendingSellerAccount, posting, event.sellerNet());
             transferRepository.save(transferToSeller);
         }
     }

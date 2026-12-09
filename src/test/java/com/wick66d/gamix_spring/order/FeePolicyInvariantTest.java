@@ -8,6 +8,7 @@ import java.math.BigDecimal;
 import java.util.Random;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class FeePolicyInvariantTest {
 
@@ -23,7 +24,7 @@ class FeePolicyInvariantTest {
             BigDecimal lineTotal = unitPrice.multiply(BigDecimal.valueOf(quantity));
             CategoryType category = categories[random.nextInt(categories.length)];
 
-            FeeQuote quote = feePolicy.calculateFeeDetails(quantity, category, lineTotal, Currency.DEFAULT);
+            FeeQuote quote = feePolicy.calculateFeeDetails(quantity, category, lineTotal, PaymentMethod.EXTERNAL, Currency.DEFAULT);
 
             assertEquals(0, quote.lineTotal().compareTo(quote.sellerNet().add(quote.commission())));
             assertEquals(0, quote.totalAmount().compareTo(quote.lineTotal().add(quote.buyerFee())));
@@ -34,5 +35,24 @@ class FeePolicyInvariantTest {
             assertEquals(2, quote.buyerFee().scale());
             assertEquals(2, quote.totalAmount().scale());
         }
+    }
+
+    @Test
+    void balancePaymentWaivesBuyerFeeWhileExternalChargesIt() {
+        FeePolicy feePolicy = OrderFixtures.feePolicyImpl;
+        BigDecimal lineTotal = new BigDecimal("20.00");
+
+        FeeQuote external = feePolicy.calculateFeeDetails(2L, CategoryType.CURRENCY, lineTotal, PaymentMethod.EXTERNAL, Currency.DEFAULT);
+        FeeQuote balance = feePolicy.calculateFeeDetails(2L, CategoryType.CURRENCY, lineTotal, PaymentMethod.BALANCE, Currency.DEFAULT);
+
+        assertTrue(external.buyerFee().signum() > 0);
+        assertEquals(0, lineTotal.add(external.buyerFee()).compareTo(external.totalAmount()));
+
+        assertEquals(0, BigDecimal.ZERO.compareTo(balance.buyerFee()));
+        assertEquals(0, BigDecimal.ZERO.compareTo(balance.buyerRates().percentageRate()));
+        assertEquals(0, BigDecimal.ZERO.compareTo(balance.buyerRates().fixedRate()));
+        assertEquals(0, lineTotal.compareTo(balance.totalAmount()));
+        assertEquals(0, external.commission().compareTo(balance.commission()));
+        assertEquals(0, external.sellerNet().compareTo(balance.sellerNet()));
     }
 }

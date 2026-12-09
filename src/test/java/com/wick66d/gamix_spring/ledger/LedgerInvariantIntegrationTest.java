@@ -2,6 +2,7 @@ package com.wick66d.gamix_spring.ledger;
 
 import com.wick66d.gamix_spring.order.OrderCompletedEvent;
 import com.wick66d.gamix_spring.order.OrderPaidEvent;
+import com.wick66d.gamix_spring.order.PaymentMethod;
 import com.wick66d.gamix_spring.shared.Currency;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -48,12 +49,12 @@ class LedgerInvariantIntegrationTest {
 
         // Order 1: paid, NOT completed yet (remains in escrow = 49.00)
         UUID unfinishedOrder = UUID.randomUUID();
-        events.publishEvent(new OrderPaidEvent(unfinishedOrder, seller1, Currency.DEFAULT,
+        events.publishEvent(new OrderPaidEvent(unfinishedOrder, seller1, PaymentMethod.EXTERNAL, Currency.DEFAULT,
                 new BigDecimal("49.00"), new BigDecimal("40.00"), new BigDecimal("7.00"), new BigDecimal("2.00")));
 
         // Order 2: paid + completed, seller settles a payout
         UUID completedOrder1 = UUID.randomUUID();
-        events.publishEvent(new OrderPaidEvent(completedOrder1, seller1, Currency.DEFAULT,
+        events.publishEvent(new OrderPaidEvent(completedOrder1, seller1, PaymentMethod.EXTERNAL, Currency.DEFAULT,
                 new BigDecimal("100.00"), new BigDecimal("90.00"), new BigDecimal("8.00"), new BigDecimal("2.00")));
         events.publishEvent(new OrderCompletedEvent(completedOrder1, seller1, Currency.DEFAULT,
                 new BigDecimal("100.00"), new BigDecimal("90.00"), new BigDecimal("8.00"), new BigDecimal("2.00")));
@@ -64,7 +65,7 @@ class LedgerInvariantIntegrationTest {
 
         // Order 3: paid + completed, seller has one failed payout and one still pending
         UUID completedOrder2 = UUID.randomUUID();
-        events.publishEvent(new OrderPaidEvent(completedOrder2, seller2, Currency.DEFAULT,
+        events.publishEvent(new OrderPaidEvent(completedOrder2, seller2, PaymentMethod.EXTERNAL, Currency.DEFAULT,
                 new BigDecimal("60.00"), new BigDecimal("52.00"), new BigDecimal("6.00"), new BigDecimal("2.00")));
         events.publishEvent(new OrderCompletedEvent(completedOrder2, seller2, Currency.DEFAULT,
                 new BigDecimal("60.00"), new BigDecimal("52.00"), new BigDecimal("6.00"), new BigDecimal("2.00")));

@@ -5,6 +5,7 @@ import com.wick66d.gamix_spring.exception.UnauthorizedException;
 import com.wick66d.gamix_spring.store.listing.ListingFixtures;
 import org.junit.jupiter.api.Test;
 
+import java.math.BigDecimal;
 import java.time.Duration;
 import java.time.Instant;
 import java.util.List;
@@ -179,12 +180,25 @@ public class OrderTest {
         Order order = pendingOrder();
         Instant startedAt = CURRENT.plusSeconds(30);
 
-        order.beginPayment(BUYER_ID, startedAt);
+        order.beginPayment(BUYER_ID, PaymentMethod.EXTERNAL, feePolicyImpl, startedAt);
 
         OrderStatusChange change = lastChange(order);
         assertEquals(OrderStatus.PENDING_PAYMENT, change.getFromStatus());
         assertEquals(OrderStatus.PROCESSING_PAYMENT, change.getToStatus());
         assertEquals(startedAt, change.getOccurredAt());   // catches the createdAt bug
+    }
+
+    @Test
+    void beginPaymentWithBalanceZeroesBuyerFeeAndUpdatesTotalAmount() {
+        Order order = pendingOrder();
+        BigDecimal lineTotal = order.getOrderItem().getLineTotal();
+        assertTrue(order.getBuyerFee().signum() > 0);
+
+        order.beginPayment(BUYER_ID, PaymentMethod.BALANCE, feePolicyImpl, CURRENT);
+
+        assertEquals(PaymentMethod.BALANCE, order.getPaymentMethod());
+        assertEquals(0, BigDecimal.ZERO.compareTo(order.getBuyerFee()));
+        assertEquals(0, lineTotal.compareTo(order.getTotalAmount()));
     }
 
     @Test

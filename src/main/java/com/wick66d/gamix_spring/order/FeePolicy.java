@@ -6,5 +6,5 @@ import com.wick66d.gamix_spring.store.CategoryType;
 import java.math.BigDecimal;
 
 public interface FeePolicy {
-    FeeQuote calculateFeeDetails(Long quantity, CategoryType categoryType, BigDecimal lineTotal, Currency currency);
+    FeeQuote calculateFeeDetails(Long quantity, CategoryType categoryType, BigDecimal lineTotal, PaymentMethod paymentMethod, Currency currency);
 }

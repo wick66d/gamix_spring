@@ -73,7 +73,7 @@ public class OrderService {
 
     //    begin payment of a reserved order
     @Transactional
-    public PayableOrder beginPayment(UUID orderId, UUID buyerId) {
+    public PayableOrder beginPayment(UUID orderId, UUID buyerId, PaymentMethod paymentMethod) {
         Order order = orderRepository.findByIdAndBuyerId(orderId, buyerId)
                 .orElseThrow(() -> new OrderNotFoundException("The specified order has not been found"));
 
@@ -83,7 +83,11 @@ public class OrderService {
 
         Instant now = clock.instant();
 
-        order.beginPayment(buyerId, now);
+        if (paymentMethod == null) {
+            throw new InvalidOrderTransitionException("Must choose a payment method");
+        }
+
+        order.beginPayment(buyerId, paymentMethod, feePolicy, now);
 
         return new PayableOrder(
                 order.getId(),
@@ -190,7 +194,7 @@ public class OrderService {
             order.deliverAutomatically(now, autoCompleteAt);
         }
 
-        eventPublisher.publishEvent(new OrderPaidEvent(orderId, order.getOrderItem().getSellerId(), order.getCurrency(),
+        eventPublisher.publishEvent(new OrderPaidEvent(orderId, order.getOrderItem().getSellerId(), order.getPaymentMethod(), order.getCurrency(),
                 order.getTotalAmount(), order.getSellerNet(), order.getCommission(), order.getBuyerFee()));
     }
 

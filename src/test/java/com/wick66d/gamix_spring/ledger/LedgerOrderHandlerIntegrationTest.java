@@ -5,6 +5,7 @@ import com.wick66d.gamix_spring.identity.repository.UserRepository;
 import com.wick66d.gamix_spring.order.OrderCompletedEvent;
 import com.wick66d.gamix_spring.order.OrderPaidEvent;
 import com.wick66d.gamix_spring.order.OrderService;
+import com.wick66d.gamix_spring.order.PaymentMethod;
 import com.wick66d.gamix_spring.seller.SellerProfile;
 import com.wick66d.gamix_spring.seller.SellerProfileRepository;
 import com.wick66d.gamix_spring.shared.Currency;
@@ -170,7 +171,7 @@ public class LedgerOrderHandlerIntegrationTest {
     void paidPublishedTwice() {
         UUID orderId = deliveredOrder(BUYER_ID);
 
-        eventPublisher.publishEvent(new OrderPaidEvent(orderId, SELLER_ID, Currency.EUR,
+        eventPublisher.publishEvent(new OrderPaidEvent(orderId, SELLER_ID, PaymentMethod.EXTERNAL, Currency.EUR,
                 new BigDecimal("20.00"), new BigDecimal("19.00"), new BigDecimal("1.00"), new BigDecimal("0.00")));
 
         assertEquals(1, postingRepository.countByReferenceId(orderId));
@@ -203,7 +204,7 @@ public class LedgerOrderHandlerIntegrationTest {
 
     private UUID deliveredOrder(UUID buyerId) {
         UUID orderId = orderService.buyNow(buyerId, listing.getId(), QUANTITY).id();
-        orderService.beginPayment(orderId, buyerId);
+        orderService.beginPayment(orderId, buyerId, PaymentMethod.EXTERNAL);
         orderService.markPaymentCaptured(orderId);   // the real OrderPaidEvent
         orderService.startFulfillment(orderId, SELLER_ID);
         orderService.deliverOrder(orderId, SELLER_ID);

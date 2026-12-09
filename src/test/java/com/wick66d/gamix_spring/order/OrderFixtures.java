@@ -37,7 +37,7 @@ public final class OrderFixtures {
     }
 
     public static Order processingOrder(Order order) {
-        order.beginPayment(BUYER_ID, CURRENT);
+        order.beginPayment(BUYER_ID, PaymentMethod.EXTERNAL, feePolicyImpl, CURRENT);
         return order;
     }
 

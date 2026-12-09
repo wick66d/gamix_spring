@@ -1,8 +1,13 @@
 package com.wick66d.gamix_spring.payment;
 
+import com.wick66d.gamix_spring.exception.IdempotencyKeyException;
+import com.wick66d.gamix_spring.exception.InsufficientBalanceException;
 import com.wick66d.gamix_spring.exception.InvalidPaymentTransitionException;
+import com.wick66d.gamix_spring.ledger.SellerBalances;
 import com.wick66d.gamix_spring.order.OrderService;
 import com.wick66d.gamix_spring.order.PayableOrder;
+import com.wick66d.gamix_spring.order.PaymentMethod;
+import com.wick66d.gamix_spring.seller.SellerEligibility;
 import com.wick66d.gamix_spring.shared.Currency;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -44,13 +49,19 @@ public class PaymentServiceTest {
     @Mock
     private OrderService orderService;
 
+    @Mock
+    private SellerBalances sellerBalances;
+
+    @Mock
+    private SellerEligibility sellerEligibility;
+
     private PaymentService paymentService;
 
     @BeforeEach
     void setUp() {
         Clock fixedClock = Clock.fixed(NOW, ZoneOffset.UTC);
         paymentService = new PaymentService(paymentRepository, paymentGateway, orderService, fixedClock,
-                PAYMENT_TIMEOUT);
+                PAYMENT_TIMEOUT, sellerBalances, sellerEligibility);
     }
 
     // Start payment
@@ -65,7 +76,7 @@ public class PaymentServiceTest {
         PayableOrder payableOrder = new PayableOrder(orderId, buyerId, new BigDecimal("22.00"), Currency.EUR);
 
         when(paymentRepository.findByIdempotencyKey(idempotencyKey)).thenReturn(Optional.empty());
-        when(orderService.beginPayment(eq(orderId), eq(buyerId))).thenReturn(payableOrder);
+        when(orderService.beginPayment(eq(orderId), eq(buyerId), eq(PaymentMethod.EXTERNAL))).thenReturn(payableOrder);
         when(paymentGateway.providerName()).thenReturn("MOCK");
         when(paymentRepository.saveAndFlush(any(Payment.class))).thenAnswer(invocation -> {
             Payment payment = invocation.getArgument(0);
@@ -83,7 +94,7 @@ public class PaymentServiceTest {
         assertEquals(PaymentStatus.PROCESSING, paymentResponse.status());
         assertEquals(PROVIDER_PAYMENT_ID, paymentResponse.providerPaymentId());
 
-        verify(orderService).beginPayment(eq(orderId), eq(buyerId));
+        verify(orderService).beginPayment(eq(orderId), eq(buyerId), eq(PaymentMethod.EXTERNAL));
         verify(paymentGateway).createSession(any(PaymentGatewayRequest.class));
     }
 
@@ -97,6 +108,91 @@ public class PaymentServiceTest {
         assertEquals(PaymentStatus.PROCESSING, response.status());
         verifyNoInteractions(orderService);
         verify(paymentGateway, never()).createSession(any());
+    }
+
+    // Pay with balance
+
+    @Test
+    void startPaymentWithBalanceDebitsLedgerCapturesImmediatelyAndConfirmsOrder() {
+        UUID orderId = UUID.randomUUID();
+        UUID buyerId = UUID.randomUUID();
+        UUID idempotencyKey = UUID.randomUUID();
+        UUID paymentId = UUID.randomUUID();
+        BigDecimal total = new BigDecimal("20.00");
+
+        PayableOrder payableOrder = new PayableOrder(orderId, buyerId, total, Currency.EUR);
+
+        when(paymentRepository.findByIdempotencyKey(idempotencyKey)).thenReturn(Optional.empty());
+        when(orderService.beginPayment(orderId, buyerId, PaymentMethod.BALANCE)).thenReturn(payableOrder);
+        when(paymentRepository.saveAndFlush(any(Payment.class))).thenAnswer(invocation -> {
+            Payment payment = invocation.getArgument(0);
+            ReflectionTestUtils.setField(payment, "id", paymentId);
+            return payment;
+        });
+
+        PaymentResponse response = paymentService.startPaymentWithBalance(orderId, buyerId, idempotencyKey);
+
+        assertEquals(paymentId, response.paymentId());
+        assertEquals(orderId, response.orderId());
+        assertEquals(PaymentStatus.CAPTURED, response.status());
+        assertEquals("balance_" + paymentId, response.providerPaymentId());
+
+        verify(sellerEligibility).requireVerifiedSeller(buyerId);
+        verify(orderService).beginPayment(orderId, buyerId, PaymentMethod.BALANCE);
+        verify(sellerBalances).debitForOrder(orderId, buyerId, total, Currency.EUR);
+        verify(orderService).markPaymentCaptured(orderId);
+        verifyNoInteractions(paymentGateway);
+    }
+
+    @Test
+    void startPaymentWithBalanceRepeatedIdempotencyKeyReturnsExistingPayment() {
+        Payment existing = new Payment(ORDER_ID, BUYER_ID, "BALANCE",
+                new BigDecimal("20.00"), Currency.EUR, IDEMPOTENCY_KEY, NOW);
+        existing.markCapturedImmediately("balance_" + UUID.randomUUID(), NOW);
+        when(paymentRepository.findByIdempotencyKey(IDEMPOTENCY_KEY)).thenReturn(Optional.of(existing));
+
+        PaymentResponse response = paymentService.startPaymentWithBalance(ORDER_ID, BUYER_ID, IDEMPOTENCY_KEY);
+
+        assertEquals(PaymentStatus.CAPTURED, response.status());
+        verifyNoInteractions(orderService, sellerBalances, paymentGateway);
+    }
+
+    @Test
+    void startPaymentWithBalanceStopsBeforeConfirmingOrderOnInsufficientBalance() {
+        UUID orderId = UUID.randomUUID();
+        UUID buyerId = UUID.randomUUID();
+        UUID idempotencyKey = UUID.randomUUID();
+        UUID paymentId = UUID.randomUUID();
+        BigDecimal total = new BigDecimal("20.00");
+
+        PayableOrder payableOrder = new PayableOrder(orderId, buyerId, total, Currency.EUR);
+
+        when(paymentRepository.findByIdempotencyKey(idempotencyKey)).thenReturn(Optional.empty());
+        when(orderService.beginPayment(orderId, buyerId, PaymentMethod.BALANCE)).thenReturn(payableOrder);
+        when(paymentRepository.saveAndFlush(any(Payment.class))).thenAnswer(invocation -> {
+            Payment payment = invocation.getArgument(0);
+            ReflectionTestUtils.setField(payment, "id", paymentId);
+            return payment;
+        });
+        doThrow(new InsufficientBalanceException("Insufficient balance"))
+                .when(sellerBalances).debitForOrder(orderId, buyerId, total, Currency.EUR);
+
+        assertThrows(InsufficientBalanceException.class,
+                () -> paymentService.startPaymentWithBalance(orderId, buyerId, idempotencyKey));
+
+        verify(orderService, never()).markPaymentCaptured(any());
+        verifyNoInteractions(paymentGateway);
+    }
+
+    @Test
+    void startPaymentWithBalanceRejectsIdempotencyKeyFromExternalPayment() {
+        Payment existingExternal = processingPayment(); // provider = "MOCK"
+        when(paymentRepository.findByIdempotencyKey(IDEMPOTENCY_KEY)).thenReturn(Optional.of(existingExternal));
+
+        assertThrows(IdempotencyKeyException.class,
+                () -> paymentService.startPaymentWithBalance(ORDER_ID, BUYER_ID, IDEMPOTENCY_KEY));
+
+        verifyNoInteractions(orderService, sellerBalances, paymentGateway);
     }
 
     // Capture

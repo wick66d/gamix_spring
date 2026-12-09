@@ -1,6 +1,7 @@
 package com.wick66d.gamix_spring.ledger;
 
 import com.wick66d.gamix_spring.exception.InsufficientBalanceException;
+import com.wick66d.gamix_spring.exception.InvalidPaymentTransitionException;
 import com.wick66d.gamix_spring.exception.PayoutNotAllowedException;
 import com.wick66d.gamix_spring.exception.SellerNotFoundException;
 import com.wick66d.gamix_spring.shared.Currency;
@@ -93,6 +94,31 @@ class SellerBalanceService implements SellerBalances {
         postingRepository.save(posting);
 
         transferRepository.save(new LedgerTransfer(existingPayoutPendingAccount, availableSellerAccount, posting, amount));
+    }
+
+    //buy with balance
+    @Override
+    public void debitForOrder(UUID orderId, UUID buyerId, BigDecimal amount, Currency currency) {
+        LedgerAccount existingAvailableSellerAccount = accountRepository.findByTypeAndOwnerIdAndCurrencyForUpdate(LedgerType.SELLER_AVAILABLE, buyerId, currency)
+                .orElseThrow(() -> new InsufficientBalanceException("Insufficient funds"));
+
+        if (postingRepository.existsByTypeAndReferenceId(PostingType.BALANCE_PAYMENT, orderId)) {
+            throw new InvalidPaymentTransitionException("Payment already done");
+        }
+
+        BigDecimal accountBalance = transferRepository.balanceOf(existingAvailableSellerAccount);
+        if (accountBalance.compareTo(amount) < 0) {
+            throw new InsufficientBalanceException("Insufficient balance to pay for order");
+        }
+
+        LedgerAccount existingBalanceClearingAccount = accountRepository.findByTypeAndOwnerIdAndCurrency(
+                LedgerType.BALANCE_CLEARING, null, currency).orElseThrow(() -> new IllegalStateException("Non-existent balance clearing account"));
+
+        LedgerPosting posting = new LedgerPosting(PostingType.BALANCE_PAYMENT, orderId, clock.instant());
+
+        postingRepository.save(posting);
+
+        transferRepository.save(new LedgerTransfer(existingAvailableSellerAccount, existingBalanceClearingAccount, posting, amount));
     }
 
     @Transactional(readOnly = true)

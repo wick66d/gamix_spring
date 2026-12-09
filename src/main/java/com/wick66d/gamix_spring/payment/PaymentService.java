@@ -3,8 +3,11 @@ package com.wick66d.gamix_spring.payment;
 import com.wick66d.gamix_spring.exception.IdempotencyKeyException;
 import com.wick66d.gamix_spring.exception.PaymentNotFoundException;
 import com.wick66d.gamix_spring.exception.UnauthorizedException;
+import com.wick66d.gamix_spring.ledger.SellerBalances;
 import com.wick66d.gamix_spring.order.OrderService;
 import com.wick66d.gamix_spring.order.PayableOrder;
+import com.wick66d.gamix_spring.order.PaymentMethod;
+import com.wick66d.gamix_spring.seller.SellerEligibility;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -22,15 +25,21 @@ class PaymentService {
     private final OrderService orderService;
     private final Clock clock;
     private final Duration paymentTimeout;
+    private final SellerBalances sellerBalances;
+
+    private static final String BALANCE_PROVIDER = "BALANCE";
+    private final SellerEligibility sellerEligibility;
 
 
     PaymentService(PaymentRepository paymentRepository, PaymentGateway paymentGateway, OrderService orderService, Clock clock,
-                   @Value("${gamix.payments.timeout:PT30M}") Duration paymentTimeout) {
+                   @Value("${gamix.payments.timeout:PT30M}") Duration paymentTimeout, SellerBalances sellerBalances, SellerEligibility sellerEligibility) {
         this.paymentRepository = paymentRepository;
         this.paymentGateway = paymentGateway;
         this.orderService = orderService;
         this.clock = clock;
         this.paymentTimeout = paymentTimeout;
+        this.sellerBalances = sellerBalances;
+        this.sellerEligibility = sellerEligibility;
     }
 
     @Transactional
@@ -38,14 +47,14 @@ class PaymentService {
         Payment existingPayment = paymentRepository.findByIdempotencyKey(idempotencyKey).orElse(null);
 
         if (existingPayment != null) {
-            validateExistingPayment(existingPayment, orderId, buyerId);
+            validateExistingPayment(existingPayment, existingPayment.getProvider(), orderId, buyerId);
 
             return PaymentResponse.from(existingPayment);
         }
 
         Instant now = clock.instant();
 
-        PayableOrder order = orderService.beginPayment(orderId, buyerId);
+        PayableOrder order = orderService.beginPayment(orderId, buyerId, PaymentMethod.EXTERNAL);
 
         Payment payment = new Payment(
                 order.orderId(),
@@ -70,6 +79,42 @@ class PaymentService {
         PaymentGatewaySession session = paymentGateway.createSession(gatewayRequest);
 
         payment.startProcessing(session.providerPaymentId(), session.checkoutUrl(), now.plus(paymentTimeout));
+
+        return PaymentResponse.from(payment);
+    }
+
+    @Transactional
+    public PaymentResponse startPaymentWithBalance(UUID orderId, UUID buyerId, UUID idempotencyKey) {
+        sellerEligibility.requireVerifiedSeller(buyerId);
+
+        Payment existingPayment = paymentRepository.findByIdempotencyKey(idempotencyKey).orElse(null);
+
+        if (existingPayment != null) {
+            validateExistingPayment(existingPayment, BALANCE_PROVIDER, orderId, buyerId);
+
+            return PaymentResponse.from(existingPayment);
+        }
+
+        Instant now = clock.instant();
+
+        PayableOrder order = orderService.beginPayment(orderId, buyerId, PaymentMethod.BALANCE);
+
+        Payment payment = new Payment(
+                order.orderId(),
+                order.buyerId(),
+                BALANCE_PROVIDER,
+                order.totalAmount(),
+                order.currency(),
+                idempotencyKey,
+                now
+        );
+
+        paymentRepository.saveAndFlush(payment);
+
+        sellerBalances.debitForOrder(orderId, buyerId, order.totalAmount(), order.currency());
+        payment.markCapturedImmediately("balance_" + payment.getId(), now);
+
+        orderService.markPaymentCaptured(order.orderId());
 
         return PaymentResponse.from(payment);
     }
@@ -151,12 +196,12 @@ class PaymentService {
         }
     }
 
-    private void validateExistingPayment(Payment payment, UUID requestedOrderId, UUID authenticatedBuyerId) {
+    private void validateExistingPayment(Payment payment, String provider, UUID requestedOrderId, UUID authenticatedBuyerId) {
         boolean sameOrder = payment.getOrderId().equals(requestedOrderId);
-
+        boolean sameProvider = payment.getProvider().equals(provider);
         boolean sameBuyer = payment.getBuyerId().equals(authenticatedBuyerId);
 
-        if (!sameOrder || !sameBuyer) {
+        if (!sameOrder || !sameBuyer || !sameProvider) {
             throw new IdempotencyKeyException("Idempotency key belongs to another payment");
         }
     }

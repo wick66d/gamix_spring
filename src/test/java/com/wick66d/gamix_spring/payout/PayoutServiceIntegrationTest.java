@@ -3,6 +3,7 @@ package com.wick66d.gamix_spring.payout;
 import com.wick66d.gamix_spring.exception.InsufficientBalanceException;
 import com.wick66d.gamix_spring.order.OrderCompletedEvent;
 import com.wick66d.gamix_spring.order.OrderPaidEvent;
+import com.wick66d.gamix_spring.order.PaymentMethod;
 import com.wick66d.gamix_spring.shared.Currency;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -111,7 +112,7 @@ class PayoutServiceIntegrationTest {
         BigDecimal commission = new BigDecimal("5.00");
         BigDecimal total = sellerNet.add(commission);
 
-        events.publishEvent(new OrderPaidEvent(orderId, sellerId, Currency.DEFAULT,
+        events.publishEvent(new OrderPaidEvent(orderId, sellerId, PaymentMethod.EXTERNAL, Currency.DEFAULT,
                 total, sellerNet, commission, BigDecimal.ZERO));
         events.publishEvent(new OrderCompletedEvent(orderId, sellerId, Currency.DEFAULT,
                 total, sellerNet, commission, BigDecimal.ZERO));

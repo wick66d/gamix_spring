@@ -18,14 +18,13 @@ class FeePolicyImpl implements FeePolicy {
 
     @Override
     public FeeQuote calculateFeeDetails(Long quantity, CategoryType categoryType,
-                                        BigDecimal lineTotal, Currency currency) {
+                                        BigDecimal lineTotal, PaymentMethod paymentMethod, Currency currency) {
         FeeRate rate = feeProperties.commission().get(categoryType);
         BigDecimal percentageRate = rate.percentageRate();
         BigDecimal fixedRate = rate.fixedRate();
 
-        FeeRate buyerRate = feeProperties.buyer();
-        BigDecimal buyerPercentageRate = buyerRate.percentageRate();
-        BigDecimal buyerFixedRate = buyerRate.fixedRate();
+
+        FeeRate buyerRate = (paymentMethod == PaymentMethod.BALANCE) ? new FeeRate(BigDecimal.ZERO, BigDecimal.ZERO) : feeProperties.buyer();
 
         if (currency != Currency.DEFAULT) {
             throw new InvalidFeeDetailsException("Currency must be EUR");
@@ -36,7 +35,9 @@ class FeePolicyImpl implements FeePolicy {
         BigDecimal commission = calculateSellerFee(quantity, lineTotal, percentageRate, fixedRate, scale);
         BigDecimal sellerNet = lineTotal.subtract(commission);
 
-        BigDecimal buyerFee = calculateFee(lineTotal, buyerPercentageRate, buyerFixedRate, scale);
+        BigDecimal buyerFee = (paymentMethod == PaymentMethod.BALANCE) ? BigDecimal.ZERO.setScale(scale, RoundingMode.HALF_UP)
+                : calculateFee(lineTotal, buyerRate.percentageRate(), buyerRate.fixedRate(), scale);
+        
         BigDecimal total = lineTotal.add(buyerFee);
 
         if (sellerNet.signum() <= 0) {

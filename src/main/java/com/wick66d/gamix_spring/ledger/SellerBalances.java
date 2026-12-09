@@ -11,4 +11,6 @@ public interface SellerBalances {
     void settle(UUID payoutId, BigDecimal amount, UUID sellerId, Currency currency);
 
     void release(UUID payoutId, BigDecimal amount, UUID sellerId, Currency currency);
+
+    void debitForOrder(UUID orderId, UUID buyerId, BigDecimal amount, Currency currency);
 }

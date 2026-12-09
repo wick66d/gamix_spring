@@ -41,6 +41,10 @@ public class Order {
     @Column(nullable = false)
     private Currency currency;
 
+    @Enumerated(EnumType.STRING)
+    private PaymentMethod paymentMethod;
+
+
     private BigDecimal buyerFee;
     private BigDecimal buyerPercentageRate;
     private BigDecimal buyerFixedRate;
@@ -106,7 +110,7 @@ public class Order {
             order.orderItem = new OrderItem(order, snapshot, quantity);
 
             FeeQuote quote = feePolicy.calculateFeeDetails(quantity, snapshot.categoryType(),
-                    order.getOrderItem().getLineTotal(), snapshot.currency());
+                    order.getOrderItem().getLineTotal(), PaymentMethod.EXTERNAL, snapshot.currency());
 
             order.currency = snapshot.currency();
             order.buyerFee = quote.buyerFee();
@@ -130,11 +134,10 @@ public class Order {
         }
     }
 
-    public void beginPayment(UUID authenticatedBuyerId, Instant now) {
+    public void beginPayment(UUID authenticatedBuyerId, PaymentMethod paymentMethod, FeePolicy feePolicy, Instant now) {
         if (!buyerId.equals(authenticatedBuyerId)) {
             throw new UnauthorizedException("This order belongs to a different buyer");
         }
-
 
         if (orderStatus != OrderStatus.PENDING_PAYMENT) {
             throw new InvalidOrderTransitionException("Order is not awaiting payment");
@@ -143,6 +146,15 @@ public class Order {
         if (!expiresAt.isAfter(now)) {
             throw new InvalidOrderTransitionException("Order has expired");
         }
+
+        FeeQuote quote = feePolicy.calculateFeeDetails(orderItem.getQuantity(),
+                orderItem.getCategoryTypeSnapshot(), orderItem.getLineTotal(), paymentMethod, currency);
+
+        this.paymentMethod = paymentMethod;
+        this.buyerFee = quote.buyerFee();
+        this.buyerPercentageRate = quote.buyerRates().percentageRate();
+        this.buyerFixedRate = quote.buyerRates().fixedRate();
+        this.totalAmount = quote.totalAmount();
 
         OrderStatus before = orderStatus;
 

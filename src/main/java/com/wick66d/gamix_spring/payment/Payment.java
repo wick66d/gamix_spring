@@ -99,6 +99,17 @@ public class Payment {
         this.completedAt = capturedAt;
     }
 
+    public void markCapturedImmediately(String providerPaymentId, Instant capturedAt) {
+        if (status != PaymentStatus.NOT_STARTED) {
+            throw new InvalidPaymentTransitionException("Only a not started payment can be captured immediately");
+        }
+
+        this.providerPaymentId = providerPaymentId;
+        this.status = PaymentStatus.CAPTURED;
+        this.completedAt = capturedAt;
+    }
+
+
     public void markFailed(Instant failedAt) {
         if (status == PaymentStatus.FAILED) {
             return;

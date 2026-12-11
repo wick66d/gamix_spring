@@ -65,6 +65,10 @@ public class Order {
     private Instant completedAt;
     private Instant autoCompleteAt;
     private Instant firstRevealedAt;
+    private Instant disputedAt;
+    private Instant refundStartedAt;
+    private Instant refundedAt;
+    private Instant resolvedDisputeAt;
 
     public List<OrderStatusChange> getStatusHistory() {
         return List.copyOf(statusHistory);
@@ -321,9 +325,45 @@ public class Order {
         }
     }
 
+    //disputes
+    public void openDispute(UUID buyerId, UUID orderId, Instant now) {
+        if (this.buyerId.equals(buyerId) && orderStatus == OrderStatus.DELIVERED ||
+                this.buyerId.equals(buyerId) &&
+                        orderStatus == OrderStatus.COMPLETED) {
+            orderStatus = OrderStatus.DISPUTED;
+            disputedAt = now;
+            autoCompleteAt = null;
+        } else throw new InvalidOrderTransitionException("Order cannot be disputed.");
+    }
+
+    public void resolveDisputeForSeller(Instant now) {
+        if (orderStatus == OrderStatus.REFUNDED) {
+            orderStatus = OrderStatus.COMPLETED;
+            resolvedDisputeAt = now;
+        } else throw new InvalidOrderTransitionException("Order cannot be started to refund");
+    }
+
+    public void startRefund(Instant now) {
+        if (orderStatus == OrderStatus.DISPUTED || orderStatus == OrderStatus.COMPLETED) {
+            orderStatus = OrderStatus.REFUND_PENDING;
+            refundStartedAt = now;
+        } else throw new InvalidOrderTransitionException("Order cannot be started to refund");
+    }
+
+    public void markRefund(Instant now) {
+        if (orderStatus == OrderStatus.REFUND_PENDING) {
+            orderStatus = OrderStatus.REFUNDED;
+            refundedAt = now;
+        } else throw new InvalidOrderTransitionException("Order cannot be refunded(status not REFUND_PENDING).");
+    }
+
     public boolean canAutoCompleteAt(Instant now) {
         return orderStatus == OrderStatus.DELIVERED &&
                 autoCompleteAt != null && !autoCompleteAt.isAfter(now);
+    }
+
+    public boolean wasCompleted(Instant now) {
+        return this.getCompletedAt().isAfter(now);
     }
 
     public boolean canExpireAt(Instant now) {

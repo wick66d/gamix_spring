@@ -2,6 +2,7 @@ package com.wick66d.gamix_spring.ledger;
 
 import com.wick66d.gamix_spring.order.OrderCompletedEvent;
 import com.wick66d.gamix_spring.order.OrderPaidEvent;
+import com.wick66d.gamix_spring.order.OrderRefundedEvent;
 import com.wick66d.gamix_spring.order.PaymentMethod;
 import com.wick66d.gamix_spring.shared.Currency;
 import org.jspecify.annotations.NonNull;
@@ -120,6 +121,78 @@ public class LedgerOrderHandler {
         LedgerTransfer transferToSeller = new LedgerTransfer(pendingSellerAccount, availableSellerAccount, posting, event.sellerNet());
         transferRepository.save(transferToSeller);
 
+    }
+
+    @EventListener
+    @Transactional
+    public void on(OrderRefundedEvent event) {
+        Map<LedgerType, BigDecimal> expected = Map.of(
+                LedgerType.SELLER_AVAILABLE, event.sellerNet(),
+                LedgerType.COMMISSION_REVENUE, event.commission(),
+                LedgerType.BUYER_FEE_REVENUE, event.buyerFee()
+        );
+
+        Optional<LedgerPosting> existing = postingRepository.findByTypeAndReferenceId(PostingType.ORDER_REFUNDED, event.orderId());
+
+        if (existing.isPresent()) {
+            if (matchesValues(existing.get(), expected)) {
+                return;
+            }
+            throw new IllegalStateException(
+                    "ORDER_REFUNDED for order " + event.orderId() + " already recorded with different values!"
+            );
+        }
+
+        LedgerPosting savedPosting = new LedgerPosting(PostingType.ORDER_REFUNDED, event.orderId(), clock.instant());
+        postingRepository.save(savedPosting);
+
+
+        if (!event.wasCompleted()) {
+            if (event.sellerNet().compareTo(new BigDecimal("0.00")) > 0) {
+                LedgerAccount fromSellerPending = accountRepository.findByTypeAndOwnerIdAndCurrencyForUpdate(LedgerType.SELLER_PENDING, event.sellerId(), event.currency())
+                        .orElseThrow(() -> new IllegalStateException("Internal ledger refund error(seller_pending)"));
+
+                LedgerTransfer sellerTransfer;
+                LedgerTransfer platformTransfer;
+                if (event.paymentMethod() == PaymentMethod.EXTERNAL) {
+                    LedgerAccount toAccount = getPlatformAccount(LedgerType.PROVIDER, event.currency());
+                    LedgerAccount fromPlatformFee = getPlatformAccount(LedgerType.PLATFORM_PENDING, event.currency());
+
+                    sellerTransfer = new LedgerTransfer(fromSellerPending, toAccount, savedPosting, event.sellerNet());
+                    platformTransfer = new LedgerTransfer(fromPlatformFee, toAccount, savedPosting, event.commission().add(event.buyerFee()));
+                    transferRepository.save(platformTransfer);
+                } else {
+                    LedgerAccount toBuyer = findOrThrowSellerLedgerAccount(LedgerType.SELLER_AVAILABLE, event.buyerId(), event.currency());
+                    sellerTransfer = new LedgerTransfer(fromSellerPending, toBuyer, savedPosting, event.sellerNet());
+                }
+                transferRepository.save(sellerTransfer);
+            } else throw new IllegalStateException("Internal ledger refund error (seller net is negative)");
+        } else {
+            if (event.sellerNet().compareTo(new BigDecimal("0.00")) > 0) {
+                LedgerAccount fromSellerAvailable = accountRepository.findByTypeAndOwnerIdAndCurrencyForUpdate(LedgerType.SELLER_AVAILABLE, event.sellerId(), event.currency())
+                        .orElseThrow(() -> new IllegalStateException("Internal ledger refund error(seller_available)"));
+
+                if (event.paymentMethod() == PaymentMethod.EXTERNAL) {
+
+                    LedgerAccount toProvider = getPlatformAccount(LedgerType.PROVIDER, event.currency());
+                    LedgerAccount commisionRevenue = getPlatformAccount(LedgerType.COMMISSION_REVENUE, event.currency());
+                    LedgerAccount buyerFeeRevenue = getPlatformAccount(LedgerType.BUYER_FEE_REVENUE, event.currency());
+
+                    LedgerTransfer commisionToProvider = new LedgerTransfer(commisionRevenue, toProvider, savedPosting, event.commission());
+                    LedgerTransfer buyerFeeToProvider = new LedgerTransfer(buyerFeeRevenue, toProvider, savedPosting, event.buyerFee());
+                    LedgerTransfer fromSellerToProvider = new LedgerTransfer(fromSellerAvailable, toProvider, savedPosting, event.sellerNet());
+
+                    transferRepository.save(commisionToProvider);
+                    transferRepository.save(buyerFeeToProvider);
+                    transferRepository.save(fromSellerToProvider);
+                } else {
+                    LedgerAccount buyerBalance = findOrThrowSellerLedgerAccount(LedgerType.SELLER_AVAILABLE, event.buyerId(), event.currency());
+                    LedgerTransfer toBuyerBalance = new LedgerTransfer(fromSellerAvailable, buyerBalance, savedPosting, event.sellerNet());
+
+                    transferRepository.save(toBuyerBalance);
+                }
+            } else throw new IllegalStateException("Internal ledger refund error (seller net is negative)");
+        }
     }
 
     private boolean matchesValues(LedgerPosting posting, Map<LedgerType, BigDecimal> expected) {

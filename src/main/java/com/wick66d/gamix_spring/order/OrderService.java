@@ -256,6 +256,52 @@ public class OrderService {
         listingInventory.release(order.getOrderItem().getListingId(), order.getReservationId(), now);
     }
 
+    //seller refund/dispute commands
+    @Transactional
+    public void startDispute(UUID orderId, UUID buyerId) {
+        Instant now = clock.instant();
+
+        Order order = orderRepository.findByIdAndBuyerId(orderId, buyerId)
+                .orElseThrow(() -> new OrderNotFoundException("The specified order hasn't been found"));
+
+        order.openDispute(buyerId, orderId, now);
+    }
+
+    @Transactional
+    public void startRefundProcess(UUID orderId, UUID buyerId) {
+        Instant now = clock.instant();
+
+        Order order = orderRepository.findByIdAndBuyerId(orderId, buyerId)
+                .orElseThrow(() -> new OrderNotFoundException("The specified order hasn't been found"));
+
+        order.startRefund(now);
+    }
+
+    //admin refund/dispute commands
+    @Transactional
+    public void markAsRefunded(UUID orderId, UUID buyerId) {
+        Instant now = clock.instant();
+
+        Order order = orderRepository.findByIdAndBuyerId(orderId, buyerId)
+                .orElseThrow(() -> new OrderNotFoundException("The specified order hasn't been found"));
+
+        order.markRefund(now);
+
+        eventPublisher.publishEvent(new OrderRefundedEvent(order.getId(), buyerId, order.getOrderItem().getSellerId(), order.getPaymentMethod(),
+                order.wasCompleted(now), order.getCurrency(), order.getTotalAmount(), order.getSellerNet(), order.getCommission(), order.getBuyerFee()));
+    }
+
+
+    @Transactional
+    public void resolveDisputeForSeller(UUID orderId, UUID buyerId) {
+        Instant now = clock.instant();
+
+        Order order = orderRepository.findByIdAndBuyerId(orderId, buyerId)
+                .orElseThrow(() -> new OrderNotFoundException("The specified order hasn't been found"));
+
+        order.resolveDisputeForSeller(now);
+    }
+
     //    OrderExpirationJob.java METHODS
 //    Used to expire expired orders
     @Transactional

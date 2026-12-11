@@ -6,5 +6,6 @@ public enum PostingType {
     BALANCE_PAYMENT,
     PAYOUT_PENDING,
     PAYOUT_COMPLETE,
-    PAYOUT_FAILED
+    PAYOUT_FAILED,
+    ORDER_REFUNDED
 }

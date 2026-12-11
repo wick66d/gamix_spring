@@ -9,4 +9,9 @@ public enum OrderStatus {
     COMPLETED,
     EXPIRED,
     CANCELLED,
+
+    //dispute
+    DISPUTED,
+    REFUND_PENDING,
+    REFUNDED
 }

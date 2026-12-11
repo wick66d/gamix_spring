@@ -14,6 +14,8 @@ spring:
 gamix:
   payment:
     provider: ${PAYMENT_PROVIDER}
+  payout:
+    provider: ${PAYOUT_PROVIDER}
   store:
     seeding:
       enabled: false

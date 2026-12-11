@@ -18,6 +18,10 @@ CLAUDE.md
 CLAUDE.local.md
 .claude/settings.local.json
 
+# GEMINI
+.agents/
+GEMINI.md
+
 ### IntelliJ IDEA ###
 .idea
 *.iws

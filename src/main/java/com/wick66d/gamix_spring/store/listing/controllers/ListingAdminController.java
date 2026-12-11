@@ -1,5 +1,6 @@
 package com.wick66d.gamix_spring.store.listing.controllers;
 
+import org.springframework.security.access.prepost.PreAuthorize;
 import com.wick66d.gamix_spring.store.listing.dtos.ListingDTO;
 import com.wick66d.gamix_spring.store.listing.entities.ListingReasonRequest;
 import com.wick66d.gamix_spring.store.listing.services.ListingService;
@@ -14,6 +15,7 @@ import java.util.UUID;
 
 @RestController
 @RequestMapping("/admin/listings")
+@PreAuthorize("hasRole('ADMIN')")
 public class ListingAdminController {
     private final ListingService listingService;
 

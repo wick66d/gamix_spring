@@ -13,9 +13,7 @@ interface PaymentRepository extends JpaRepository<Payment, UUID> {
 
     Optional<Payment> findByProviderAndProviderPaymentId(String provider, String providerPaymentId);
 
-    Optional<Payment> findByIdAndBuyerId(UUID id, UUID buyerId);
-
-    boolean existsByOrderIdAndStatus(UUID orderId, PaymentStatus status);
+    Optional<Payment> findByOrderIdAndStatus(UUID orderId, PaymentStatus status);
 
     List<Payment> findTop100ByStatusAndExpiresAtLessThanEqualOrderByExpiresAtAsc(PaymentStatus paymentStatus, Instant now);
 }

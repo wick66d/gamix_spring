@@ -13,8 +13,23 @@ public class GlobalExceptionHandler {
         return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(ex.getMessage());
     }
 
-    @ExceptionHandler(PayoutNotFound.class)
-    public ResponseEntity<String> handlePayoutNotFound(PayoutNotFound ex) {
+    @ExceptionHandler(RefundNotAllowedException.class)
+    public ResponseEntity<String> handleRefundNotAllowedException(RefundNotAllowedException ex) {
+        return ResponseEntity.status(HttpStatus.NOT_FOUND).body(ex.getMessage());
+    }
+
+    @ExceptionHandler(InvalidRefundTransitionException.class)
+    public ResponseEntity<String> handleInvalidRefundTransitionException(InvalidRefundTransitionException ex) {
+        return ResponseEntity.status(HttpStatus.CONFLICT).body(ex.getMessage());
+    }
+
+    @ExceptionHandler(RefundNotFoundException.class)
+    public ResponseEntity<String> handleRefundNotFoundException(RefundNotFoundException ex) {
+        return ResponseEntity.status(HttpStatus.NOT_FOUND).body(ex.getMessage());
+    }
+
+    @ExceptionHandler(PayoutNotFoundException.class)
+    public ResponseEntity<String> handlePayoutNotFound(PayoutNotFoundException ex) {
         return ResponseEntity.status(HttpStatus.NOT_FOUND).body(ex.getMessage());
     }
 

@@ -1,24 +1,21 @@
+/* The same three colors as frontend/src/styles.css. Light or dark follows the computer's setting. */
 :root {
-    --gamix-bg: #12051f;
-    --gamix-panel: #21172d;
-    --gamix-panel-strong: #2b2138;
-    --gamix-border: #4b3f5c;
-    --gamix-text: #ffffff;
-    --gamix-muted: #b8aec6;
-    --gamix-accent: #00d4ff;
-    --gamix-green: #00b894;
-    --gamix-green-hover: #00a884;
-    --gamix-danger: #ff5c5c;
+    color-scheme: light dark;
+
+    --gamix-purple: #712ddb;
+    --gamix-bg: light-dark(white, black);
+    --gamix-text: light-dark(black, white);
+    --gamix-outline: 2px solid var(--gamix-purple);
 }
 
 /* Whole Keycloak page */
 body,
-.login-pf {
+.login-pf,
+.login-pf body {
     min-height: 100vh;
-    background: radial-gradient(circle at top, rgba(0, 212, 255, 0.12), transparent 32rem),
-    linear-gradient(180deg, #180725 0%, #08030d 100%);
+    background: var(--gamix-bg);
     color: var(--gamix-text);
-    font-family: Arial, sans-serif;
+    font-family: system-ui, sans-serif;
 }
 
 /* Main page wrapper */
@@ -49,12 +46,11 @@ body,
 #kc-form-card {
     width: 100%;
     max-width: 460px;
-    background: var(--gamix-panel);
-    border: 1px solid rgba(255, 255, 255, 0.08);
-    border-top: 3px solid var(--gamix-accent);
-    border-radius: 8px;
+    background: var(--gamix-bg);
+    border: var(--gamix-outline);
+    border-radius: 10px;
     padding: 36px 40px;
-    box-shadow: 0 24px 80px rgba(0, 0, 0, 0.45);
+    box-shadow: none;
 }
 
 /* Page name: Sign in / Register */
@@ -93,10 +89,10 @@ input[type="email"],
 .pf-v5-c-form-control {
     width: 100%;
     min-height: 44px;
-    background: var(--gamix-panel-strong);
+    background: var(--gamix-bg);
     color: var(--gamix-text);
-    border: 1px solid var(--gamix-border);
-    border-radius: 6px;
+    border: var(--gamix-outline);
+    border-radius: 10px;
     padding: 10px 12px;
     font-size: 15px;
     outline: none;
@@ -110,14 +106,16 @@ input[type="email"]:focus,
 .form-control:focus,
 .pf-c-form-control:focus,
 .pf-v5-c-form-control:focus {
-    border-color: var(--gamix-accent);
-    box-shadow: 0 0 0 3px rgba(0, 212, 255, 0.16);
+    border-color: var(--gamix-purple);
+    box-shadow: 0 0 0 2px var(--gamix-text);
 }
 
 /* Password eye button area */
 .pf-c-input-group,
 .pf-v5-c-input-group {
     display: flex;
+    background: none;
+    color: var(--gamix-text);
 }
 
 .pf-c-input-group input,
@@ -126,15 +124,21 @@ input[type="email"]:focus,
     border-bottom-right-radius: 0;
 }
 
-.pf-c-input-group button,
-.pf-v5-c-input-group button,
+.pf-c-input-group .pf-c-button.pf-m-control,
+.pf-v5-c-input-group .pf-v5-c-button.pf-m-control,
 #passwordVisibilityToggle {
     min-width: 46px;
-    background: var(--gamix-panel-strong);
+    background: var(--gamix-bg);
     color: var(--gamix-text);
-    border: 1px solid var(--gamix-border);
+    border: var(--gamix-outline);
     border-left: 0;
-    border-radius: 0 6px 6px 0;
+    border-radius: 0 10px 10px 0;
+}
+
+/* Keycloak draws a second, gray outline around it */
+.pf-c-input-group .pf-c-button.pf-m-control::after,
+.pf-v5-c-input-group .pf-v5-c-button.pf-m-control::after {
+    border: 0;
 }
 
 /* Main submit button */
@@ -145,10 +149,10 @@ input[type="submit"],
     width: 100%;
     min-height: 46px;
     margin-top: 10px;
-    background: var(--gamix-green);
+    background: var(--gamix-purple);
     color: white;
-    border: none;
-    border-radius: 6px;
+    border: var(--gamix-outline);
+    border-radius: 10px;
     font-size: 15px;
     font-weight: 800;
     cursor: pointer;
@@ -158,7 +162,8 @@ input[type="submit"]:hover,
 #kc-login:hover,
 .pf-c-button.pf-m-primary:hover,
 .pf-v5-c-button.pf-m-primary:hover {
-    background: var(--gamix-green-hover);
+    background: var(--gamix-bg);
+    color: var(--gamix-text);
 }
 
 /* Register/login link section */
@@ -168,23 +173,29 @@ input[type="submit"]:hover,
 #kc-info-wrapper {
     margin-top: 24px;
     text-align: center;
-    color: var(--gamix-muted);
+    color: var(--gamix-text);
 }
 
-a {
-    color: var(--gamix-accent);
-    text-decoration: none;
-}
-
+a,
 a:hover {
-    text-decoration: underline;
+    color: var(--gamix-text);
+    text-decoration: underline 2px var(--gamix-purple);
+    text-underline-offset: 4px;
 }
 
 /* Error messages */
 .kc-feedback-text,
 .pf-c-alert,
-.pf-v5-c-alert {
-    color: var(--gamix-danger);
+.pf-v5-c-alert,
+.pf-m-error {
+    color: var(--gamix-text);
+    font-weight: 700;
+}
+
+/* Keycloak's red error icon would repeat across the whole field */
+.pf-c-form-control[aria-invalid="true"],
+.pf-v5-c-form-control[aria-invalid="true"] {
+    background-image: none;
 }
 
 /* Mobile */

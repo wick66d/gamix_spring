@@ -1,0 +1,23 @@
+<header>
+  <a routerLink="/">Gamix</a>
+  @if (auth.user(); as user) {
+    <nav aria-label="Main">
+      <a routerLink="/orders">My purchases</a>
+      <a routerLink="/seller">Selling</a>
+      @if (auth.isAdmin()) {
+        <a routerLink="/admin">Admin</a>
+      }
+    </nav>
+    <span>{{ user.username }}</span>
+    <button type="button" (click)="auth.logout()">Log out</button>
+  } @else {
+    <button type="button" (click)="login()">Log in</button>
+  }
+</header>
+@if (auth.loginUnavailable()) {
+  <p role="alert">The login page can't be reached. Is Keycloak running?</p>
+}
+
+<main>
+  <router-outlet />
+</main>

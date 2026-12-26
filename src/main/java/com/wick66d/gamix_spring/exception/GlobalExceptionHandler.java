@@ -15,7 +15,7 @@ public class GlobalExceptionHandler {
 
     @ExceptionHandler(RefundNotAllowedException.class)
     public ResponseEntity<String> handleRefundNotAllowedException(RefundNotAllowedException ex) {
-        return ResponseEntity.status(HttpStatus.NOT_FOUND).body(ex.getMessage());
+        return ResponseEntity.status(HttpStatus.CONFLICT).body(ex.getMessage());
     }
 
     @ExceptionHandler(InvalidRefundTransitionException.class)
@@ -26,6 +26,21 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(RefundNotFoundException.class)
     public ResponseEntity<String> handleRefundNotFoundException(RefundNotFoundException ex) {
         return ResponseEntity.status(HttpStatus.NOT_FOUND).body(ex.getMessage());
+    }
+
+    @ExceptionHandler(DisputeNotFoundException.class)
+    public ResponseEntity<String> handleDisputeNotFoundException(DisputeNotFoundException ex) {
+        return ResponseEntity.status(HttpStatus.NOT_FOUND).body(ex.getMessage());
+    }
+
+    @ExceptionHandler(InvalidDisputeTransitionException.class)
+    public ResponseEntity<String> handleInvalidDisputeTransitionException(InvalidDisputeTransitionException ex) {
+        return ResponseEntity.status(HttpStatus.CONFLICT).body(ex.getMessage());
+    }
+
+    @ExceptionHandler(InvalidDisputeDetailsException.class)
+    public ResponseEntity<String> handleInvalidDisputeDetailsException(InvalidDisputeDetailsException ex) {
+        return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(ex.getMessage());
     }
 
     @ExceptionHandler(PayoutNotFoundException.class)

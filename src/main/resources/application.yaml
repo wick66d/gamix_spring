@@ -35,9 +35,28 @@ gamix:
   orders:
     payment-window: 15m
     auto-complete-scan-ms: 60000
+    accept-by-scan-ms: 60000
+    accept-by: 24h
+    in-fulfillment-window:
+      currency: 12h
+      items: 24h
+      topups: 12h
+      account: 24h
+      service: 7d       # fallback until seller-chosen duration lives on Listing
+      games: 24h        # digital goods are normally AUTODELIVERY; safe fallback
+      software: 24h
+      giftcards: 24h
+      courses: 24h
+      subscriptions: 24h
+    
     auto-complete-window:
       auto-delivery: 24h
       manual-trade: 72h
+
+  disputes:
+    seller-response-window: 48h
+    deadline-scan-ms: 60000
+
 
 
   fees:
@@ -93,7 +112,7 @@ gamix:
         giftcards: 0.11       # 0.10 / (1 - 0.04) = 0.1042
         courses: 0.11         # 0.10 / (1 - 0.05) = 0.1053
         subscriptions: 0.11
-
+  
   
   search:
     startup-sync:

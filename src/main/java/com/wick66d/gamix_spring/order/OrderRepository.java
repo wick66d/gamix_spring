@@ -33,4 +33,10 @@ public interface OrderRepository extends JpaRepository<Order, UUID> {
 
     //    Checking for ListingType = AUTODELIVERY, with OrderStatus = DELIVERED
     List<Order> findTop100ByOrderStatusAndAutoCompleteAtLessThanEqualOrderByAutoCompleteAtAsc(OrderStatus orderStatus, Instant now);
+
+    // Checking for orders that are not infulfillment but confirmed with expired windows
+    List<Order> findTop100ByOrderStatusAndAcceptByLessThanEqualOrderByAcceptByAsc(OrderStatus orderStatus, Instant now);
+
+    // Checking for orders that are infulfillment with expired windows
+    List<Order> findTop100ByOrderStatusAndDeliverByLessThanEqualOrderByDeliverByAsc(OrderStatus orderStatus, Instant now);
 }

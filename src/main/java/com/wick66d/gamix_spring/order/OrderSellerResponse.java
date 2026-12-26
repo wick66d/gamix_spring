@@ -18,7 +18,14 @@ public record OrderSellerResponse(UUID id,
                                   BigDecimal totalAmount,
                                   Instant createdAt,
                                   Instant expiresAt,
+                                  Instant paidAt,
+                                  Instant acceptBy,
+                                  Instant deliverBy,
+                                  Instant deliveredAt,
+                                  Instant autoCompleteAt,
                                   Instant completedAt,
+                                  Instant disputedAt,
+                                  Instant refundedAt,
                                   OrderItemResponse orderItem
 ) {
 }

@@ -18,8 +18,8 @@ public final class OrderFixtures {
     public static final Instant LATER = Instant.parse("2026-07-17T21:42:00Z");
     public static final Instant EXPIRATION = Instant.parse("2026-07-17T21:43:00Z");
     public static final Instant AUTO_COMPLETE_AT = CURRENT.plus(Duration.ofHours(24));
-
-
+    public static final Instant ACCEPT_BY = CURRENT.plus(Duration.ofHours(24));
+    public static final Instant DELIVER_BY = CURRENT.plus(Duration.ofHours(24));
     public static final UUID BUYER_ID = UUID.fromString("20000000-0000-0000-0000-000000000002");
     public static final UUID SELLER_ID = UUID.fromString("10000000-0000-0000-0000-000000000001");
     public static final String TITLE = "10000 WoW gold";
@@ -42,12 +42,27 @@ public final class OrderFixtures {
     }
 
     public static Order confirmedOrder(Order order) {
-        order.markPaid(CURRENT);
+        order.markPaid(CURRENT, ACCEPT_BY);
         return order;
     }
 
     public static Order inFulfillmentOrder(UUID sellerId, Order order) {
-        order.startFulfillment(sellerId, CURRENT);
+        order.startFulfillment(sellerId, CURRENT, DELIVER_BY);
+        return order;
+    }
+
+    public static Order completedOrder(UUID buyerId, Order order, Instant now) {
+        order.completeByBuyer(BUYER_ID, now);
+        return order;
+    }
+
+    public static Order refundedOrder(Order order) {
+        order.startRefund(RefundDecision.sellerDidNotAnswerDispute(), CURRENT);
+        return order;
+    }
+
+    public static Order disputedOrder(UUID buyerId, Order order) {
+        order.openDispute(buyerId, CURRENT);
         return order;
     }
 

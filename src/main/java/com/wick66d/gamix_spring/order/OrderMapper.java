@@ -22,8 +22,24 @@ public interface OrderMapper {
     OrderSellerResponse toSellerResponse(Order order);
 
     @Mapping(
+            target = "lineTotal",
+            source = "order.orderItem.lineTotal"
+    )
+    OrderAdminResponse toAdminResponse(Order order);
+
+    OrderStatusChangeResponse toStatusChangeResponse(OrderStatusChange change);
+
+    @Mapping(
             target = "listingTitle",
             source = "listingTitleSnapshot"
+    )
+    @Mapping(
+            target = "listingType",
+            source = "listingTypeSnapshot"
+    )
+    @Mapping(
+            target = "categoryType",
+            source = "categoryTypeSnapshot"
     )
     @Mapping(
             target = "sellerName",

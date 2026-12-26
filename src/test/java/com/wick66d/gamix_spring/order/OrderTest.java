@@ -66,10 +66,16 @@ public class OrderTest {
     }
 
     @Test
+    void inFulfillmentOrderCantStartRefund() {
+        Order order = OrderFixtures.inFulfillmentOrder(ListingFixtures.SELLER_ID, OrderFixtures.confirmedOrder(OrderFixtures.processingOrder(pendingOrder())));
+
+        assertThrows(InvalidOrderTransitionException.class, () -> order.startRefund(RefundDecision.sellerDidNotAnswerDispute(), LATER));
+    }
+
+    @Test
     void unconfirmedOrderCannotStartFulfillment() {
         Order order = OrderFixtures.processingOrder(pendingOrder());
-
-        assertThrows(InvalidOrderTransitionException.class, () -> order.startFulfillment(ListingFixtures.SELLER_ID, CURRENT));
+        assertThrows(InvalidOrderTransitionException.class, () -> order.startFulfillment(ListingFixtures.SELLER_ID, CURRENT, DELIVER_BY));
     }
 
     @Test
@@ -206,9 +212,221 @@ public class OrderTest {
         Order order = pendingOrder();
 
         assertThrows(InvalidOrderTransitionException.class,
-                () -> order.startFulfillment(ListingFixtures.SELLER_ID, LATER));
+                () -> order.startFulfillment(ListingFixtures.SELLER_ID, LATER, DELIVER_BY));
 
         assertEquals(1, order.getStatusHistory().size());
     }
+
+    //acceptBy setting, validation & clearing
+    @Test
+    void markPaidOrderCreatesAcceptByWindow() {
+        Order order = OrderFixtures.confirmedOrder(OrderFixtures.processingOrder(pendingOrder()));
+
+        assertNotNull(order.getAcceptBy());
+        assertEquals(0, order.getAcceptBy().compareTo(ACCEPT_BY));
+    }
+
+    @Test
+    void startFulfillmentOrderCreatesDeliverByWindow() {
+        Order order = inFulfillmentOrder(SELLER_ID, OrderFixtures.confirmedOrder(OrderFixtures.processingOrder(pendingOrder())));
+        assertNotNull(order.getDeliverBy());
+    }
+
+    @Test
+    void lateSellerCanStillDeliverUntilTheBuyerDisputes() {
+        Order order = inFulfillmentOrder(SELLER_ID, OrderFixtures.confirmedOrder(OrderFixtures.processingOrder(pendingOrder())));
+        Instant afterDeadline = DELIVER_BY.plus(Duration.ofHours(4));
+
+        order.deliver(SELLER_ID, afterDeadline, afterDeadline.plus(Duration.ofHours(72)));
+
+        assertEquals(OrderStatus.DELIVERED, order.getOrderStatus());
+        assertEquals(afterDeadline, order.getDeliveredAt());
+        assertNull(order.getDeliverBy());
+    }
+
+    @Test
+    void sellerCannotDeliverADisputedOrder() {
+        Order order = disputedOrder(BUYER_ID, inFulfillmentOrder(SELLER_ID, confirmedOrder(processingOrder(pendingOrder()))));
+
+        assertThrows(InvalidOrderTransitionException.class, () -> order.deliver(SELLER_ID, LATER, AUTO_COMPLETE_AT));
+
+        assertEquals(OrderStatus.DISPUTED, order.getOrderStatus());
+    }
+
+    @Test
+    void orderIsOverdueOnlyWhileInFulfillmentPastDeliverBy() {
+        Order order = inFulfillmentOrder(SELLER_ID, confirmedOrder(processingOrder(pendingOrder())));
+
+        assertFalse(order.isOverdueAt(DELIVER_BY.minusSeconds(1)));
+        assertTrue(order.isOverdueAt(DELIVER_BY));
+
+        order.deliver(SELLER_ID, DELIVER_BY.plusSeconds(1), DELIVER_BY.plus(Duration.ofHours(72)));
+        assertFalse(order.isOverdueAt(DELIVER_BY.plusSeconds(2)));   // delivered late: being late is no longer a reason
+    }
+
+    @Test
+    void disputedOrderThatWasNeverCompletedIsNotCompleted() {
+        Order order = OrderFixtures.disputedOrder(BUYER_ID, OrderFixtures.manualDeliveredOrder());
+
+        assertFalse(order.wasCompleted());
+    }
+
+    @Test
+    void completedOrderThatWasCompletedNowIsCompleted() {
+        Order order = OrderFixtures.completedOrder(BUYER_ID, OrderFixtures.manualDeliveredOrder(), CURRENT);
+
+        assertTrue(order.wasCompleted());
+    }
+
+    @Test
+    void completedOrderThatWasCompletedYesterdayIsCompleted() {
+        Order order = OrderFixtures.completedOrder(BUYER_ID, OrderFixtures.manualDeliveredOrder(), CURRENT.minus(Duration.ofHours(24L)));
+
+        assertTrue(order.wasCompleted());
+    }
+
+    //Refunds: every decision starts from exactly one status
+
+    @Test
+    void confirmedOrderIsRefundedOnceTheSellersTimeToStartIsOver() {
+        Order order = confirmedOrder(processingOrder(pendingOrder()));
+
+        order.startRefund(RefundDecision.sellerDidNotStart(), ACCEPT_BY);
+
+        assertEquals(OrderStatus.REFUND_PENDING, order.getOrderStatus());
+        assertEquals(ACCEPT_BY, order.getRefundStartedAt());
+        assertNull(order.getAcceptBy());
+        assertNull(order.getResolvedDisputeAt());   // there was no dispute
+    }
+
+    @Test
+    void confirmedOrderIsNotRefundedWhileTheSellerCanStillStart() {
+        Order order = confirmedOrder(processingOrder(pendingOrder()));
+
+        assertThrows(InvalidOrderTransitionException.class,
+                () -> order.startRefund(RefundDecision.sellerDidNotStart(), ACCEPT_BY.minusSeconds(1)));
+
+        assertEquals(OrderStatus.CONFIRMED, order.getOrderStatus());
+        assertEquals(ACCEPT_BY, order.getAcceptBy());
+    }
+
+    @Test
+    void disputedOrderIsRefundedByWhoeverEndedTheDispute() {
+        UUID adminId = UUID.randomUUID();
+
+        for (RefundDecision decision : List.of(
+                RefundDecision.sellerAcceptedDispute(SELLER_ID),
+                RefundDecision.sellerDidNotAnswerDispute(),
+                RefundDecision.buyerWonDispute(adminId, "The key was already used"))) {
+            Order order = disputedOrder(BUYER_ID, manualDeliveredOrder());
+
+            order.startRefund(decision, LATER);
+
+            assertEquals(OrderStatus.REFUND_PENDING, order.getOrderStatus());
+            assertEquals(LATER, order.getResolvedDisputeAt());
+
+            OrderStatusChange change = lastChange(order);
+            assertEquals(OrderStatus.DISPUTED, change.getFromStatus());
+            assertEquals(OrderStatus.REFUND_PENDING, change.getToStatus());
+            assertEquals(decision.actorType(), change.getActorType());
+            assertEquals(decision.actorId(), change.getActorId());
+            assertEquals(decision.reason(), change.getReason());
+        }
+    }
+
+    @Test
+    void adminCannotRefundADisputedOrderAroundTheDispute() {
+        Order order = disputedOrder(BUYER_ID, manualDeliveredOrder());
+
+        assertThrows(InvalidOrderTransitionException.class,
+                () -> order.startRefund(RefundDecision.afterCompletion(UUID.randomUUID(), "Chargeback"), LATER));
+
+        assertEquals(OrderStatus.DISPUTED, order.getOrderStatus());
+    }
+
+    @Test
+    void completedOrderIsOnlyRefundedByAnAdmin() {
+        Order order = completedOrder(BUYER_ID, manualDeliveredOrder(), LATER);
+
+        assertThrows(InvalidOrderTransitionException.class,
+                () -> order.startRefund(RefundDecision.sellerAcceptedDispute(SELLER_ID), LATER));
+
+        order.startRefund(RefundDecision.afterCompletion(UUID.randomUUID(), "Chargeback"), LATER);
+
+        assertEquals(OrderStatus.REFUND_PENDING, order.getOrderStatus());
+        assertTrue(order.wasCompleted());           // the ledger needs this to take the money back from the seller
+    }
+
+    @Test
+    void refundCannotStartTwice() {
+        Order order = refundedOrder(disputedOrder(BUYER_ID, manualDeliveredOrder()));
+
+        assertThrows(InvalidOrderTransitionException.class,
+                () -> order.startRefund(RefundDecision.sellerDidNotAnswerDispute(), LATER));
+    }
+
+    @Test
+    void onlyAPendingRefundCanFinish() {
+        Order order = disputedOrder(BUYER_ID, manualDeliveredOrder());
+        assertThrows(InvalidOrderTransitionException.class, () -> order.markRefund(LATER));
+
+        refundedOrder(order).markRefund(LATER);
+
+        assertEquals(OrderStatus.REFUNDED, order.getOrderStatus());
+        assertEquals(LATER, order.getRefundedAt());
+        assertFalse(order.wasCompleted());
+    }
+
+    //Disputes
+
+    @Test
+    void disputeWonByTheSellerCompletesTheOrder() {
+        UUID adminId = UUID.randomUUID();
+        Order order = disputedOrder(BUYER_ID, manualDeliveredOrder());
+
+        order.resolveDisputeForSeller(adminId, "Screenshot shows the trade", LATER);
+
+        assertEquals(OrderStatus.COMPLETED, order.getOrderStatus());
+        assertEquals(LATER, order.getResolvedDisputeAt());
+        assertEquals(LATER, order.getCompletedAt());
+        assertTrue(order.wasCompleted());
+
+        OrderStatusChange change = lastChange(order);
+        assertEquals(OrderActorType.ADMIN, change.getActorType());
+        assertEquals(adminId, change.getActorId());
+        assertEquals("Screenshot shows the trade", change.getReason());
+    }
+
+    @Test
+    void onlyADisputedOrderCanBeResolvedForTheSeller() {
+        Order delivered = manualDeliveredOrder();
+        Order refunding = refundedOrder(disputedOrder(BUYER_ID, manualDeliveredOrder()));
+
+        assertThrows(InvalidOrderTransitionException.class,
+                () -> delivered.resolveDisputeForSeller(UUID.randomUUID(), "note", LATER));
+        assertThrows(InvalidOrderTransitionException.class,
+                () -> refunding.resolveDisputeForSeller(UUID.randomUUID(), "note", LATER));
+    }
+
+    @Test
+    void openingADisputeIsWrittenToTheHistory() {
+        Order order = disputedOrder(BUYER_ID, manualDeliveredOrder());
+
+        OrderStatusChange change = lastChange(order);
+        assertEquals(OrderStatus.DELIVERED, change.getFromStatus());
+        assertEquals(OrderStatus.DISPUTED, change.getToStatus());
+        assertEquals(OrderActorType.BUYER, change.getActorType());
+        assertEquals(BUYER_ID, change.getActorId());
+    }
+
+    @Test
+    void unpaidOrCompletedOrderCannotBeDisputed() {
+        Order pending = pendingOrder();
+        Order completed = completedOrder(BUYER_ID, manualDeliveredOrder(), LATER);
+
+        assertThrows(InvalidOrderTransitionException.class, () -> pending.openDispute(BUYER_ID, LATER));
+        assertThrows(InvalidOrderTransitionException.class, () -> completed.openDispute(BUYER_ID, LATER));
+    }
+
 
 }

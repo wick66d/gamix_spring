@@ -1,37 +1,653 @@
-/* Only enough to read and click through the pages. The real design comes later. */
+/*
+ * Three colors and nothing else: white, black and one purple.
+ * Light mode is black on white, dark mode is white on black, and the purple is the same in both.
+ *
+ * Purple is for outlines and filled areas, never for text: it is too dark to read on black.
+ * There is no gray, red or green either. Less important text is smaller, disabled buttons are
+ * dashed and errors get a thick bar on the left.
+ */
+:root {
+  /* The computer's own setting decides, until ThemeService puts the visitor's choice on the page. */
+  color-scheme: light dark;
+
+  --purple: #712ddb;
+  --background: light-dark(white, black);
+  --text: light-dark(black, white);
+  --on-purple: white;
+
+  --outline: 2px solid var(--purple);
+  --radius: 10px;
+}
+
+/* ---------- Page and text ---------- */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  scrollbar-color: var(--purple) var(--background);
+  /* Pages with and without a scrollbar are equally wide. */
+  scrollbar-gutter: stable;
+}
+
 body {
+  margin: 0;
+  background: var(--background);
+  color: var(--text);
   font-family: system-ui, sans-serif;
   line-height: 1.5;
-  max-width: 60rem;
+  overflow-wrap: break-word;
+}
+
+::selection {
+  background: var(--purple);
+  color: var(--on-purple);
+}
+
+:focus-visible {
+  outline: 2px solid var(--text);
+  outline-offset: 2px;
+}
+
+main {
+  max-width: 70rem;
   margin: 0 auto;
-  padding: 1rem;
+  padding: 2rem 1.25rem 4rem;
 }
 
-header,
-nav,
-form,
-fieldset,
-[role='group'] {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.75rem;
-  align-items: end;
+main > [role='alert'] {
+  margin-bottom: 1.5rem;
 }
 
-label textarea {
+/* Angular's own elements are inline by default. */
+main :is(router-outlet + *, app-pager, app-reason-form, app-order-summary) {
   display: block;
 }
 
-li > a + strong,
-li > button,
-p > button {
-  margin-left: 0.5rem;
+h1,
+h2,
+h3 {
+  margin: 0;
+  line-height: 1.25;
 }
 
-[aria-current='page'] {
-  font-weight: bold;
+h1 {
+  font-size: 1.75rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+h2 {
+  font-size: 1.25rem;
+}
+
+h3 {
+  font-size: 1.05rem;
+}
+
+p {
+  margin: 0;
+}
+
+a {
+  color: inherit;
+  text-decoration: underline 2px var(--purple);
+  text-underline-offset: 0.25em;
+}
+
+code {
+  font-size: 1.1rem;
+  font-weight: 600;
+}
+
+.meta {
+  font-size: 0.9rem;
+}
+
+.price {
+  font-size: 1.25rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+/* Text that a user typed keeps its line breaks. */
+.typed {
+  white-space: pre-line;
+}
+
+/* ---------- Header ---------- */
+
+.site-header {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  border-bottom: var(--outline);
+  background: var(--background);
+}
+
+.site-header > div {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 2rem;
+  max-width: 70rem;
+  margin: 0 auto;
+  padding: 0.75rem 1.25rem;
+}
+
+.site-header nav {
+  display: flex;
+  gap: 1.5rem;
+}
+
+.site-header nav a,
+.brand {
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.site-header nav a:is(:hover, [aria-current='page']) {
+  text-decoration: underline 3px var(--purple);
+}
+
+.brand {
+  padding: 0.15rem 0.6rem;
+  border-radius: 6px;
+  background: var(--purple);
+  color: var(--on-purple);
+  font-size: 1.25rem;
+  font-weight: 700;
+}
+
+.account {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin-left: auto;
+}
+
+/* ---------- Buttons ---------- */
+
+button,
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 2.75rem;
+  padding: 0.4rem 1.1rem;
+  border: var(--outline);
+  border-radius: var(--radius);
+  background: var(--background);
+  color: var(--text);
+  font: inherit;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+/* The one thing a visitor most likely wants to do on the page. */
+.primary {
+  background: var(--purple);
+  color: var(--on-purple);
+}
+
+button:disabled {
+  border-style: dashed;
+  background: var(--background);
+  color: var(--text);
+  cursor: not-allowed;
+}
+
+.icon {
+  width: 2.75rem;
+  padding: 0;
+}
+
+.icon svg {
+  width: 1.25rem;
+  height: 1.25rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* ---------- Forms ---------- */
+
+label {
+  display: grid;
+  gap: 0.35rem;
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+input,
+select,
+textarea {
+  width: 100%;
+  min-height: 2.75rem;
+  padding: 0.5rem 0.75rem;
+  border: var(--outline);
+  border-radius: var(--radius);
+  background-color: var(--background);
+  color: var(--text);
+  font: inherit;
+  font-size: 1rem;
+  font-weight: 400;
+}
+
+textarea {
+  resize: vertical;
+}
+
+select {
+  appearance: none;
+  padding-right: 2.25rem;
+  /* The arrow: a triangle that points down. */
+  background-image: conic-gradient(from -45deg at bottom, var(--purple) 90deg, transparent 0);
+  background-position: right 1rem center;
+  background-size: 12px 6px;
+  background-repeat: no-repeat;
+}
+
+input[type='checkbox'] {
+  appearance: none;
+  display: grid;
+  place-content: center;
+  width: 1.25rem;
+  min-height: 1.25rem;
+  margin: 0;
+  padding: 0;
+  border-radius: 4px;
+}
+
+input[type='checkbox']:checked {
+  background-color: var(--purple);
+}
+
+input[type='checkbox']:checked::before {
+  content: '';
+  width: 0.75rem;
+  height: 0.75rem;
+  background: var(--on-purple);
+  clip-path: polygon(14% 44%, 0 58%, 40% 96%, 100% 22%, 86% 8%, 39% 68%);
+}
+
+/* The browser draws these in its own gray and blue. */
+input[type='number'] {
+  appearance: textfield;
+}
+
+input::-webkit-inner-spin-button,
+input::-webkit-search-cancel-button {
+  appearance: none;
+}
+
+input:autofill {
+  box-shadow: inset 0 0 0 100px var(--background);
+  -webkit-text-fill-color: var(--text);
+}
+
+/* Fields next to each other, as many as fit. */
+.fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(15rem, 100%), 1fr));
+  gap: 1rem;
+  align-items: end;
+}
+
+.fields > button {
+  justify-self: start;
+}
+
+.fields > .wide {
+  grid-column: 1 / -1;
+}
+
+/* A field and its button on one line. */
+.inline {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 0.75rem;
+}
+
+.inline > :is(label, input) {
+  flex: 1 1 14rem;
+}
+
+.checks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem 1.25rem;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.checks legend {
+  margin-bottom: 0.5rem;
+  padding: 0;
+  font-weight: 700;
+}
+
+.checks label {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-weight: 400;
+}
+
+/* ---------- Building blocks ---------- */
+
+/* Things below each other. */
+.stack {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.stack > button {
+  justify-self: start;
+}
+
+.page {
+  gap: 2rem;
+}
+
+.narrow {
+  max-width: 46rem;
+}
+
+/* Cards next to each other, as many as fit. */
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(15rem, 100%), 1fr));
+  gap: 1rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  padding: 1.25rem;
+  border: var(--outline);
+  border-radius: var(--radius);
+}
+
+.card h2 {
+  font-size: 1.1rem;
+}
+
+/* Cards in a row are equally high, with their prices on one line. */
+.grid .card {
+  height: 100%;
+}
+
+.grid .price {
+  margin-top: auto;
+}
+
+/* A card that is a link, or that holds one link which covers the whole card. */
+a.card {
+  gap: 0.25rem;
+  text-decoration: none;
+}
+
+.card:has(.cover) {
+  position: relative;
+}
+
+.cover {
+  text-decoration: none;
+}
+
+.cover::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: var(--radius);
+}
+
+.cover:focus-visible {
+  outline: none;
+}
+
+.cover:focus-visible::after {
+  outline: 2px solid var(--text);
+  outline-offset: 3px;
+}
+
+/* A title on the left, a status, price or button on the right. */
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem 1rem;
+}
+
+.row > :first-child {
+  flex: 1 1 14rem;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.badge {
+  padding: 0.15rem 0.7rem;
+  border: var(--outline);
+  border-radius: 999px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+/* Equally wide, so that the fields next to it line up. */
+.category-type {
+  min-width: 8rem;
+  text-align: center;
+}
+
+/* Name on the left, value on the right. */
+.facts {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  gap: 0.5rem 1.5rem;
+  margin: 0;
+}
+
+.facts dd {
+  margin: 0;
+  font-weight: 600;
+}
+
+/* A few big numbers next to each other. */
+.numbers {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(12rem, 100%), 1fr));
+  gap: 1rem;
+  margin: 0;
+}
+
+.numbers dd {
+  margin: 0;
+  font-size: 1.5rem;
+  font-weight: 700;
+}
+
+/* Choices, like the status to filter on. */
+.tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.tabs a {
+  padding: 0.35rem 1rem;
+  border: var(--outline);
+  border-radius: 999px;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.tabs a[aria-current='page'] {
+  background: var(--purple);
+  color: var(--on-purple);
+}
+
+/* The pages inside Selling and Admin. */
+.sections {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 1.5rem;
+  margin-bottom: 2rem;
+  border-bottom: var(--outline);
+}
+
+.sections a {
+  padding: 0.5rem 0;
+  border-bottom: 5px solid transparent;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.sections a:is(:hover, [aria-current='page']) {
+  border-bottom-color: var(--purple);
+}
+
+/* Filters on the left, results on the right. */
+.with-filters {
+  display: grid;
+  grid-template-columns: 15rem minmax(0, 1fr);
+  gap: 2rem;
+  align-items: start;
+}
+
+/* What happened to an order, oldest first. */
+.timeline {
+  display: grid;
+  gap: 0.75rem;
+  margin: 0;
+  padding: 0 0 0 1.25rem;
+  border-left: var(--outline);
+  list-style: none;
+}
+
+.timeline li {
+  position: relative;
+  font-size: 0.9rem;
+}
+
+.timeline li::before {
+  content: '';
+  position: absolute;
+  top: 0.35rem;
+  left: calc(-1.25rem - 6px);
+  width: 0.7rem;
+  height: 0.7rem;
+  border-radius: 50%;
+  background: var(--purple);
+}
+
+.pager {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
+details.card {
+  display: block;
+}
+
+summary {
+  font-weight: 600;
+  cursor: pointer;
+}
+
+summary::marker {
+  color: var(--purple);
+}
+
+details[open] > summary {
+  margin-bottom: 1rem;
+}
+
+[role='alert'],
+[role='status'] {
+  padding: 0.75rem 1rem;
+  border: var(--outline);
+  border-radius: var(--radius);
+  font-weight: 600;
 }
 
 [role='alert'] {
-  color: #b00020;
+  border-left-width: 0.6rem;
+}
+
+/* Boxes whose contents all depend on the status, on a page where none of them apply. */
+.actions:not(:has(*)),
+.next-step:not(:has(p, button)) {
+  display: none;
+}
+
+/* Only with a mouse: on a phone the last thing you touched would stay purple. */
+@media (hover: hover) {
+  button:not(:disabled, .primary):hover,
+  .button:not(.primary):hover,
+  .tabs a:hover,
+  a.card:hover,
+  .card:has(.cover):hover {
+    background: var(--purple);
+    color: var(--on-purple);
+  }
+
+  .primary:not(:disabled):hover {
+    background: var(--background);
+    color: var(--text);
+  }
+
+  .card:hover:has(.cover) .badge {
+    border-color: var(--on-purple);
+  }
+}
+
+@media (max-width: 48rem) {
+  main {
+    padding-top: 1.5rem;
+  }
+
+  .site-header nav {
+    order: 1;
+    width: 100%;
+  }
+
+  .account span {
+    display: none;
+  }
+
+  .sections {
+    column-gap: 0.75rem;
+  }
+
+  .with-filters {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }

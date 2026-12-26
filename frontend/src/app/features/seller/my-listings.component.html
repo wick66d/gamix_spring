@@ -1,21 +1,34 @@
-<h1>My listings</h1>
-<p><a routerLink="/seller/listings/new">Create a listing</a></p>
+<div class="stack page">
+  <div class="row">
+    <h1>My listings</h1>
+    <a class="button primary" routerLink="/seller/listings/new">Create a listing</a>
+  </div>
 
-@if (loading.error(); as error) {
-  <p role="alert">{{ error }}</p>
-} @else if (listings(); as page) {
-  <ul>
-    @for (listing of page.content; track listing.id) {
-      <li>
-        <a [routerLink]="['/seller/listings', listing.id]">{{ listing.title }}</a>
-        {{ listing.status | label }}, {{ listing.listingType | label }},
-        {{ listing.price | currency: 'EUR' }}, {{ listing.quantityInStock }} in stock
-      </li>
-    } @empty {
-      <li>You have no listings yet.</li>
-    }
-  </ul>
-  <app-pager [page]="page" (pageChange)="goToPage($event)" />
-} @else {
-  <p>Loading…</p>
-}
+  @if (loading.error(); as error) {
+    <p role="alert">{{ error }}</p>
+  } @else if (listings(); as page) {
+    <ul class="stack">
+      @for (listing of page.content; track listing.id) {
+        <li class="card">
+          <div class="row">
+            <h2>
+              <a class="cover" [routerLink]="['/seller/listings', listing.id]">{{
+                listing.title
+              }}</a>
+            </h2>
+            <span class="badge">{{ listing.status | label }}</span>
+          </div>
+          <p class="meta">
+            {{ listing.listingType | label }}, {{ listing.price | currency: 'EUR' }},
+            {{ listing.quantityInStock }} in stock
+          </p>
+        </li>
+      } @empty {
+        <li>You have no listings yet.</li>
+      }
+    </ul>
+    <app-pager [page]="page" (pageChange)="goToPage($event)" />
+  } @else {
+    <p>Loading…</p>
+  }
+</div>

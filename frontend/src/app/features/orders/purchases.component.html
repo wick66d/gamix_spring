@@ -1,20 +1,31 @@
-<h1>My purchases</h1>
+<div class="stack page">
+  <h1>My purchases</h1>
 
-@if (loading.error(); as error) {
-  <p role="alert">{{ error }}</p>
-} @else if (orders(); as page) {
-  <ul>
-    @for (order of page.content; track order.id) {
-      <li>
-        <a [routerLink]="['/orders', order.id]">{{ order.orderItem.listingTitle }}</a>
-        {{ order.orderStatus | label }}, {{ order.totalAmount | currency: order.currency }},
-        {{ order.createdAt | date: 'medium' }}
-      </li>
-    } @empty {
-      <li>You haven't bought anything yet.</li>
-    }
-  </ul>
-  <app-pager [page]="page" (pageChange)="goToPage($event)" />
-} @else {
-  <p>Loading…</p>
-}
+  @if (loading.error(); as error) {
+    <p role="alert">{{ error }}</p>
+  } @else if (orders(); as page) {
+    <ul class="stack">
+      @for (order of page.content; track order.id) {
+        <li class="card">
+          <div class="row">
+            <h2>
+              <a class="cover" [routerLink]="['/orders', order.id]">{{
+                order.orderItem.listingTitle
+              }}</a>
+            </h2>
+            <span class="badge">{{ order.orderStatus | label }}</span>
+          </div>
+          <p class="meta">
+            {{ order.totalAmount | currency: order.currency }},
+            {{ order.createdAt | date: 'medium' }}
+          </p>
+        </li>
+      } @empty {
+        <li>You haven't bought anything yet.</li>
+      }
+    </ul>
+    <app-pager [page]="page" (pageChange)="goToPage($event)" />
+  } @else {
+    <p>Loading…</p>
+  }
+</div>

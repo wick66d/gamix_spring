@@ -1,44 +1,55 @@
-<h1>Sellers</h1>
+<div class="stack page">
+  <h1>Sellers</h1>
 
-@if (action.error(); as error) {
-  <p role="alert">{{ error }}</p>
-}
-@if (changed(); as seller) {
-  <p role="status">{{ seller.username }}: {{ seller.status | label }}</p>
-}
-
-<section>
-  <h2>Waiting for review</h2>
-  @if (loading.error(); as error) {
+  @if (action.error(); as error) {
     <p role="alert">{{ error }}</p>
-  } @else if (pending(); as page) {
-    @for (seller of page.content; track seller.userId) {
-      <article>
-        <h3>{{ seller.username }}</h3>
-        <p>{{ seller.userId }}, sent {{ seller.submittedAt | date: 'medium' }}</p>
-        <button type="button" [disabled]="action.busy()" (click)="verify(seller)">Verify</button>
-        <app-reason-form
-          action="Reject"
-          [disabled]="action.busy()"
-          (confirmed)="reject(seller, $event)"
-        />
-      </article>
-    } @empty {
-      <p>Nobody is waiting.</p>
-    }
-    <app-pager [page]="page" (pageChange)="loadPending($event)" />
-  } @else {
-    <p>Loading…</p>
   }
-</section>
+  @if (changed(); as seller) {
+    <p role="status">{{ seller.username }}: {{ seller.status | label }}</p>
+  }
 
-<section>
-  <h2>Suspend a seller</h2>
-  <p>Pauses all their listings and cancels the orders that aren't paid yet.</p>
-  <label>Seller ID <input #sellerId /></label>
-  <app-reason-form
-    action="Suspend"
-    [disabled]="action.busy()"
-    (confirmed)="suspend(sellerId.value, $event)"
-  />
-</section>
+  <section class="stack">
+    <h2>Waiting for review</h2>
+    @if (loading.error(); as error) {
+      <p role="alert">{{ error }}</p>
+    } @else if (pending(); as page) {
+      @for (seller of page.content; track seller.userId) {
+        <article class="card">
+          <h3>{{ seller.username }}</h3>
+          <p class="meta">{{ seller.userId }}, sent {{ seller.submittedAt | date: 'medium' }}</p>
+          <div class="actions">
+            <button
+              class="primary"
+              type="button"
+              [disabled]="action.busy()"
+              (click)="verify(seller)"
+            >
+              Verify
+            </button>
+          </div>
+          <app-reason-form
+            action="Reject"
+            [disabled]="action.busy()"
+            (confirmed)="reject(seller, $event)"
+          />
+        </article>
+      } @empty {
+        <p>Nobody is waiting.</p>
+      }
+      <app-pager [page]="page" (pageChange)="loadPending($event)" />
+    } @else {
+      <p>Loading…</p>
+    }
+  </section>
+
+  <section class="card">
+    <h2>Suspend a seller</h2>
+    <p>Pauses all their listings and cancels the orders that aren't paid yet.</p>
+    <label>Seller ID <input #sellerId /></label>
+    <app-reason-form
+      action="Suspend"
+      [disabled]="action.busy()"
+      (confirmed)="suspend(sellerId.value, $event)"
+    />
+  </section>
+</div>

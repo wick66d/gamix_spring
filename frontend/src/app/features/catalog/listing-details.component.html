@@ -1,65 +1,73 @@
 @if (loading.error(); as error) {
   <p role="alert">{{ error }}</p>
 } @else if (listing(); as listing) {
-  <article>
-    <h1>{{ listing.title }}</h1>
-    <p>{{ listing.description }}</p>
-    <dl>
-      <dt>Product</dt>
-      <dd>{{ listing.productName }}, {{ listing.categoryName }}</dd>
-      <dt>Platform and region</dt>
-      <dd>{{ listing.platformName }}, {{ listing.regionName }}</dd>
-      <dt>Delivery</dt>
-      <dd>{{ listing.listingType | label }}</dd>
-      <dt>Seller</dt>
-      <dd>{{ listing.sellerName }}</dd>
-      <dt>Price</dt>
-      <dd>{{ listing.price | currency: 'EUR' }}</dd>
-      <dt>In stock</dt>
-      <dd>{{ listing.quantityInStock }}</dd>
-    </dl>
+  <div class="stack page">
+    <article class="stack narrow">
+      <h1>{{ listing.title }}</h1>
+      <p class="typed">{{ listing.description }}</p>
 
-    @if (isOwnListing()) {
-      <p>This is your own listing.</p>
-    } @else if (listing.inventoryStatus === 'SOLD_OUT') {
-      <p>Sold out.</p>
-    } @else {
-      <form (submit)="buy($event, quantity.valueAsNumber)">
-        <label>
-          Quantity
-          <input
-            #quantity
-            type="number"
-            min="1"
-            [max]="listing.quantityInStock"
-            value="1"
-            required
-          />
-        </label>
-        <button type="submit" [disabled]="buying.busy()">Buy now</button>
-      </form>
-    }
-    @if (buying.error(); as error) {
-      <p role="alert">{{ error }}</p>
-    }
-  </article>
+      <div class="card">
+        <strong class="price">{{ listing.price | currency: 'EUR' }}</strong>
+        @if (isOwnListing()) {
+          <p>This is your own listing.</p>
+        } @else if (listing.inventoryStatus === 'SOLD_OUT') {
+          <p>Sold out.</p>
+        } @else {
+          <form class="inline" (submit)="buy($event, quantity.valueAsNumber)">
+            <label>
+              Quantity
+              <input
+                #quantity
+                type="number"
+                min="1"
+                [max]="listing.quantityInStock"
+                value="1"
+                required
+              />
+            </label>
+            <button class="primary" type="submit" [disabled]="buying.busy()">Buy now</button>
+          </form>
+        }
+        @if (buying.error(); as error) {
+          <p role="alert">{{ error }}</p>
+        }
+      </div>
 
-  <section>
-    <h2>More from {{ listing.sellerName }}</h2>
-    @if (loadingMore.error(); as error) {
-      <p role="alert">{{ error }}</p>
-    }
-    <ul>
-      @for (other of moreFromSeller(); track other.id) {
-        <li>
-          <a [routerLink]="['/listing', other.id]">{{ other.title }}</a>
-          {{ other.price | currency: 'EUR' }}
-        </li>
-      } @empty {
-        <li>Nothing else right now.</li>
+      <dl class="facts card">
+        <dt>Product</dt>
+        <dd>{{ listing.productName }}, {{ listing.categoryName }}</dd>
+        <dt>Platform</dt>
+        <dd>{{ listing.platformName }}</dd>
+        <dt>Region</dt>
+        <dd>{{ listing.regionName }}</dd>
+        <dt>Delivery</dt>
+        <dd>{{ listing.listingType | label }}</dd>
+        <dt>Seller</dt>
+        <dd>{{ listing.sellerName }}</dd>
+        <dt>In stock</dt>
+        <dd>{{ listing.quantityInStock }}</dd>
+      </dl>
+    </article>
+
+    <section class="stack">
+      <h2>More from {{ listing.sellerName }}</h2>
+      @if (loadingMore.error(); as error) {
+        <p role="alert">{{ error }}</p>
       }
-    </ul>
-  </section>
+      <ul class="grid">
+        @for (other of moreFromSeller(); track other.id) {
+          <li>
+            <a class="card" [routerLink]="['/listing', other.id]">
+              <strong>{{ other.title }}</strong>
+              <span>{{ other.price | currency: 'EUR' }}</span>
+            </a>
+          </li>
+        } @empty {
+          <li>Nothing else right now.</li>
+        }
+      </ul>
+    </section>
+  </div>
 } @else if (listing() === null) {
   <p>This listing is not for sale right now.</p>
 } @else {

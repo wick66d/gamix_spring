@@ -1,15 +1,21 @@
 import { Component } from '@angular/core';
-import { RouterLink, RouterOutlet } from '@angular/router';
+import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 
 @Component({
   selector: 'app-seller',
-  imports: [RouterLink, RouterOutlet],
+  imports: [RouterLink, RouterLinkActive, RouterOutlet],
   template: `
-    <nav aria-label="Selling">
-      <a routerLink="/seller">Overview</a>
-      <a routerLink="/seller/listings">My listings</a>
-      <a routerLink="/seller/sales">Sales</a>
-      <a routerLink="/seller/disputes">Disputes</a>
+    <nav class="sections" aria-label="Selling">
+      <a
+        routerLink="/seller"
+        routerLinkActive
+        [routerLinkActiveOptions]="{ exact: true }"
+        ariaCurrentWhenActive="page"
+        >Overview</a
+      >
+      <a routerLink="/seller/listings" routerLinkActive ariaCurrentWhenActive="page">My listings</a>
+      <a routerLink="/seller/sales" routerLinkActive ariaCurrentWhenActive="page">Sales</a>
+      <a routerLink="/seller/disputes" routerLinkActive ariaCurrentWhenActive="page">Disputes</a>
     </nav>
     <router-outlet />
   `,

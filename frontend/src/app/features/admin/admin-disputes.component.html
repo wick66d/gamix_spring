@@ -1,64 +1,72 @@
-<h1>Disputes</h1>
-<nav aria-label="Status">
-  @for (option of statuses; track option) {
-    <a
-      routerLink="/admin/disputes"
-      [queryParams]="{ status: option }"
-      [attr.aria-current]="option === status() ? 'page' : null"
-      >{{ option | label }}</a
-    >
-  }
-</nav>
+<div class="stack page">
+  <h1>Disputes</h1>
+  <nav class="tabs" aria-label="Status">
+    @for (option of statuses; track option) {
+      <a
+        routerLink="/admin/disputes"
+        [queryParams]="{ status: option }"
+        [attr.aria-current]="option === status() ? 'page' : null"
+        >{{ option | label }}</a
+      >
+    }
+  </nav>
 
-@if (action.error(); as error) {
-  <p role="alert">{{ error }}</p>
-}
-@if (loading.error(); as error) {
-  <p role="alert">{{ error }}</p>
-} @else if (disputes(); as page) {
-  @for (dispute of page.content; track dispute.id) {
-    <article>
-      <h2>{{ dispute.reason | label }}</h2>
-      <p>Order {{ dispute.orderId }}, opened {{ dispute.createdAt | date: 'medium' }}</p>
-      <p>Buyer: {{ dispute.buyerEvidence }}</p>
-      <p>Seller: {{ dispute.sellerResponse ?? 'no answer' }}</p>
-      @if (dispute.resolutionNote) {
-        <p>Decision: {{ dispute.resolutionNote }}</p>
-      }
-
-      @if (order(); as shown) {
-        @if (shown.id === dispute.orderId) {
-          <app-order-summary [order]="shown" />
-        }
-      }
-      <button type="button" [disabled]="loadingOrder.busy()" (click)="showOrder(dispute)">
-        Show the order
-      </button>
-
-      @if (dispute.status === 'SELLER_CONTESTED') {
-        <app-reason-form
-          label="Why the buyer is right"
-          action="Refund the buyer"
-          [maxLength]="1000"
-          [disabled]="action.busy()"
-          (confirmed)="resolveForBuyer(dispute, $event)"
-        />
-        <app-reason-form
-          label="Why the seller is right"
-          action="Pay the seller"
-          [maxLength]="1000"
-          [disabled]="action.busy()"
-          (confirmed)="resolveForSeller(dispute, $event)"
-        />
-      }
-    </article>
-  } @empty {
-    <p>No disputes with this status.</p>
-  }
-  @if (loadingOrder.error(); as error) {
+  @if (action.error(); as error) {
     <p role="alert">{{ error }}</p>
   }
-  <app-pager [page]="page" (pageChange)="goToPage($event)" />
-} @else {
-  <p>Loading…</p>
-}
+  @if (loading.error(); as error) {
+    <p role="alert">{{ error }}</p>
+  } @else if (disputes(); as page) {
+    @for (dispute of page.content; track dispute.id) {
+      <article class="card">
+        <h2>{{ dispute.reason | label }}</h2>
+        <p class="meta">
+          Order {{ dispute.orderId }}, opened {{ dispute.createdAt | date: 'medium' }}
+        </p>
+        <p class="typed">Buyer: {{ dispute.buyerEvidence }}</p>
+        <p class="typed">Seller: {{ dispute.sellerResponse ?? 'no answer' }}</p>
+        @if (dispute.resolutionNote) {
+          <p class="typed">Decision: {{ dispute.resolutionNote }}</p>
+        }
+
+        @if (order(); as shown) {
+          @if (shown.id === dispute.orderId) {
+            <app-order-summary [order]="shown" />
+          }
+        }
+        <div class="actions">
+          <button type="button" [disabled]="loadingOrder.busy()" (click)="showOrder(dispute)">
+            Show the order
+          </button>
+        </div>
+
+        @if (dispute.status === 'SELLER_CONTESTED') {
+          <div class="fields">
+            <app-reason-form
+              label="Why the buyer is right"
+              action="Refund the buyer"
+              [maxLength]="1000"
+              [disabled]="action.busy()"
+              (confirmed)="resolveForBuyer(dispute, $event)"
+            />
+            <app-reason-form
+              label="Why the seller is right"
+              action="Pay the seller"
+              [maxLength]="1000"
+              [disabled]="action.busy()"
+              (confirmed)="resolveForSeller(dispute, $event)"
+            />
+          </div>
+        }
+      </article>
+    } @empty {
+      <p>No disputes with this status.</p>
+    }
+    @if (loadingOrder.error(); as error) {
+      <p role="alert">{{ error }}</p>
+    }
+    <app-pager [page]="page" (pageChange)="goToPage($event)" />
+  } @else {
+    <p>Loading…</p>
+  }
+</div>

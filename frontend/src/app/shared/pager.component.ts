@@ -5,7 +5,7 @@ import { Page } from '../core/models/common.model';
   selector: 'app-pager',
   template: `
     @if (page().totalPages > 1) {
-      <nav aria-label="Pages">
+      <nav class="pager" aria-label="Pages">
         <button
           type="button"
           [disabled]="page().first"
@@ -13,7 +13,7 @@ import { Page } from '../core/models/common.model';
         >
           Previous
         </button>
-        Page {{ page().number + 1 }} of {{ page().totalPages }}
+        <span>Page {{ page().number + 1 }} of {{ page().totalPages }}</span>
         <button type="button" [disabled]="page().last" (click)="pageChange.emit(page().number + 1)">
           Next
         </button>

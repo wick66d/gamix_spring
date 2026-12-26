@@ -1,6 +1,6 @@
 # Gamix frontend
 
-Angular 21 app for the Gamix backend. The pages have no design yet: they contain the logic and the API calls.
+Angular 21 app for the Gamix backend.
 
 ## Run it
 
@@ -27,8 +27,10 @@ Keep `package-lock.json` in Git: npm 11.5 crashes when it has to work out the de
 | `src/app/core/services` | One service per controller. Every backend endpoint has a method here     |
 | `src/app/core/auth`     | Login, token renewal, the guards and the interceptor that adds the token |
 | `src/app/core/http`     | Error messages, idempotency keys, query parameters                       |
+| `src/app/core/theme`    | Light and dark mode                                                      |
 | `src/app/features`      | The pages: `catalog`, `orders`, `seller`, `admin`                        |
 | `src/app/shared`        | Small pieces that several pages use                                      |
+| `src/styles.css`        | The whole design                                                         |
 
 ## How it fits together
 
@@ -41,6 +43,18 @@ Keep `package-lock.json` in Git: npm 11.5 crashes when it has to work out the de
   a reload then repeats the first request and doesn't move the money twice.
 - **What a user can do with an order** is decided in `features/orders/order-rules.ts`. It follows the state checks in
   `Order.java`, so change both together.
+
+## Design
+
+A first prototype with three colors: white, black and the purple `#712ddb`. Dark mode swaps white and black.
+
+- **Changing a color:** all of them are at the top of `src/styles.css`. The purple is also in `public/favicon.svg` and in
+  Keycloak's login page (`docker/keycloak/themes/gamix/login/resources/css/styles.css`).
+- **Purple is never a text color.** It is dark enough for white text on it, but too dark to read on black.
+- **Building a page:** use the classes in `src/styles.css`, such as `stack`, `grid`, `card`, `row`, `badge`, `tabs` and
+  `fields`. A button gets `primary` when it is the main thing to do there.
+- **Light or dark** follows the computer's setting until somebody uses the button in the header. The browser remembers
+  that choice. The login page is on Keycloak's own address, so it can only follow the computer.
 
 ## Adding an endpoint
 

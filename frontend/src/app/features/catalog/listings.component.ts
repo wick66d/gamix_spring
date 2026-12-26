@@ -1,6 +1,7 @@
 import { CurrencyPipe } from '@angular/common';
 import {
   Component,
+  computed,
   effect,
   inject,
   input,
@@ -47,6 +48,9 @@ export class ListingsComponent {
   protected readonly categories = signal<SearchCategoryDTO[]>([]);
   protected readonly allPlatforms = signal<SearchPlatform[]>([]);
   protected readonly allRegions = signal<SearchRegion[]>([]);
+  protected readonly productName = computed(
+    () => (this.allPlatforms().at(0) ?? this.allRegions().at(0))?.productName,
+  );
   protected readonly loading = new RequestState();
   protected readonly loadingFilters = new RequestState();
 

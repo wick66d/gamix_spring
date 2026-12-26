@@ -1,58 +1,81 @@
-<h1>Sales</h1>
-<nav aria-label="Status">
-  @for (option of statuses; track option) {
-    <a
-      routerLink="/seller/sales"
-      [queryParams]="{ status: option }"
-      [attr.aria-current]="option === status() ? 'page' : null"
-      >{{ option | label }}</a
-    >
-  }
-</nav>
-
-@if (action.error(); as error) {
-  <p role="alert">{{ error }}</p>
-}
-@if (loading.error(); as error) {
-  <p role="alert">{{ error }}</p>
-} @else if (sales(); as page) {
-  <ul>
-    @for (sale of page.content; track sale.id) {
-      <li>
-        <strong>{{ sale.orderItem.listingTitle }}</strong>
-        {{ sale.orderItem.quantity }} × {{ sale.orderItem.unitPrice | currency: sale.currency }},
-        you earn {{ sale.sellerNet | currency: sale.currency }} after
-        {{ sale.commission | currency: sale.currency }} commission.
-        @if (sale.acceptBy) {
-          Start before {{ sale.acceptBy | date: 'medium' }}, otherwise the buyer is refunded.
-        }
-        @if (sale.deliverBy) {
-          @if (isOverdue(sale)) {
-            Late since {{ sale.deliverBy | date: 'medium' }}. Deliver before the buyer opens a
-            dispute.
-          } @else {
-            Deliver by {{ sale.deliverBy | date: 'medium' }}.
-          }
-        }
-        @if (actionsFor(sale); as can) {
-          @if (can.start) {
-            <button type="button" [disabled]="action.busy()" (click)="start(sale)">Start</button>
-          }
-          @if (can.deliver) {
-            <button type="button" [disabled]="action.busy()" (click)="deliver(sale)">
-              I delivered it
-            </button>
-          }
-        }
-        @if (sale.orderStatus === 'DISPUTED') {
-          <a routerLink="/seller/disputes">Answer the dispute</a>
-        }
-      </li>
-    } @empty {
-      <li>No sales with this status.</li>
+<div class="stack page">
+  <h1>Sales</h1>
+  <nav class="tabs" aria-label="Status">
+    @for (option of statuses; track option) {
+      <a
+        routerLink="/seller/sales"
+        [queryParams]="{ status: option }"
+        [attr.aria-current]="option === status() ? 'page' : null"
+        >{{ option | label }}</a
+      >
     }
-  </ul>
-  <app-pager [page]="page" (pageChange)="goToPage($event)" />
-} @else {
-  <p>Loading…</p>
-}
+  </nav>
+
+  @if (action.error(); as error) {
+    <p role="alert">{{ error }}</p>
+  }
+  @if (loading.error(); as error) {
+    <p role="alert">{{ error }}</p>
+  } @else if (sales(); as page) {
+    <ul class="stack">
+      @for (sale of page.content; track sale.id) {
+        <li class="card">
+          <h2>{{ sale.orderItem.listingTitle }}</h2>
+          <p>
+            {{ sale.orderItem.quantity }} ×
+            {{ sale.orderItem.unitPrice | currency: sale.currency }}, you earn
+            <strong>{{ sale.sellerNet | currency: sale.currency }}</strong> after
+            {{ sale.commission | currency: sale.currency }} commission.
+          </p>
+          @if (sale.acceptBy) {
+            <p>
+              Start before {{ sale.acceptBy | date: 'medium' }}, otherwise the buyer is refunded.
+            </p>
+          }
+          @if (sale.deliverBy) {
+            <p>
+              @if (isOverdue(sale)) {
+                Late since {{ sale.deliverBy | date: 'medium' }}. Deliver before the buyer opens a
+                dispute.
+              } @else {
+                Deliver by {{ sale.deliverBy | date: 'medium' }}.
+              }
+            </p>
+          }
+          <div class="actions">
+            @if (actionsFor(sale); as can) {
+              @if (can.start) {
+                <button
+                  class="primary"
+                  type="button"
+                  [disabled]="action.busy()"
+                  (click)="start(sale)"
+                >
+                  Start
+                </button>
+              }
+              @if (can.deliver) {
+                <button
+                  class="primary"
+                  type="button"
+                  [disabled]="action.busy()"
+                  (click)="deliver(sale)"
+                >
+                  I delivered it
+                </button>
+              }
+            }
+            @if (sale.orderStatus === 'DISPUTED') {
+              <a class="button" routerLink="/seller/disputes">Answer the dispute</a>
+            }
+          </div>
+        </li>
+      } @empty {
+        <li>No sales with this status.</li>
+      }
+    </ul>
+    <app-pager [page]="page" (pageChange)="goToPage($event)" />
+  } @else {
+    <p>Loading…</p>
+  }
+</div>

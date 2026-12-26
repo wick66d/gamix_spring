@@ -4,7 +4,7 @@ import { Component, input, output } from '@angular/core';
 @Component({
   selector: 'app-reason-form',
   template: `
-    <form (submit)="submit($event, field)">
+    <form class="stack" (submit)="submit($event, field)">
       <label>
         {{ label() }}
         <textarea #field rows="2" required [maxLength]="maxLength()"></textarea>

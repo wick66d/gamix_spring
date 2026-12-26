@@ -1,0 +1,78 @@
+<nav aria-label="Categories">
+  @for (category of categories(); track category.id) {
+    <a
+      [routerLink]="['/listings', productId(), category.id]"
+      [queryParams]="{ market: market() }"
+      [attr.aria-current]="category.id === categoryId() ? 'page' : null"
+      >{{ category.name }}</a
+    >
+  }
+</nav>
+
+@if (loadingFilters.error(); as error) {
+  <p role="alert">{{ error }}</p>
+}
+
+<form role="search" (submit)="searchFor($event, term.value)">
+  <label>
+    Search in titles
+    <input #term type="search" minlength="3" [value]="search() ?? ''" />
+  </label>
+  <button type="submit">Search</button>
+</form>
+
+<fieldset>
+  <legend>Platform</legend>
+  @for (platform of allPlatforms(); track platform.id) {
+    <label>
+      <input
+        type="checkbox"
+        [checked]="platforms().includes(platform.id)"
+        (change)="toggle('platforms', platform.id)"
+      />
+      {{ platform.name }}
+    </label>
+  }
+</fieldset>
+<fieldset>
+  <legend>Region</legend>
+  @for (region of allRegions(); track region.id) {
+    <label>
+      <input
+        type="checkbox"
+        [checked]="regions().includes(region.id)"
+        (change)="toggle('regions', region.id)"
+      />
+      {{ region.name }}
+    </label>
+  }
+</fieldset>
+<label>
+  Sort by
+  <select #order (change)="sortBy(order.value)">
+    <option value="" [selected]="!sort()">Default</option>
+    <option value="price,asc" [selected]="sort() === 'price,asc'">Cheapest first</option>
+    <option value="price,desc" [selected]="sort() === 'price,desc'">Most expensive first</option>
+  </select>
+</label>
+
+@if (loading.error(); as error) {
+  <p role="alert">{{ error }}</p>
+} @else if (listings(); as page) {
+  <p>{{ page.totalElements }} listings</p>
+  <ul>
+    @for (listing of page.content; track listing.id) {
+      <li>
+        <a [routerLink]="['/listing', listing.id]">{{ listing.title }}</a>
+        <strong>{{ listing.price | currency: 'EUR' }}</strong>
+        {{ listing.listingType | label }}, {{ listing.platformName }}, {{ listing.regionName }},
+        {{ listing.quantityInStock }} in stock, sold by {{ listing.sellerName }}
+      </li>
+    } @empty {
+      <li>Nothing for sale with these filters.</li>
+    }
+  </ul>
+  <app-pager [page]="page" (pageChange)="goToPage($event)" />
+} @else {
+  <p>Loading…</p>
+}

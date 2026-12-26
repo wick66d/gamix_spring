@@ -1,0 +1,61 @@
+<nav aria-label="Marketplace">
+  @for (type of markets; track type) {
+    <a
+      routerLink="/"
+      [queryParams]="{ market: type }"
+      [attr.aria-current]="type === market() ? 'page' : null"
+      >{{ type | label }}</a
+    >
+  }
+</nav>
+
+<form role="search" (submit)="search($event, term.value)">
+  <label>Find a product <input #term type="search" minlength="3" required /></label>
+  <button type="submit">Search</button>
+</form>
+
+@if (searching.error(); as error) {
+  <p role="alert">{{ error }}</p>
+}
+@if (products(); as found) {
+  <section aria-label="Search results">
+    @for (product of found; track product.id) {
+      <h2>{{ product.name }}</h2>
+      <ul>
+        @for (category of product.categories; track category.id) {
+          <li>
+            <a
+              [routerLink]="['/listings', product.id, category.id]"
+              [queryParams]="{ market: product.marketType }"
+              >{{ category.name }}</a
+            >
+          </li>
+        }
+      </ul>
+    } @empty {
+      <p>No product matches this search.</p>
+    }
+  </section>
+}
+
+@if (loading.error(); as error) {
+  <p role="alert">{{ error }}</p>
+}
+@for (group of groups(); track group.type) {
+  <section>
+    <h2>{{ group.type | label }}</h2>
+    <ul>
+      @for (entry of group.entries; track entry.categoryId) {
+        <li>
+          <a
+            [routerLink]="['/listings', entry.productId, entry.categoryId]"
+            [queryParams]="{ market: market() }"
+            >{{ entry.productName }}: {{ entry.categoryName }}</a
+          >
+        </li>
+      } @empty {
+        <li>Nothing here yet.</li>
+      }
+    </ul>
+  </section>
+}

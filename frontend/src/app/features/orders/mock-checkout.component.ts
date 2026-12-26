@@ -1,0 +1,40 @@
+import { CurrencyPipe } from '@angular/common';
+import { Component, effect, inject, input, signal, untracked } from '@angular/core';
+import { Router, RouterLink } from '@angular/router';
+import { PaymentResponse } from '../../core/models/payment.model';
+import { PaymentService } from '../../core/services/payment.service';
+import { LabelPipe } from '../../shared/label.pipe';
+import { RequestState } from '../../shared/request-state';
+import { CheckoutService } from './checkout.service';
+
+/** Stands in for the page of a real payment provider, where the buyer would enter their card. */
+@Component({
+  selector: 'app-mock-checkout',
+  imports: [CurrencyPipe, LabelPipe, RouterLink],
+  templateUrl: './mock-checkout.component.html',
+})
+export class MockCheckoutComponent {
+  private readonly paymentService = inject(PaymentService);
+  private readonly checkout = inject(CheckoutService);
+  private readonly router = inject(Router);
+
+  readonly providerPaymentId = input.required<string>();
+
+  protected readonly payment = signal<PaymentResponse | null>(null);
+  protected readonly loading = new RequestState();
+  protected readonly action = new RequestState();
+
+  constructor() {
+    effect(() => {
+      const request = this.paymentService.getMockCheckout(this.providerPaymentId());
+      untracked(() => this.loading.load(request, (payment) => this.payment.set(payment)));
+    });
+  }
+
+  protected finish(succeeded: boolean): void {
+    this.action.submit(
+      this.checkout.finishMockPayment(this.providerPaymentId(), succeeded),
+      (payment) => void this.router.navigate(['/orders', payment.orderId]),
+    );
+  }
+}

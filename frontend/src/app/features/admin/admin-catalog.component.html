@@ -1,0 +1,152 @@
+<h1>Catalog</h1>
+
+@if (action.error(); as error) {
+  <p role="alert">{{ error }}</p>
+}
+
+<section>
+  <h2>New product</h2>
+  <form (submit)="createProduct($event, name.value, market.value, keywords.value)">
+    <label>Name <input #name required minlength="2" maxlength="120" /></label>
+    <label>
+      Marketplace
+      <select #market>
+        @for (type of markets; track type) {
+          <option [value]="type">{{ type | label }}</option>
+        }
+      </select>
+    </label>
+    <label>Search words, separated by commas <input #keywords /></label>
+    <button type="submit" [disabled]="action.busy()">Create the product</button>
+  </form>
+</section>
+
+<section>
+  <h2>Existing products</h2>
+  <form role="search" (submit)="search($event, term.value, searchMarket.value)">
+    <label>Name <input #term type="search" minlength="3" required /></label>
+    <label>
+      Marketplace
+      <select #searchMarket>
+        @for (type of markets; track type) {
+          <option [value]="type">{{ type | label }}</option>
+        }
+      </select>
+    </label>
+    <button type="submit">Search</button>
+  </form>
+  @if (searching.error(); as error) {
+    <p role="alert">{{ error }}</p>
+  }
+  @if (products(); as found) {
+    <ul>
+      @for (option of found; track option.id) {
+        <li>
+          <button type="button" (click)="choose(option)">{{ option.name }}</button>
+        </li>
+      } @empty {
+        <li>No product matches this search.</li>
+      }
+    </ul>
+  }
+</section>
+
+@if (product(); as product) {
+  <section>
+    <h2>{{ product.name }}</h2>
+    <form (submit)="updateProduct($event, product, newName.value, newKeywords.value)">
+      <label>
+        Name <input #newName [value]="product.name" required minlength="2" maxlength="120" />
+      </label>
+      <label>New search words, empty keeps the current ones <input #newKeywords /></label>
+      <button type="submit" [disabled]="action.busy()">Save</button>
+    </form>
+
+    <h3>Categories</h3>
+    @if (loadingCategories.error(); as error) {
+      <p role="alert">{{ error }}</p>
+    }
+    <ul>
+      @for (category of product.categories; track category.id) {
+        <li>
+          {{ category.categoryType | label }}
+          <form (submit)="renameCategory($event, product, category.id, categoryName.value)">
+            <input #categoryName aria-label="Category name" [value]="category.name" required />
+            <button type="submit" [disabled]="action.busy()">Rename</button>
+          </form>
+          <button
+            type="button"
+            [disabled]="action.busy()"
+            (click)="deleteCategory(product, category.id)"
+          >
+            Delete
+          </button>
+        </li>
+      }
+    </ul>
+    <form (submit)="createCategory($event, product, newCategory.value, newCategoryType.value)">
+      <label>New category <input #newCategory required /></label>
+      <label>
+        Type
+        <select #newCategoryType>
+          @for (type of categoryTypes(product.marketType); track type) {
+            <option [value]="type">{{ type | label }}</option>
+          }
+        </select>
+      </label>
+      <button type="submit" [disabled]="action.busy()">Add the category</button>
+    </form>
+
+    <h3>Platforms</h3>
+    @if (loadingPlatforms.error(); as error) {
+      <p role="alert">{{ error }}</p>
+    }
+    <ul>
+      @for (platform of platforms(); track platform.id) {
+        <li>
+          <form (submit)="renamePlatform($event, product, platform.id, platformName.value)">
+            <input #platformName aria-label="Platform name" [value]="platform.name" required />
+            <button type="submit" [disabled]="action.busy()">Rename</button>
+          </form>
+          <button
+            type="button"
+            [disabled]="action.busy()"
+            (click)="deletePlatform(product, platform.id)"
+          >
+            Delete
+          </button>
+        </li>
+      }
+    </ul>
+    <form (submit)="createPlatform($event, product, newPlatform.value)">
+      <label>New platform <input #newPlatform required /></label>
+      <button type="submit" [disabled]="action.busy()">Add the platform</button>
+    </form>
+
+    <h3>Regions</h3>
+    @if (loadingRegions.error(); as error) {
+      <p role="alert">{{ error }}</p>
+    }
+    <ul>
+      @for (region of regions(); track region.id) {
+        <li>
+          <form (submit)="renameRegion($event, product, region.id, regionName.value)">
+            <input #regionName aria-label="Region name" [value]="region.name" required />
+            <button type="submit" [disabled]="action.busy()">Rename</button>
+          </form>
+          <button
+            type="button"
+            [disabled]="action.busy()"
+            (click)="deleteRegion(product, region.id)"
+          >
+            Delete
+          </button>
+        </li>
+      }
+    </ul>
+    <form (submit)="createRegion($event, product, newRegion.value)">
+      <label>New region <input #newRegion required /></label>
+      <button type="submit" [disabled]="action.busy()">Add the region</button>
+    </form>
+  </section>
+}

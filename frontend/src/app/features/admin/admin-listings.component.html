@@ -1,0 +1,71 @@
+<h1>Listings</h1>
+
+@if (action.error(); as error) {
+  <p role="alert">{{ error }}</p>
+}
+
+<section>
+  <h2>Waiting for review</h2>
+  @if (loading.error(); as error) {
+    <p role="alert">{{ error }}</p>
+  } @else if (pending(); as page) {
+    @for (listing of page.content; track listing.id) {
+      <article>
+        <h3>{{ listing.title }}</h3>
+        <p>{{ listing.description }}</p>
+        <p>
+          Number {{ listing.id }}, {{ listing.productName }}, {{ listing.categoryName }},
+          {{ listing.listingType | label }}, {{ listing.price | currency: 'EUR' }}, by
+          {{ listing.sellerName }}
+        </p>
+        <button type="button" [disabled]="action.busy()" (click)="approve(listing)">Approve</button>
+        <app-reason-form
+          action="Reject"
+          [disabled]="action.busy()"
+          (confirmed)="reject(listing, $event)"
+        />
+      </article>
+    } @empty {
+      <p>Nothing to review.</p>
+    }
+    <app-pager [page]="page" (pageChange)="loadPending($event)" />
+  } @else {
+    <p>Loading…</p>
+  }
+</section>
+
+<section>
+  <h2>Any listing</h2>
+  <form (submit)="find($event, listingId.valueAsNumber)">
+    <label>Listing number <input #listingId type="number" min="1" step="1" required /></label>
+    <button type="submit" [disabled]="finding.busy()">Find</button>
+  </form>
+  @if (finding.error(); as error) {
+    <p role="alert">{{ error }}</p>
+  }
+  @if (found(); as listing) {
+    <h3>{{ listing.title }}</h3>
+    <p>
+      <strong>{{ listing.status | label }}</strong>, by {{ listing.sellerName }}
+    </p>
+    @if (listing.status === 'ACTIVE') {
+      <app-reason-form
+        action="Pause"
+        [disabled]="action.busy()"
+        (confirmed)="pause(listing, $event)"
+      />
+    }
+    @if (listing.status === 'PAUSED') {
+      <p>Paused: {{ listing.pauseReason }}</p>
+      <button type="button" [disabled]="action.busy()" (click)="resume(listing)">Resume</button>
+    }
+    @if (listing.status !== 'DELETED') {
+      <app-reason-form
+        action="Delete"
+        [maxLength]="255"
+        [disabled]="action.busy()"
+        (confirmed)="delete(listing, $event)"
+      />
+    }
+  }
+</section>

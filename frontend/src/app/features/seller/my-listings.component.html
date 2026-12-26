@@ -1,0 +1,21 @@
+<h1>My listings</h1>
+<p><a routerLink="/seller/listings/new">Create a listing</a></p>
+
+@if (loading.error(); as error) {
+  <p role="alert">{{ error }}</p>
+} @else if (listings(); as page) {
+  <ul>
+    @for (listing of page.content; track listing.id) {
+      <li>
+        <a [routerLink]="['/seller/listings', listing.id]">{{ listing.title }}</a>
+        {{ listing.status | label }}, {{ listing.listingType | label }},
+        {{ listing.price | currency: 'EUR' }}, {{ listing.quantityInStock }} in stock
+      </li>
+    } @empty {
+      <li>You have no listings yet.</li>
+    }
+  </ul>
+  <app-pager [page]="page" (pageChange)="goToPage($event)" />
+} @else {
+  <p>Loading…</p>
+}

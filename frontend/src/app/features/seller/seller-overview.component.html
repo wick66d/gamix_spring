@@ -1,0 +1,93 @@
+<h1>Selling</h1>
+
+@if (loading.error(); as error) {
+  <p role="alert">{{ error }}</p>
+} @else if (profile(); as profile) {
+  <p>
+    Your seller profile: <strong data-testid="seller-status">{{ profile.status | label }}</strong>
+  </p>
+  @switch (profile.status) {
+    @case ('DRAFT') {
+      <p>Send your profile for review. An admin has to verify you before you can sell.</p>
+      <button type="button" [disabled]="action.busy()" (click)="submitForReview()">
+        Send for review
+      </button>
+    }
+    @case ('PENDING_REVIEW') {
+      <p>Sent on {{ profile.submittedAt | date: 'medium' }}. An admin is going to look at it.</p>
+    }
+    @case ('REJECTED') {
+      <p>Rejected: {{ profile.rejectionReason }}</p>
+      <button type="button" [disabled]="action.busy()" (click)="submitForReview()">
+        Send for review again
+      </button>
+    }
+    @case ('SUSPENDED') {
+      <p>You can't sell, withdraw or pay with your balance while you are suspended.</p>
+    }
+  }
+
+  @if (loadingBalance.error(); as error) {
+    <p role="alert">{{ error }}</p>
+  }
+  @if (balance(); as balance) {
+    <section>
+      <h2>Balance</h2>
+      <dl>
+        <dt>Available</dt>
+        <dd data-testid="available">{{ balance.available | currency: balance.currency }}</dd>
+        <dt>Held until your orders complete</dt>
+        <dd data-testid="pending">{{ balance.pending | currency: balance.currency }}</dd>
+        <dt>On its way to you</dt>
+        <dd data-testid="payout-pending">
+          {{ balance.payoutPending | currency: balance.currency }}
+        </dd>
+      </dl>
+      @if (balance.available < 0) {
+        <p>An order was refunded after you withdrew its money. Your next sales cover it first.</p>
+      }
+      @if (profile.status === 'VERIFIED') {
+        <form (submit)="startPayout($event, amount.valueAsNumber)">
+          <label>
+            Withdraw
+            <input #amount type="number" min="5" step="0.01" [max]="balance.available" required />
+          </label>
+          <button type="submit" [disabled]="action.busy() || balance.available < 5">
+            Withdraw
+          </button>
+        </form>
+      }
+    </section>
+  }
+
+  @if (payout(); as payout) {
+    <section>
+      <h2>Your withdrawal</h2>
+      <p>
+        {{ payout.amount | currency: payout.currency }},
+        <strong data-testid="payout-status">{{ payout.status | label }}</strong>
+      </p>
+      @if (payout.status === 'IN_PROGRESS' && payout.provider === 'MOCK') {
+        <p>This is a test payout, so you decide what the provider answers:</p>
+        <button type="button" [disabled]="action.busy()" (click)="capturePayout(payout)">
+          Money arrives
+        </button>
+        <app-reason-form
+          action="Withdrawal fails"
+          [maxLength]="255"
+          [disabled]="action.busy()"
+          (confirmed)="failPayout(payout, $event)"
+        />
+      }
+    </section>
+  }
+} @else if (profile() === null) {
+  <p>You don't have a seller profile yet.</p>
+  <button type="button" [disabled]="action.busy()" (click)="createProfile()">Start selling</button>
+} @else {
+  <p>Loading…</p>
+}
+
+@if (action.error(); as error) {
+  <p role="alert">{{ error }}</p>
+}

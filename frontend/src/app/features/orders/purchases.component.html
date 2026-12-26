@@ -1,0 +1,20 @@
+<h1>My purchases</h1>
+
+@if (loading.error(); as error) {
+  <p role="alert">{{ error }}</p>
+} @else if (orders(); as page) {
+  <ul>
+    @for (order of page.content; track order.id) {
+      <li>
+        <a [routerLink]="['/orders', order.id]">{{ order.orderItem.listingTitle }}</a>
+        {{ order.orderStatus | label }}, {{ order.totalAmount | currency: order.currency }},
+        {{ order.createdAt | date: 'medium' }}
+      </li>
+    } @empty {
+      <li>You haven't bought anything yet.</li>
+    }
+  </ul>
+  <app-pager [page]="page" (pageChange)="goToPage($event)" />
+} @else {
+  <p>Loading…</p>
+}

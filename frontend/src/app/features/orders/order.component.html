@@ -1,0 +1,199 @@
+@if (loading.error(); as error) {
+  <p role="alert">{{ error }}</p>
+}
+@if (order(); as order) {
+  <h1>{{ order.orderItem.listingTitle }}</h1>
+  <p>
+    Status: <strong data-testid="order-status">{{ order.orderStatus | label }}</strong>
+    <button type="button" [disabled]="loading.busy()" (click)="reload()">Refresh</button>
+  </p>
+
+  <dl>
+    <dt>Product</dt>
+    <dd>
+      {{ order.orderItem.productName }}, {{ order.orderItem.categoryName }},
+      {{ order.orderItem.platformName }}, {{ order.orderItem.regionName }}
+    </dd>
+    <dt>Delivery</dt>
+    <dd>{{ order.orderItem.listingType | label }}</dd>
+    <dt>Seller</dt>
+    <dd>{{ order.orderItem.sellerName }}</dd>
+    <dt>Price</dt>
+    <dd>
+      {{ order.orderItem.quantity }} × {{ order.orderItem.unitPrice | currency: order.currency }} =
+      {{ order.lineTotal | currency: order.currency }}
+    </dd>
+    @if (order.buyerFee > 0) {
+      <dt>Service fee</dt>
+      <dd>{{ order.buyerFee | currency: order.currency }}</dd>
+    }
+    <dt>Total</dt>
+    <dd>{{ order.totalAmount | currency: order.currency }}</dd>
+    @if (order.paidAt) {
+      <dt>Paid</dt>
+      <dd>{{ order.paidAt | date: 'medium' }} ({{ order.paymentMethod | label }})</dd>
+    }
+  </dl>
+
+  @if (order.orderStatus === 'PENDING_PAYMENT') {
+    <p>Pay before {{ order.expiresAt | date: 'medium' }}, otherwise the order expires.</p>
+  }
+  @if (order.acceptBy) {
+    <p>
+      The seller has until {{ order.acceptBy | date: 'medium' }} to start. After that you are
+      refunded automatically.
+    </p>
+  }
+  @if (overdue()) {
+    <p>
+      The seller should have delivered by {{ order.deliverBy | date: 'medium' }}. You can wait, or
+      open a dispute for late delivery.
+    </p>
+  } @else if (order.deliverBy) {
+    <p>The seller should deliver by {{ order.deliverBy | date: 'medium' }}.</p>
+  }
+  @if (order.autoCompleteAt && order.orderStatus === 'DELIVERED') {
+    <p>
+      Check what you received. The order completes by itself on
+      {{ order.autoCompleteAt | date: 'medium' }}.
+    </p>
+  }
+
+  @if (can(); as can) {
+    <div role="group" aria-label="Actions">
+      @if (can.pay) {
+        <button type="button" [disabled]="action.busy()" (click)="payByCard()">Pay by card</button>
+        <button type="button" [disabled]="action.busy()" (click)="payWithBalance()">
+          Pay with my seller balance
+        </button>
+      }
+      @if (can.continuePayment) {
+        <button type="button" [disabled]="action.busy()" (click)="payByCard()">
+          Continue to the payment
+        </button>
+      }
+      @if (can.cancel) {
+        <button type="button" [disabled]="action.busy()" (click)="cancel()">
+          Cancel the order
+        </button>
+      }
+      @if (can.revealCodes) {
+        <button type="button" [disabled]="action.busy()" (click)="revealCodes()">
+          Show my codes
+        </button>
+      }
+      @if (can.confirmDelivery) {
+        <button type="button" [disabled]="action.busy()" (click)="confirmDelivery()">
+          I received everything
+        </button>
+      }
+    </div>
+
+    @if (action.error(); as error) {
+      <p role="alert">{{ error }}</p>
+    }
+
+    @if (delivery(); as delivery) {
+      <section>
+        <h2>Your codes</h2>
+        <ul>
+          @for (code of delivery.codes; track code) {
+            <li>
+              <code>{{ code }}</code>
+            </li>
+          }
+        </ul>
+        <p>First opened {{ delivery.firstRevealedAt | date: 'medium' }}.</p>
+      </section>
+    }
+
+    @if (can.dispute) {
+      <details>
+        <summary>Something is wrong with this order</summary>
+        <form [formGroup]="disputeForm" (ngSubmit)="openDispute()">
+          <label>
+            Reason
+            <select formControlName="reason">
+              @for (reason of reasons(); track reason) {
+                <option [value]="reason">{{ reason | label }}</option>
+              }
+            </select>
+          </label>
+          <label>
+            What happened?
+            <textarea formControlName="evidence" rows="4"></textarea>
+          </label>
+          @if (disputeForm.controls.evidence.touched && disputeForm.controls.evidence.invalid) {
+            <p role="alert">Describe the problem in up to 2000 characters.</p>
+          }
+          <button type="submit" [disabled]="action.busy()">Open a dispute</button>
+        </form>
+      </details>
+    }
+  }
+
+  @if (loadingDispute.error(); as error) {
+    <p role="alert">{{ error }}</p>
+  }
+  @if (dispute(); as dispute) {
+    <section>
+      <h2>Dispute</h2>
+      <p>
+        <strong data-testid="dispute-status">{{ dispute.status | label }}</strong>,
+        {{ dispute.reason | label }}, opened {{ dispute.createdAt | date: 'medium' }}
+      </p>
+      <p>You: {{ dispute.buyerEvidence }}</p>
+      @if (dispute.sellerResponse) {
+        <p>Seller: {{ dispute.sellerResponse }}</p>
+      }
+      @if (dispute.status === 'OPEN') {
+        <p>
+          The seller has until {{ dispute.sellerResponseDeadline | date: 'medium' }} to answer.
+          After that you are refunded automatically.
+        </p>
+      }
+      @if (dispute.status === 'SELLER_CONTESTED') {
+        <p>The seller disagrees. An admin is going to decide.</p>
+      }
+      @if (dispute.resolutionNote) {
+        <p>Decision: {{ dispute.resolutionNote }}</p>
+      }
+    </section>
+  }
+
+  @if (loadingRefunds.error(); as error) {
+    <p role="alert">{{ error }}</p>
+  }
+  @for (refund of refunds(); track refund.id; let latest = $first) {
+    <section>
+      <h2>Refund</h2>
+      <p>
+        {{ refund.amount | currency: refund.currency }},
+        <strong>{{ refund.refundStatus | label }}</strong>, started
+        {{ refund.createdAt | date: 'medium' }}
+      </p>
+      @if (refund.refundStatus === 'FAILED') {
+        <p>
+          The payment provider refused it: {{ refund.failureReason }}.
+          @if (latest) {
+            Our team will try again.
+          }
+        </p>
+      }
+      @if (refund.refundStatus === 'IN_PROGRESS' && refund.provider === 'MOCK') {
+        <p>This is a test payment, so you decide what the provider answers:</p>
+        <button type="button" [disabled]="action.busy()" (click)="succeedRefund(refund)">
+          Refund arrives
+        </button>
+        <app-reason-form
+          action="Refund is refused"
+          [maxLength]="255"
+          [disabled]="action.busy()"
+          (confirmed)="failRefund(refund, $event)"
+        />
+      }
+    </section>
+  }
+} @else if (!loading.error()) {
+  <p>Loading…</p>
+}

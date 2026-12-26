@@ -1,0 +1,138 @@
+@if (loading.error(); as error) {
+  <p role="alert">{{ error }}</p>
+} @else if (listing(); as listing) {
+  <h1>{{ listing.title }}</h1>
+  <p>
+    <strong data-testid="listing-status">{{ listing.status | label }}</strong>,
+    {{ listing.productName }}, {{ listing.categoryName }}, {{ listing.listingType | label }},
+    {{ listing.price | currency: 'EUR' }},
+    <span data-testid="stock">{{ listing.quantityInStock }}</span> in stock
+  </p>
+
+  @if (action.error(); as error) {
+    <p role="alert">{{ error }}</p>
+  }
+
+  @switch (listing.status) {
+    @case ('DRAFT') {
+      <button type="button" [disabled]="action.busy()" (click)="submitForReview()">
+        Send for review
+      </button>
+    }
+    @case ('PENDING_REVIEW') {
+      <p>An admin is reviewing this listing. It can't be changed until then.</p>
+    }
+    @case ('REJECTED') {
+      <p>
+        Rejected: {{ listing.lastRejectionReason }}. Save a change to turn it back into a draft.
+      </p>
+    }
+    @case ('ACTIVE') {
+      <app-reason-form
+        action="Pause the listing"
+        [disabled]="action.busy()"
+        (confirmed)="pause($event)"
+      />
+    }
+    @case ('PAUSED') {
+      <p>Paused: {{ listing.pauseReason }}</p>
+      <button type="button" [disabled]="action.busy()" (click)="resume()">
+        Put it back on sale
+      </button>
+    }
+  }
+
+  @if (listing.listingType === 'AUTODELIVERY') {
+    <section>
+      <h2>Codes</h2>
+      @if (canEdit()) {
+        <form (submit)="uploadCodes($event, newCodes)">
+          <label
+            >One code per line, up to 500 <textarea #newCodes rows="5" required></textarea>
+          </label>
+          <button type="submit" [disabled]="action.busy()">Upload the codes</button>
+        </form>
+      }
+      @if (loadingCodes.error(); as error) {
+        <p role="alert">{{ error }}</p>
+      }
+      <ul>
+        @for (code of codes(); track code.id) {
+          <li>
+            {{ code.status | label }}, added {{ code.createdAt | date: 'medium' }}
+            @if (code.deliveredAt) {
+              , delivered {{ code.deliveredAt | date: 'medium' }}
+            }
+            @if (code.status === 'AVAILABLE' && canEdit()) {
+              <button type="button" [disabled]="action.busy()" (click)="removeCode(code)">
+                Remove
+              </button>
+            }
+          </li>
+        } @empty {
+          <li>No codes yet. The listing needs at least one before it can be reviewed.</li>
+        }
+      </ul>
+    </section>
+  }
+
+  @if (canEdit()) {
+    <section>
+      <h2>Edit</h2>
+      <p>
+        A listing on sale goes back to review when you change its title, description, platform,
+        region or much of its price.
+      </p>
+      @if (loadingOptions.error(); as error) {
+        <p role="alert">{{ error }}</p>
+      }
+      <form [formGroup]="form" (ngSubmit)="save(listing)">
+        <label>Title <input formControlName="title" /></label>
+        <label>Description <textarea formControlName="description" rows="4"></textarea></label>
+        <label>
+          Price in EUR <input type="number" step="0.01" min="0.01" formControlName="price" />
+        </label>
+        <label>
+          Platform
+          <select formControlName="platformId">
+            @for (platform of platforms(); track platform.id) {
+              <option [ngValue]="platform.id">{{ platform.name }}</option>
+            }
+          </select>
+        </label>
+        <label>
+          Region
+          <select formControlName="regionId">
+            @for (region of regions(); track region.id) {
+              <option [ngValue]="region.id">{{ region.name }}</option>
+            }
+          </select>
+        </label>
+        @if (listing.listingType === 'INGAMEMANUALTRADE') {
+          <label>
+            Quantity <input type="number" min="0" step="1" formControlName="quantityInStock" />
+          </label>
+        }
+        @if (form.touched && form.invalid) {
+          <p role="alert">
+            The title needs 8 to 120 characters, the description 8 to 2000, and the price has to be
+            above 0.
+          </p>
+        }
+        <button type="submit" [disabled]="action.busy()">Save</button>
+      </form>
+    </section>
+
+    <section>
+      <h2>Delete</h2>
+      <app-reason-form
+        action="Delete the listing"
+        [maxLength]="255"
+        [disabled]="action.busy()"
+        (confirmed)="delete($event)"
+      />
+    </section>
+  }
+} @else {
+  <p>Loading…</p>
+}

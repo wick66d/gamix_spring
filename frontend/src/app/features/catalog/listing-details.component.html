@@ -1,0 +1,67 @@
+@if (loading.error(); as error) {
+  <p role="alert">{{ error }}</p>
+} @else if (listing(); as listing) {
+  <article>
+    <h1>{{ listing.title }}</h1>
+    <p>{{ listing.description }}</p>
+    <dl>
+      <dt>Product</dt>
+      <dd>{{ listing.productName }}, {{ listing.categoryName }}</dd>
+      <dt>Platform and region</dt>
+      <dd>{{ listing.platformName }}, {{ listing.regionName }}</dd>
+      <dt>Delivery</dt>
+      <dd>{{ listing.listingType | label }}</dd>
+      <dt>Seller</dt>
+      <dd>{{ listing.sellerName }}</dd>
+      <dt>Price</dt>
+      <dd>{{ listing.price | currency: 'EUR' }}</dd>
+      <dt>In stock</dt>
+      <dd>{{ listing.quantityInStock }}</dd>
+    </dl>
+
+    @if (isOwnListing()) {
+      <p>This is your own listing.</p>
+    } @else if (listing.inventoryStatus === 'SOLD_OUT') {
+      <p>Sold out.</p>
+    } @else {
+      <form (submit)="buy($event, quantity.valueAsNumber)">
+        <label>
+          Quantity
+          <input
+            #quantity
+            type="number"
+            min="1"
+            [max]="listing.quantityInStock"
+            value="1"
+            required
+          />
+        </label>
+        <button type="submit" [disabled]="buying.busy()">Buy now</button>
+      </form>
+    }
+    @if (buying.error(); as error) {
+      <p role="alert">{{ error }}</p>
+    }
+  </article>
+
+  <section>
+    <h2>More from {{ listing.sellerName }}</h2>
+    @if (loadingMore.error(); as error) {
+      <p role="alert">{{ error }}</p>
+    }
+    <ul>
+      @for (other of moreFromSeller(); track other.id) {
+        <li>
+          <a [routerLink]="['/listing', other.id]">{{ other.title }}</a>
+          {{ other.price | currency: 'EUR' }}
+        </li>
+      } @empty {
+        <li>Nothing else right now.</li>
+      }
+    </ul>
+  </section>
+} @else if (listing() === null) {
+  <p>This listing is not for sale right now.</p>
+} @else {
+  <p>Loading…</p>
+}

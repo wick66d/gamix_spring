@@ -1,5 +1,7 @@
-<div class="stack page">
-  <h1>Refunds</h1>
+<div class="page">
+  <header class="band on-green">
+    <h1>Refunds</h1>
+  </header>
 
   @if (action.error(); as error) {
     <p role="alert">{{ error }}</p>
@@ -28,7 +30,8 @@
             </div>
             <p>{{ refund.failureReason }}</p>
             <p class="meta">
-              Order {{ refund.orderId }}, tried {{ refund.createdAt | date: 'medium' }}
+              Order <span class="pixel">{{ refund.orderId }}</span>, tried
+              {{ refund.createdAt | date: 'medium' }}
             </p>
           </li>
         } @empty {
@@ -37,7 +40,7 @@
       </ul>
       <app-pager [page]="page" (pageChange)="loadFailed($event)" />
     } @else {
-      <p>Loading…</p>
+      <app-loading />
     }
   </section>
 

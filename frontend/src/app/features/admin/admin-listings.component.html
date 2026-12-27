@@ -1,5 +1,7 @@
-<div class="stack page">
-  <h1>Listings</h1>
+<div class="page">
+  <header class="band on-green">
+    <h1>Listings</h1>
+  </header>
 
   @if (action.error(); as error) {
     <p role="alert">{{ error }}</p>
@@ -40,7 +42,7 @@
       }
       <app-pager [page]="page" (pageChange)="loadPending($event)" />
     } @else {
-      <p>Loading…</p>
+      <app-loading />
     }
   </section>
 
@@ -57,7 +59,7 @@
       <article class="card">
         <div class="row">
           <h3>{{ listing.title }}</h3>
-          <strong class="badge">{{ listing.status | label }}</strong>
+          <app-status [value]="listing.status" />
         </div>
         <p class="meta">Sold by {{ listing.sellerName }}</p>
         @if (listing.status === 'ACTIVE') {

@@ -5,7 +5,7 @@ import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
   selector: 'app-seller',
   imports: [RouterLink, RouterLinkActive, RouterOutlet],
   template: `
-    <nav class="sections" aria-label="Selling">
+    <nav class="sections on-green" aria-label="Selling">
       <a
         routerLink="/seller"
         routerLinkActive

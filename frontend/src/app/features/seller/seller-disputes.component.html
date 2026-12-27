@@ -1,15 +1,17 @@
-<div class="stack page">
-  <h1>Disputes about my sales</h1>
-  <nav class="tabs" aria-label="Status">
-    @for (option of statuses; track option) {
-      <a
-        routerLink="/seller/disputes"
-        [queryParams]="{ status: option }"
-        [attr.aria-current]="option === status() ? 'page' : null"
-        >{{ option | label }}</a
-      >
-    }
-  </nav>
+<div class="page">
+  <header class="band on-green">
+    <h1>Disputes about my sales</h1>
+    <nav class="tabs" aria-label="Status">
+      @for (option of statuses; track option) {
+        <a
+          routerLink="/seller/disputes"
+          [queryParams]="{ status: option }"
+          [attr.aria-current]="option === status() ? 'page' : null"
+          >{{ option | label }}</a
+        >
+      }
+    </nav>
+  </header>
 
   @if (action.error(); as error) {
     <p role="alert">{{ error }}</p>
@@ -21,7 +23,8 @@
       <article class="card">
         <h2>{{ dispute.reason | label }}</h2>
         <p class="meta">
-          Order {{ dispute.orderId }}, opened {{ dispute.createdAt | date: 'medium' }}
+          Order <span class="pixel">{{ dispute.orderId }}</span>, opened
+          {{ dispute.createdAt | date: 'medium' }}
         </p>
         <p class="typed">Buyer: {{ dispute.buyerEvidence }}</p>
         @if (dispute.sellerResponse) {
@@ -50,10 +53,13 @@
         }
       </article>
     } @empty {
-      <p>No disputes with this status.</p>
+      <p class="empty">
+        <app-sprite name="chest" [size]="96" />
+        No disputes with this status.
+      </p>
     }
     <app-pager [page]="page" (pageChange)="goToPage($event)" />
   } @else {
-    <p>Loading…</p>
+    <app-loading />
   }
 </div>

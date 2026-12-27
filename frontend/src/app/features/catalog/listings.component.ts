@@ -1,4 +1,3 @@
-import { CurrencyPipe } from '@angular/common';
 import {
   Component,
   computed,
@@ -20,16 +19,30 @@ import {
   SearchRegion,
 } from '../../core/models/search.model';
 import { SearchService } from '../../core/services/search.service';
-import { LabelPipe } from '../../shared/label.pipe';
+import { LoadingComponent } from '../../shared/loading.component';
 import { PagerComponent } from '../../shared/pager.component';
+import { HoverAreaDirective } from '../../shared/pixel/hover-area.directive';
+import { SpriteComponent } from '../../shared/pixel/sprite.component';
+import { CATEGORY_SPRITES } from '../../shared/pixel/sprites';
+import { VoxelComponent } from '../../shared/pixel/voxel.component';
 import { RequestState } from '../../shared/request-state';
 import { toIds, toMarketType, toPageIndex } from '../../shared/route-inputs';
+import { ListingCardComponent } from './listing-card.component';
 
 /** All filters live in the address, so a filtered page can be reloaded, bookmarked and shared. */
 @Component({
   selector: 'app-listings',
-  imports: [CurrencyPipe, LabelPipe, PagerComponent, RouterLink],
+  imports: [
+    HoverAreaDirective,
+    ListingCardComponent,
+    LoadingComponent,
+    PagerComponent,
+    RouterLink,
+    SpriteComponent,
+    VoxelComponent,
+  ],
   templateUrl: './listings.component.html',
+  styleUrl: './listings.component.css',
 })
 export class ListingsComponent {
   private readonly searchService = inject(SearchService);
@@ -51,6 +64,12 @@ export class ListingsComponent {
   protected readonly productName = computed(
     () => (this.allPlatforms().at(0) ?? this.allRegions().at(0))?.productName,
   );
+  protected readonly categorySprite = computed(() => {
+    const category = this.categories().find(({ id }) => id === this.categoryId());
+    return category && CATEGORY_SPRITES[category.categoryType];
+  });
+  /** On a phone the filters would push the listings off the screen, so they start closed. */
+  protected readonly wideScreen = matchMedia('(min-width: 56rem)').matches;
   protected readonly loading = new RequestState();
   protected readonly loadingFilters = new RequestState();
 
@@ -95,11 +114,16 @@ export class ListingsComponent {
   }
 
   protected goToPage(page: number): void {
-    this.changeQuery({ page });
+    void this.router.navigate([], { queryParams: { page }, queryParamsHandling: 'merge' });
   }
 
+  /** For the filters. The page stays where it is, so that you can pick several of them. */
   private changeQuery(queryParams: Params): void {
-    void this.router.navigate([], { queryParams, queryParamsHandling: 'merge' });
+    void this.router.navigate([], {
+      queryParams,
+      queryParamsHandling: 'merge',
+      scroll: 'manual',
+    });
   }
 
   private loadFilters(productId: number, market: MarketType): void {

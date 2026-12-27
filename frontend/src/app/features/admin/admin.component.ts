@@ -5,7 +5,7 @@ import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
   selector: 'app-admin',
   imports: [RouterLink, RouterLinkActive, RouterOutlet],
   template: `
-    <nav class="sections" aria-label="Admin">
+    <nav class="sections on-green" aria-label="Admin">
       <a routerLink="/admin/disputes" routerLinkActive ariaCurrentWhenActive="page">Disputes</a>
       <a routerLink="/admin/refunds" routerLinkActive ariaCurrentWhenActive="page">Refunds</a>
       <a routerLink="/admin/listings" routerLinkActive ariaCurrentWhenActive="page">Listings</a>

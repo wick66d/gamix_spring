@@ -1,18 +1,20 @@
-<div class="stack page narrow">
+<div class="page">
   @if (loading.error(); as error) {
     <p role="alert">{{ error }}</p>
   } @else if (listing(); as listing) {
-    <section class="stack">
-      <div class="row">
-        <h1>{{ listing.title }}</h1>
-        <strong class="badge" data-testid="listing-status">{{ listing.status | label }}</strong>
+    <header class="band on-green">
+      <h1 class="long">{{ listing.title }}</h1>
+      <div class="actions">
+        <app-status data-testid="listing-status" [value]="listing.status" />
       </div>
-      <p>
+      <p class="lead">
         {{ listing.productName }}, {{ listing.categoryName }}, {{ listing.listingType | label }},
         {{ listing.price | currency: 'EUR' }},
         <span data-testid="stock">{{ listing.quantityInStock }}</span> in stock
       </p>
+    </header>
 
+    <section class="stack narrow">
       @if (action.error(); as error) {
         <p role="alert">{{ error }}</p>
       }
@@ -46,7 +48,7 @@
     </section>
 
     @if (listing.listingType === 'AUTODELIVERY') {
-      <section class="card">
+      <section class="card narrow">
         <h2>Codes</h2>
         @if (canEdit()) {
           <form class="stack" (submit)="uploadCodes($event, newCodes)">
@@ -69,7 +71,12 @@
                 <span>{{ code.status | label }}</span>
               }
               @if (code.status === 'AVAILABLE' && canEdit()) {
-                <button type="button" [disabled]="action.busy()" (click)="removeCode(code)">
+                <button
+                  class="small"
+                  type="button"
+                  [disabled]="action.busy()"
+                  (click)="removeCode(code)"
+                >
                   Remove
                 </button>
               }
@@ -82,7 +89,7 @@
     }
 
     @if (canEdit()) {
-      <section class="card">
+      <section class="card narrow">
         <h2>Edit</h2>
         <p>
           A listing on sale goes back to review when you change its title, description, platform,
@@ -131,7 +138,7 @@
       </section>
 
       @if (listing.status === 'ACTIVE') {
-        <section class="card">
+        <section class="card narrow">
           <h2>Pause</h2>
           <app-reason-form
             action="Pause the listing"
@@ -141,7 +148,7 @@
         </section>
       }
 
-      <section class="card">
+      <section class="card narrow">
         <h2>Delete</h2>
         <app-reason-form
           action="Delete the listing"
@@ -152,6 +159,6 @@
       </section>
     }
   } @else {
-    <p>Loading…</p>
+    <app-loading />
   }
 </div>

@@ -1,225 +1,254 @@
-<div class="stack narrow">
+<div class="page">
   @if (loading.error(); as error) {
     <p role="alert">{{ error }}</p>
   }
   @if (order(); as order) {
-    <h1>{{ order.orderItem.listingTitle }}</h1>
-    <div class="actions">
-      <strong class="badge" data-testid="order-status">{{ order.orderStatus | label }}</strong>
-      <button type="button" [disabled]="loading.busy()" (click)="reload()">Refresh</button>
-    </div>
+    <header class="band on-green">
+      <h1 class="long">{{ order.orderItem.listingTitle }}</h1>
+      <div class="actions">
+        <app-status data-testid="order-status" [value]="order.orderStatus" />
+        <button class="small" type="button" [disabled]="loading.busy()" (click)="reload()">
+          Refresh
+        </button>
+      </div>
+      <app-order-track [order]="order" />
+    </header>
 
-    @if (can(); as can) {
-      <section class="card next-step" aria-label="Next step">
-        @if (order.orderStatus === 'PENDING_PAYMENT') {
-          <p>Pay before {{ order.expiresAt | date: 'medium' }}, otherwise the order expires.</p>
-        }
-        @if (order.acceptBy) {
-          <p>
-            The seller has until {{ order.acceptBy | date: 'medium' }} to start. After that you are
-            refunded automatically.
-          </p>
-        }
-        @if (overdue()) {
-          <p>
-            The seller should have delivered by {{ order.deliverBy | date: 'medium' }}. You can
-            wait, or open a dispute for late delivery.
-          </p>
-        } @else if (order.deliverBy) {
-          <p>The seller should deliver by {{ order.deliverBy | date: 'medium' }}.</p>
-        }
-        @if (order.autoCompleteAt && order.orderStatus === 'DELIVERED') {
-          <p>
-            Check what you received. The order completes by itself on
-            {{ order.autoCompleteAt | date: 'medium' }}.
-          </p>
+    <div class="split">
+      <div class="stack">
+        @if (can(); as can) {
+          <section class="card next-step" aria-label="Next step">
+            @if (order.orderStatus === 'PENDING_PAYMENT') {
+              <p>Pay before {{ order.expiresAt | date: 'medium' }}, otherwise the order expires.</p>
+            }
+            @if (order.acceptBy) {
+              <p>
+                The seller has until {{ order.acceptBy | date: 'medium' }} to start. After that you
+                are refunded automatically.
+              </p>
+            }
+            @if (overdue()) {
+              <p>
+                The seller should have delivered by {{ order.deliverBy | date: 'medium' }}. You can
+                wait, or open a dispute for late delivery.
+              </p>
+            } @else if (order.deliverBy) {
+              <p>The seller should deliver by {{ order.deliverBy | date: 'medium' }}.</p>
+            }
+            @if (order.autoCompleteAt && order.orderStatus === 'DELIVERED') {
+              <p>
+                Check what you received. The order completes by itself on
+                {{ order.autoCompleteAt | date: 'medium' }}.
+              </p>
+            }
+
+            <div class="actions" role="group" aria-label="Actions">
+              @if (can.pay) {
+                <button
+                  class="primary"
+                  type="button"
+                  [disabled]="action.busy()"
+                  (click)="payByCard()"
+                >
+                  Pay by card
+                </button>
+                <button type="button" [disabled]="action.busy()" (click)="payWithBalance()">
+                  Pay with my seller balance
+                </button>
+              }
+              @if (can.continuePayment) {
+                <button
+                  class="primary"
+                  type="button"
+                  [disabled]="action.busy()"
+                  (click)="payByCard()"
+                >
+                  Continue to the payment
+                </button>
+              }
+              @if (can.cancel) {
+                <button type="button" [disabled]="action.busy()" (click)="cancel()">
+                  Cancel the order
+                </button>
+              }
+              @if (can.revealCodes) {
+                <button
+                  class="primary"
+                  type="button"
+                  [disabled]="action.busy()"
+                  (click)="revealCodes()"
+                >
+                  Show my codes
+                </button>
+              }
+              @if (can.confirmDelivery) {
+                <button
+                  type="button"
+                  [class.primary]="!can.revealCodes"
+                  [disabled]="action.busy()"
+                  (click)="confirmDelivery()"
+                >
+                  I received everything
+                </button>
+              }
+            </div>
+
+            @if (action.error(); as error) {
+              <p role="alert">{{ error }}</p>
+            }
+          </section>
+
+          @if (delivery(); as delivery) {
+            <section class="card codes on-green">
+              <div class="with-picture">
+                <app-sprite name="key" [size]="48" />
+                <h2>Your codes</h2>
+              </div>
+              <ul class="stack">
+                @for (code of delivery.codes; track code) {
+                  <li>
+                    <code>{{ code }}</code>
+                  </li>
+                }
+              </ul>
+              <p>First opened {{ delivery.firstRevealedAt | date: 'medium' }}.</p>
+            </section>
+          }
         }
 
-        <div class="actions" role="group" aria-label="Actions">
-          @if (can.pay) {
-            <button class="primary" type="button" [disabled]="action.busy()" (click)="payByCard()">
-              Pay by card
-            </button>
-            <button type="button" [disabled]="action.busy()" (click)="payWithBalance()">
-              Pay with my seller balance
-            </button>
-          }
-          @if (can.continuePayment) {
-            <button class="primary" type="button" [disabled]="action.busy()" (click)="payByCard()">
-              Continue to the payment
-            </button>
-          }
-          @if (can.cancel) {
-            <button type="button" [disabled]="action.busy()" (click)="cancel()">
-              Cancel the order
-            </button>
-          }
-          @if (can.revealCodes) {
-            <button
-              class="primary"
-              type="button"
-              [disabled]="action.busy()"
-              (click)="revealCodes()"
-            >
-              Show my codes
-            </button>
-          }
-          @if (can.confirmDelivery) {
-            <button
-              type="button"
-              [class.primary]="!can.revealCodes"
-              [disabled]="action.busy()"
-              (click)="confirmDelivery()"
-            >
-              I received everything
-            </button>
-          }
-        </div>
-
-        @if (action.error(); as error) {
+        @if (loadingDispute.error(); as error) {
           <p role="alert">{{ error }}</p>
         }
-      </section>
-
-      @if (delivery(); as delivery) {
-        <section class="card">
-          <h2>Your codes</h2>
-          <ul class="stack">
-            @for (code of delivery.codes; track code) {
-              <li>
-                <code>{{ code }}</code>
-              </li>
+        @if (dispute(); as dispute) {
+          <section class="card">
+            <div class="row">
+              <h2>Dispute</h2>
+              <app-status data-testid="dispute-status" [value]="dispute.status" />
+            </div>
+            <p>{{ dispute.reason | label }}, opened {{ dispute.createdAt | date: 'medium' }}</p>
+            <p class="typed">You: {{ dispute.buyerEvidence }}</p>
+            @if (dispute.sellerResponse) {
+              <p class="typed">Seller: {{ dispute.sellerResponse }}</p>
             }
-          </ul>
-          <p class="meta">First opened {{ delivery.firstRevealedAt | date: 'medium' }}.</p>
-        </section>
-      }
-    }
-
-    @if (loadingDispute.error(); as error) {
-      <p role="alert">{{ error }}</p>
-    }
-    @if (dispute(); as dispute) {
-      <section class="card">
-        <div class="row">
-          <h2>Dispute</h2>
-          <strong class="badge" data-testid="dispute-status">{{ dispute.status | label }}</strong>
-        </div>
-        <p>{{ dispute.reason | label }}, opened {{ dispute.createdAt | date: 'medium' }}</p>
-        <p class="typed">You: {{ dispute.buyerEvidence }}</p>
-        @if (dispute.sellerResponse) {
-          <p class="typed">Seller: {{ dispute.sellerResponse }}</p>
-        }
-        @if (dispute.status === 'OPEN') {
-          <p>
-            The seller has until {{ dispute.sellerResponseDeadline | date: 'medium' }} to answer.
-            After that you are refunded automatically.
-          </p>
-        }
-        @if (dispute.status === 'SELLER_CONTESTED') {
-          <p>The seller disagrees. An admin is going to decide.</p>
-        }
-        @if (dispute.resolutionNote) {
-          <p class="typed">Decision: {{ dispute.resolutionNote }}</p>
-        }
-      </section>
-    }
-
-    @if (loadingRefunds.error(); as error) {
-      <p role="alert">{{ error }}</p>
-    }
-    @for (refund of refunds(); track refund.id; let latest = $first) {
-      <section class="card">
-        <div class="row">
-          <h2>Refund</h2>
-          <strong class="badge">{{ refund.refundStatus | label }}</strong>
-        </div>
-        <p>
-          {{ refund.amount | currency: refund.currency }}, started
-          {{ refund.createdAt | date: 'medium' }}
-        </p>
-        @if (refund.refundStatus === 'FAILED') {
-          <p>
-            The payment provider refused it: {{ refund.failureReason }}.
-            @if (latest) {
-              Our team will try again.
+            @if (dispute.status === 'OPEN') {
+              <p>
+                The seller has until {{ dispute.sellerResponseDeadline | date: 'medium' }} to
+                answer. After that you are refunded automatically.
+              </p>
             }
-          </p>
+            @if (dispute.status === 'SELLER_CONTESTED') {
+              <p>The seller disagrees. An admin is going to decide.</p>
+            }
+            @if (dispute.resolutionNote) {
+              <p class="typed">Decision: {{ dispute.resolutionNote }}</p>
+            }
+          </section>
         }
-        @if (refund.refundStatus === 'IN_PROGRESS' && refund.provider === 'MOCK') {
-          <p>This is a test payment, so you decide what the provider answers:</p>
-          <div class="actions">
-            <button
-              class="primary"
-              type="button"
-              [disabled]="action.busy()"
-              (click)="succeedRefund(refund)"
-            >
-              Refund arrives
-            </button>
-          </div>
-          <app-reason-form
-            action="Refund is refused"
-            [maxLength]="255"
-            [disabled]="action.busy()"
-            (confirmed)="failRefund(refund, $event)"
-          />
+
+        @if (loadingRefunds.error(); as error) {
+          <p role="alert">{{ error }}</p>
         }
-      </section>
-    }
+        @for (refund of refunds(); track refund.id; let latest = $first) {
+          <section class="card">
+            <div class="row">
+              <h2>Refund</h2>
+              <app-status [value]="refund.refundStatus" />
+            </div>
+            <p>
+              {{ refund.amount | currency: refund.currency }}, started
+              {{ refund.createdAt | date: 'medium' }}
+            </p>
+            @if (refund.refundStatus === 'FAILED') {
+              <p>
+                The payment provider refused it: {{ refund.failureReason }}.
+                @if (latest) {
+                  Our team will try again.
+                }
+              </p>
+            }
+            @if (refund.refundStatus === 'IN_PROGRESS' && refund.provider === 'MOCK') {
+              <p>This is a test payment, so you decide what the provider answers:</p>
+              <div class="actions">
+                <button
+                  class="primary"
+                  type="button"
+                  [disabled]="action.busy()"
+                  (click)="succeedRefund(refund)"
+                >
+                  Refund arrives
+                </button>
+              </div>
+              <app-reason-form
+                action="Refund is refused"
+                [maxLength]="255"
+                [disabled]="action.busy()"
+                (confirmed)="failRefund(refund, $event)"
+              />
+            }
+          </section>
+        }
 
-    <dl class="facts card">
-      <dt>Product</dt>
-      <dd>
-        {{ order.orderItem.productName }}, {{ order.orderItem.categoryName }},
-        {{ order.orderItem.platformName }}, {{ order.orderItem.regionName }}
-      </dd>
-      <dt>Delivery</dt>
-      <dd>{{ order.orderItem.listingType | label }}</dd>
-      <dt>Seller</dt>
-      <dd>{{ order.orderItem.sellerName }}</dd>
-      <dt>Price</dt>
-      <dd>
-        {{ order.orderItem.quantity }} ×
-        {{ order.orderItem.unitPrice | currency: order.currency }} =
-        {{ order.lineTotal | currency: order.currency }}
-      </dd>
-      @if (order.buyerFee > 0) {
-        <dt>Service fee</dt>
-        <dd>{{ order.buyerFee | currency: order.currency }}</dd>
-      }
-      <dt>Total</dt>
-      <dd>{{ order.totalAmount | currency: order.currency }}</dd>
-      @if (order.paidAt) {
-        <dt>Paid</dt>
-        <dd>{{ order.paidAt | date: 'medium' }} ({{ order.paymentMethod | label }})</dd>
-      }
-    </dl>
-
-    @if (can()?.dispute) {
-      <details class="card">
-        <summary>Something is wrong with this order</summary>
-        <form class="stack" [formGroup]="disputeForm" (ngSubmit)="openDispute()">
-          <label>
-            Reason
-            <select formControlName="reason">
-              @for (reason of reasons(); track reason) {
-                <option [value]="reason">{{ reason | label }}</option>
+        @if (can()?.dispute) {
+          <details class="card">
+            <summary>Something is wrong with this order</summary>
+            <form class="stack" [formGroup]="disputeForm" (ngSubmit)="openDispute()">
+              <label>
+                Reason
+                <select formControlName="reason">
+                  @for (reason of reasons(); track reason) {
+                    <option [value]="reason">{{ reason | label }}</option>
+                  }
+                </select>
+              </label>
+              <label>
+                What happened?
+                <textarea formControlName="evidence" rows="4"></textarea>
+              </label>
+              @if (disputeForm.controls.evidence.touched && disputeForm.controls.evidence.invalid) {
+                <p role="alert">Describe the problem in up to 2000 characters.</p>
               }
-            </select>
-          </label>
-          <label>
-            What happened?
-            <textarea formControlName="evidence" rows="4"></textarea>
-          </label>
-          @if (disputeForm.controls.evidence.touched && disputeForm.controls.evidence.invalid) {
-            <p role="alert">Describe the problem in up to 2000 characters.</p>
+              <button type="submit" [disabled]="action.busy()">Open a dispute</button>
+            </form>
+          </details>
+        }
+      </div>
+
+      <aside class="card">
+        <div class="with-picture">
+          <app-sprite [name]="categorySprites[order.orderItem.categoryType]" [size]="48" />
+          <p>
+            <strong>{{ order.orderItem.productName }}, {{ order.orderItem.categoryName }}</strong
+            ><br />
+            <span class="meta"
+              >{{ order.orderItem.platformName }}, {{ order.orderItem.regionName }}</span
+            >
+          </p>
+        </div>
+        <dl class="facts">
+          <dt>Delivery</dt>
+          <dd>{{ order.orderItem.listingType | label }}</dd>
+          <dt>Seller</dt>
+          <dd>{{ order.orderItem.sellerName }}</dd>
+          @if (order.paidAt) {
+            <dt>Paid</dt>
+            <dd>{{ order.paidAt | date: 'medium' }} ({{ order.paymentMethod | label }})</dd>
           }
-          <button type="submit" [disabled]="action.busy()">Open a dispute</button>
-        </form>
-      </details>
-    }
+          <dt>Price</dt>
+          <dd>
+            {{ order.orderItem.quantity }} ×
+            {{ order.orderItem.unitPrice | currency: order.currency }}
+          </dd>
+          @if (order.buyerFee > 0) {
+            <dt>Service fee</dt>
+            <dd>{{ order.buyerFee | currency: order.currency }}</dd>
+          }
+        </dl>
+        <p class="total">
+          Total <strong class="price">{{ order.totalAmount | currency: order.currency }}</strong>
+        </p>
+      </aside>
+    </div>
   } @else if (!loading.error()) {
-    <p>Loading…</p>
+    <app-loading />
   }
 </div>

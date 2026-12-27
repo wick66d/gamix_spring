@@ -2,17 +2,18 @@ import { CurrencyPipe, DatePipe } from '@angular/common';
 import { Component, input } from '@angular/core';
 import { OrderAdminResponse } from '../../core/models/order.model';
 import { LabelPipe } from '../../shared/label.pipe';
+import { StatusComponent } from '../../shared/status.component';
 
 /** The facts and the timeline an admin decides on. */
 @Component({
   selector: 'app-order-summary',
-  imports: [CurrencyPipe, DatePipe, LabelPipe],
+  imports: [CurrencyPipe, DatePipe, LabelPipe, StatusComponent],
   template: `
     @let o = order();
     <div class="card">
       <div class="row">
         <h3>{{ o.orderItem.listingTitle }}</h3>
-        <span class="badge">{{ o.orderStatus | label }}</span>
+        <app-status [value]="o.orderStatus" />
       </div>
       <p>
         {{ o.orderItem.listingType | label }}, {{ o.orderItem.categoryType | label }}, sold by

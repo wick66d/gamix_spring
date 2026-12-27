@@ -15,12 +15,30 @@ import { SearchListingDTO } from '../../core/models/search.model';
 import { OrderService } from '../../core/services/order.service';
 import { SearchService } from '../../core/services/search.service';
 import { LabelPipe } from '../../shared/label.pipe';
+import { LoadingComponent } from '../../shared/loading.component';
+import { CreaturePipe } from '../../shared/pixel/creature.pipe';
+import { HoverAreaDirective } from '../../shared/pixel/hover-area.directive';
+import { SpriteComponent } from '../../shared/pixel/sprite.component';
+import { DELIVERY_SPRITES } from '../../shared/pixel/sprites';
+import { VoxelComponent } from '../../shared/pixel/voxel.component';
 import { RequestState } from '../../shared/request-state';
+import { ListingCardComponent } from './listing-card.component';
 
 @Component({
   selector: 'app-listing-details',
-  imports: [CurrencyPipe, LabelPipe, RouterLink],
+  imports: [
+    CreaturePipe,
+    CurrencyPipe,
+    HoverAreaDirective,
+    LabelPipe,
+    ListingCardComponent,
+    LoadingComponent,
+    RouterLink,
+    SpriteComponent,
+    VoxelComponent,
+  ],
   templateUrl: './listing-details.component.html',
+  styleUrl: './listing-details.component.css',
 })
 export class ListingDetailsComponent {
   private readonly searchService = inject(SearchService);
@@ -29,6 +47,8 @@ export class ListingDetailsComponent {
   private readonly router = inject(Router);
 
   readonly listingId = input.required({ transform: numberAttribute });
+
+  protected readonly deliverySprites = DELIVERY_SPRITES;
 
   /** undefined while loading, null when it isn't for sale. */
   protected readonly listing = signal<SearchListingDTO | null | undefined>(undefined);

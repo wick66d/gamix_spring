@@ -1,93 +1,101 @@
-<div class="stack page">
-  <h1>{{ productName() ?? 'Listings' }}</h1>
-
-  <nav class="tabs" aria-label="Categories">
-    @for (category of categories(); track category.id) {
-      <a
-        [routerLink]="['/listings', productId(), category.id]"
-        [queryParams]="{ market: market() }"
-        [attr.aria-current]="category.id === categoryId() ? 'page' : null"
-        >{{ category.name }}</a
-      >
-    }
-  </nav>
+<div class="page">
+  <header class="band on-green">
+    <div class="band-title" appHoverArea>
+      <div class="stack">
+        <h1>{{ productName() ?? 'Listings' }}</h1>
+        <nav class="tabs" aria-label="Categories">
+          @for (category of categories(); track category.id) {
+            <a
+              [routerLink]="['/listings', productId(), category.id]"
+              [queryParams]="{ market: market() }"
+              [attr.aria-current]="category.id === categoryId() ? 'page' : null"
+              >{{ category.name }}</a
+            >
+          }
+        </nav>
+      </div>
+      @if (categorySprite(); as sprite) {
+        <app-voxel [name]="sprite" [size]="160" spin="once" />
+      }
+    </div>
+  </header>
 
   @if (loadingFilters.error(); as error) {
     <p role="alert">{{ error }}</p>
   }
 
   <div class="with-filters">
-    <div class="stack">
-      <form class="inline" role="search" (submit)="searchFor($event, term.value)">
-        <label>
-          Search in titles
-          <input #term type="search" minlength="3" [value]="search() ?? ''" />
-        </label>
-        <button type="submit">Search</button>
-      </form>
-      <label>
-        Sort by
-        <select #order (change)="sortBy(order.value)">
-          <option value="" [selected]="!sort()">Default</option>
-          <option value="price,asc" [selected]="sort() === 'price,asc'">Cheapest first</option>
-          <option value="price,desc" [selected]="sort() === 'price,desc'">
-            Most expensive first
-          </option>
-        </select>
-      </label>
-      <fieldset class="checks">
-        <legend>Platform</legend>
-        @for (platform of allPlatforms(); track platform.id) {
+    <details class="card" [open]="wideScreen">
+      <summary>Filters</summary>
+      <div class="stack">
+        <form class="stack" role="search" (submit)="searchFor($event, term.value)">
           <label>
-            <input
-              type="checkbox"
-              [checked]="platforms().includes(platform.id)"
-              (change)="toggle('platforms', platform.id)"
-            />
-            {{ platform.name }}
+            Search in titles
+            <input #term type="search" minlength="3" [value]="search() ?? ''" />
           </label>
-        }
-      </fieldset>
-      <fieldset class="checks">
-        <legend>Region</legend>
-        @for (region of allRegions(); track region.id) {
-          <label>
-            <input
-              type="checkbox"
-              [checked]="regions().includes(region.id)"
-              (change)="toggle('regions', region.id)"
-            />
-            {{ region.name }}
-          </label>
-        }
-      </fieldset>
-    </div>
+          <button type="submit">Search</button>
+        </form>
+        <fieldset class="checks">
+          <legend>Platform</legend>
+          @for (platform of allPlatforms(); track platform.id) {
+            <label>
+              <input
+                type="checkbox"
+                [checked]="platforms().includes(platform.id)"
+                (change)="toggle('platforms', platform.id)"
+              />
+              {{ platform.name }}
+            </label>
+          }
+        </fieldset>
+        <fieldset class="checks">
+          <legend>Region</legend>
+          @for (region of allRegions(); track region.id) {
+            <label>
+              <input
+                type="checkbox"
+                [checked]="regions().includes(region.id)"
+                (change)="toggle('regions', region.id)"
+              />
+              {{ region.name }}
+            </label>
+          }
+        </fieldset>
+      </div>
+    </details>
 
     <section class="stack" aria-label="Listings">
       @if (loading.error(); as error) {
         <p role="alert">{{ error }}</p>
       } @else if (listings(); as page) {
-        <p class="meta">{{ page.totalElements }} listings</p>
+        <div class="results">
+          <p>
+            <strong>{{ page.totalElements }}</strong> for sale
+          </p>
+          <label>
+            Sort by
+            <select #order (change)="sortBy(order.value)">
+              <option value="" [selected]="!sort()">Default</option>
+              <option value="price,asc" [selected]="sort() === 'price,asc'">Cheapest first</option>
+              <option value="price,desc" [selected]="sort() === 'price,desc'">
+                Most expensive first
+              </option>
+            </select>
+          </label>
+        </div>
         <ul class="grid">
           @for (listing of page.content; track listing.id) {
-            <li class="card">
-              <h2>
-                <a class="cover" [routerLink]="['/listing', listing.id]">{{ listing.title }}</a>
-              </h2>
-              <p class="meta">
-                {{ listing.listingType | label }}, {{ listing.platformName }},
-                {{ listing.regionName }}<br />
-                {{ listing.quantityInStock }} in stock, sold by {{ listing.sellerName }}
-              </p>
-              <strong class="price">{{ listing.price | currency: 'EUR' }}</strong>
-            </li>
+            <li><app-listing-card [listing]="listing" /></li>
           } @empty {
-            <li>Nothing for sale with these filters.</li>
+            <li class="empty">
+              <app-sprite name="chest" [size]="64" />
+              Nothing for sale with these filters.
+            </li>
           }
         </ul>
         <app-pager [page]="page" (pageChange)="goToPage($event)" />
       } @else {
-        <p>Loading…</p>
+        <app-loading />
       }
     </section>
   </div>

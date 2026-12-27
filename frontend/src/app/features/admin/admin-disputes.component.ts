@@ -7,7 +7,9 @@ import { OrderAdminResponse } from '../../core/models/order.model';
 import { AdminDisputeService } from '../../core/services/admin-dispute.service';
 import { AdminOrderService } from '../../core/services/admin-order.service';
 import { LabelPipe } from '../../shared/label.pipe';
+import { LoadingComponent } from '../../shared/loading.component';
 import { PagerComponent } from '../../shared/pager.component';
+import { SpriteComponent } from '../../shared/pixel/sprite.component';
 import { ReasonFormComponent } from '../../shared/reason-form.component';
 import { RequestState } from '../../shared/request-state';
 import { toOneOf, toPageIndex } from '../../shared/route-inputs';
@@ -21,10 +23,12 @@ const STATUSES = ['SELLER_CONTESTED', 'OPEN', 'RESOLVED_BUYER', 'RESOLVED_SELLER
   imports: [
     DatePipe,
     LabelPipe,
+    LoadingComponent,
     OrderSummaryComponent,
     PagerComponent,
     ReasonFormComponent,
     RouterLink,
+    SpriteComponent,
   ],
   templateUrl: './admin-disputes.component.html',
 })

@@ -1,5 +1,7 @@
-<div class="stack page">
-  <h1>Selling</h1>
+<div class="page">
+  <header class="band on-green">
+    <h1>Selling</h1>
+  </header>
 
   @if (loading.error(); as error) {
     <p role="alert">{{ error }}</p>
@@ -7,7 +9,7 @@
     <section class="card">
       <div class="row">
         <h2>Your seller profile</h2>
-        <strong class="badge" data-testid="seller-status">{{ profile.status | label }}</strong>
+        <app-status data-testid="seller-status" [value]="profile.status" />
       </div>
       @switch (profile.status) {
         @case ('DRAFT') {
@@ -54,15 +56,18 @@
       <section class="stack">
         <h2>Balance</h2>
         <dl class="numbers">
-          <div class="card">
+          <div class="card" appHoverArea>
+            <app-voxel name="coin" [size]="48" />
             <dt>Available</dt>
             <dd data-testid="available">{{ balance.available | currency: balance.currency }}</dd>
           </div>
-          <div class="card">
+          <div class="card" appHoverArea>
+            <app-voxel name="lock" [size]="48" />
             <dt>Held until your orders complete</dt>
             <dd data-testid="pending">{{ balance.pending | currency: balance.currency }}</dd>
           </div>
-          <div class="card">
+          <div class="card" appHoverArea>
+            <app-voxel name="boost" [size]="48" />
             <dt>On its way to you</dt>
             <dd data-testid="payout-pending">
               {{ balance.payoutPending | currency: balance.currency }}
@@ -94,7 +99,7 @@
       <section class="card">
         <div class="row">
           <h2>Your withdrawal</h2>
-          <strong class="badge" data-testid="payout-status">{{ payout.status | label }}</strong>
+          <app-status data-testid="payout-status" [value]="payout.status" />
         </div>
         <strong class="price">{{ payout.amount | currency: payout.currency }}</strong>
         @if (payout.status === 'IN_PROGRESS' && payout.provider === 'MOCK') {
@@ -119,16 +124,15 @@
       </section>
     }
   } @else if (profile() === null) {
-    <section class="card">
+    <section class="empty">
+      <app-sprite name="player" [size]="96" />
       <p>You don't have a seller profile yet.</p>
-      <div class="actions">
-        <button class="primary" type="button" [disabled]="action.busy()" (click)="createProfile()">
-          Start selling
-        </button>
-      </div>
+      <button class="primary" type="button" [disabled]="action.busy()" (click)="createProfile()">
+        Start selling
+      </button>
     </section>
   } @else {
-    <p>Loading…</p>
+    <app-loading />
   }
 
   @if (action.error(); as error) {

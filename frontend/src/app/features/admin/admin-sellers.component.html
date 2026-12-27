@@ -1,5 +1,7 @@
-<div class="stack page">
-  <h1>Sellers</h1>
+<div class="page">
+  <header class="band on-green">
+    <h1>Sellers</h1>
+  </header>
 
   @if (action.error(); as error) {
     <p role="alert">{{ error }}</p>
@@ -15,8 +17,16 @@
     } @else if (pending(); as page) {
       @for (seller of page.content; track seller.userId) {
         <article class="card">
-          <h3>{{ seller.username }}</h3>
-          <p class="meta">{{ seller.userId }}, sent {{ seller.submittedAt | date: 'medium' }}</p>
+          <div class="with-picture">
+            <app-sprite [rows]="seller.userId | creature" [size]="48" />
+            <div>
+              <h3>{{ seller.username }}</h3>
+              <p class="meta">
+                <span class="pixel">{{ seller.userId }}</span>, sent
+                {{ seller.submittedAt | date: 'medium' }}
+              </p>
+            </div>
+          </div>
           <div class="actions">
             <button
               class="primary"
@@ -38,7 +48,7 @@
       }
       <app-pager [page]="page" (pageChange)="loadPending($event)" />
     } @else {
-      <p>Loading…</p>
+      <app-loading />
     }
   </section>
 

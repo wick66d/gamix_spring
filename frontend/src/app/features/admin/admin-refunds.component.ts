@@ -7,6 +7,7 @@ import { RefundResponse } from '../../core/models/refund.model';
 import { AdminOrderService } from '../../core/services/admin-order.service';
 import { AdminRefundService } from '../../core/services/admin-refund.service';
 import { LabelPipe } from '../../shared/label.pipe';
+import { LoadingComponent } from '../../shared/loading.component';
 import { PagerComponent } from '../../shared/pager.component';
 import { ReasonFormComponent } from '../../shared/reason-form.component';
 import { RequestState } from '../../shared/request-state';
@@ -19,6 +20,7 @@ import { OrderSummaryComponent } from './order-summary.component';
     CurrencyPipe,
     DatePipe,
     LabelPipe,
+    LoadingComponent,
     OrderSummaryComponent,
     PagerComponent,
     ReasonFormComponent,

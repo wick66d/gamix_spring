@@ -5,7 +5,9 @@ import { Page } from '../../core/models/common.model';
 import { DisputeResponse, DisputeStatus } from '../../core/models/dispute.model';
 import { DisputeService } from '../../core/services/dispute.service';
 import { LabelPipe } from '../../shared/label.pipe';
+import { LoadingComponent } from '../../shared/loading.component';
 import { PagerComponent } from '../../shared/pager.component';
+import { SpriteComponent } from '../../shared/pixel/sprite.component';
 import { ReasonFormComponent } from '../../shared/reason-form.component';
 import { RequestState } from '../../shared/request-state';
 import { toOneOf, toPageIndex } from '../../shared/route-inputs';
@@ -14,7 +16,15 @@ const STATUSES = ['OPEN', 'SELLER_CONTESTED', 'RESOLVED_BUYER', 'RESOLVED_SELLER
 
 @Component({
   selector: 'app-seller-disputes',
-  imports: [DatePipe, LabelPipe, PagerComponent, ReasonFormComponent, RouterLink],
+  imports: [
+    DatePipe,
+    LabelPipe,
+    LoadingComponent,
+    PagerComponent,
+    ReasonFormComponent,
+    RouterLink,
+    SpriteComponent,
+  ],
   templateUrl: './seller-disputes.component.html',
 })
 export class SellerDisputesComponent {

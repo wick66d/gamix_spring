@@ -5,14 +5,14 @@
     <title>Gamix</title>
     <base href="/" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="color-scheme" content="light dark" />
+    <meta name="color-scheme" content="light" />
+    <meta name="theme-color" content="#1a8f3f" />
     <link rel="icon" type="image/svg+xml" href="favicon.svg" />
     <script>
       // Before anything is drawn, so that dark mode doesn't start with a white flash.
       try {
-        const theme = localStorage.getItem('gamix-theme');
-        if (theme === 'light' || theme === 'dark') {
-          document.documentElement.style.colorScheme = theme;
+        if (localStorage.getItem('gamix-theme') === 'dark') {
+          document.documentElement.style.colorScheme = 'dark';
         }
       } catch {}
     </script>

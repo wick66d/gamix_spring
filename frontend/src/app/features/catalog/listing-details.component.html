@@ -1,13 +1,54 @@
 @if (loading.error(); as error) {
-  <p role="alert">{{ error }}</p>
+  <div class="page">
+    <p role="alert">{{ error }}</p>
+  </div>
 } @else if (listing(); as listing) {
-  <div class="stack page">
-    <article class="stack narrow">
-      <h1>{{ listing.title }}</h1>
-      <p class="typed">{{ listing.description }}</p>
+  <div class="page">
+    <header class="band on-green">
+      <div class="band-title" appHoverArea>
+        <div class="stack">
+          <a
+            class="lead"
+            [routerLink]="['/listings', listing.productId, listing.categoryId]"
+            [queryParams]="{ market: listing.marketType }"
+            >{{ listing.productName }}, {{ listing.categoryName }}</a
+          >
+          <h1 class="long">{{ listing.title }}</h1>
+        </div>
+        <app-voxel [rows]="listing.sellerId | creature" [size]="160" spin="once" />
+      </div>
+    </header>
 
-      <div class="card">
+    <div class="split">
+      <article class="stack">
+        <p class="typed">{{ listing.description }}</p>
+
+        <dl class="facts card">
+          <dt>Platform</dt>
+          <dd>{{ listing.platformName }}</dd>
+          <dt>Region</dt>
+          <dd>{{ listing.regionName }}</dd>
+          <dt>Seller</dt>
+          <dd>{{ listing.sellerName }}</dd>
+          <dt>In stock</dt>
+          <dd>{{ listing.quantityInStock }}</dd>
+        </dl>
+      </article>
+
+      <aside class="card" appHoverArea>
         <strong class="price">{{ listing.price | currency: 'EUR' }}</strong>
+        <div class="with-picture">
+          <app-voxel [name]="deliverySprites[listing.listingType]" [size]="48" />
+          <p>
+            <strong>{{ listing.listingType | label }}</strong><br />
+            @if (listing.listingType === 'AUTODELIVERY') {
+              You get the code right after paying.
+            } @else {
+              The seller hands it over in the game.
+            }
+          </p>
+        </div>
+
         @if (isOwnListing()) {
           <p>This is your own listing.</p>
         } @else if (listing.inventoryStatus === 'SOLD_OUT') {
@@ -31,37 +72,17 @@
         @if (buying.error(); as error) {
           <p role="alert">{{ error }}</p>
         }
-      </div>
+      </aside>
+    </div>
 
-      <dl class="facts card">
-        <dt>Product</dt>
-        <dd>{{ listing.productName }}, {{ listing.categoryName }}</dd>
-        <dt>Platform</dt>
-        <dd>{{ listing.platformName }}</dd>
-        <dt>Region</dt>
-        <dd>{{ listing.regionName }}</dd>
-        <dt>Delivery</dt>
-        <dd>{{ listing.listingType | label }}</dd>
-        <dt>Seller</dt>
-        <dd>{{ listing.sellerName }}</dd>
-        <dt>In stock</dt>
-        <dd>{{ listing.quantityInStock }}</dd>
-      </dl>
-    </article>
-
-    <section class="stack">
+    <section class="stack more">
       <h2>More from {{ listing.sellerName }}</h2>
       @if (loadingMore.error(); as error) {
         <p role="alert">{{ error }}</p>
       }
       <ul class="grid">
         @for (other of moreFromSeller(); track other.id) {
-          <li>
-            <a class="card" [routerLink]="['/listing', other.id]">
-              <strong>{{ other.title }}</strong>
-              <span>{{ other.price | currency: 'EUR' }}</span>
-            </a>
-          </li>
+          <li><app-listing-card [listing]="other" /></li>
         } @empty {
           <li>Nothing else right now.</li>
         }
@@ -69,7 +90,10 @@
     </section>
   </div>
 } @else if (listing() === null) {
-  <p>This listing is not for sale right now.</p>
+  <p class="empty alone">
+    <app-sprite name="chest" [size]="64" />
+    This listing is not for sale right now.
+  </p>
 } @else {
-  <p>Loading…</p>
+  <app-loading />
 }

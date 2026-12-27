@@ -1,5 +1,7 @@
-<div class="stack page">
-  <h1>Catalog</h1>
+<div class="page">
+  <header class="band on-green">
+    <h1>Catalog</h1>
+  </header>
 
   @if (action.error(); as error) {
     <p role="alert">{{ error }}</p>
@@ -53,7 +55,7 @@
   </section>
 
   @if (product(); as product) {
-    <section class="stack page">
+    <section class="stack">
       <div class="card">
         <h2>{{ product.name }}</h2>
         <form

@@ -17,13 +17,23 @@ import { SearchPlatform, SearchRegion } from '../../core/models/search.model';
 import { SearchService } from '../../core/services/search.service';
 import { SellerListingService } from '../../core/services/seller-listing.service';
 import { LabelPipe } from '../../shared/label.pipe';
+import { LoadingComponent } from '../../shared/loading.component';
 import { ReasonFormComponent } from '../../shared/reason-form.component';
 import { RequestState } from '../../shared/request-state';
+import { StatusComponent } from '../../shared/status.component';
 
 /** A listing's life: draft, review, for sale, paused. Auto-delivery listings also manage their codes here. */
 @Component({
   selector: 'app-edit-listing',
-  imports: [CurrencyPipe, DatePipe, LabelPipe, ReactiveFormsModule, ReasonFormComponent],
+  imports: [
+    CurrencyPipe,
+    DatePipe,
+    LabelPipe,
+    LoadingComponent,
+    ReactiveFormsModule,
+    ReasonFormComponent,
+    StatusComponent,
+  ],
   templateUrl: './edit-listing.component.html',
 })
 export class EditListingComponent {

@@ -8,16 +8,29 @@ import { SellerProfileResponse } from '../../core/models/seller.model';
 import { BalanceService } from '../../core/services/balance.service';
 import { PayoutService } from '../../core/services/payout.service';
 import { SellerProfileService } from '../../core/services/seller-profile.service';
-import { LabelPipe } from '../../shared/label.pipe';
+import { LoadingComponent } from '../../shared/loading.component';
+import { HoverAreaDirective } from '../../shared/pixel/hover-area.directive';
+import { SpriteComponent } from '../../shared/pixel/sprite.component';
+import { VoxelComponent } from '../../shared/pixel/voxel.component';
 import { ReasonFormComponent } from '../../shared/reason-form.component';
 import { RequestState } from '../../shared/request-state';
+import { StatusComponent } from '../../shared/status.component';
 
 const PAYOUT = 'payout';
 
 /** Becoming a seller, and what a seller earned. */
 @Component({
   selector: 'app-seller-overview',
-  imports: [CurrencyPipe, DatePipe, LabelPipe, ReasonFormComponent],
+  imports: [
+    CurrencyPipe,
+    DatePipe,
+    HoverAreaDirective,
+    LoadingComponent,
+    ReasonFormComponent,
+    SpriteComponent,
+    StatusComponent,
+    VoxelComponent,
+  ],
   templateUrl: './seller-overview.component.html',
 })
 export class SellerOverviewComponent {

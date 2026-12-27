@@ -30,7 +30,7 @@ Keep `package-lock.json` in Git: npm 11.5 crashes when it has to work out the de
 | `src/app/core/theme`    | Light and dark mode                                                      |
 | `src/app/features`      | The pages: `catalog`, `orders`, `seller`, `admin`                        |
 | `src/app/shared`        | Small pieces that several pages use                                      |
-| `src/styles.css`        | The whole design                                                         |
+| `src/styles`            | The design, see below                                                    |
 
 ## How it fits together
 
@@ -46,15 +46,34 @@ Keep `package-lock.json` in Git: npm 11.5 crashes when it has to work out the de
 
 ## Design
 
-A first prototype with three colors: white, black and the purple `#712ddb`. Dark mode swaps white and black.
+White on the green `#1a8f3f`, and green on white for everything you read. The other colors are shades of that green; only
+errors are red. Titles and texts use Hanken Grotesk. Codes, order numbers and stock use the pixel font Departure Mono.
 
-- **Changing a color:** all of them are at the top of `src/styles.css`. The purple is also in `public/favicon.svg` and in
-  Keycloak's login page (`docker/keycloak/themes/gamix/login/resources/css/styles.css`).
-- **Purple is never a text color.** It is dark enough for white text on it, but too dark to read on black.
-- **Building a page:** use the classes in `src/styles.css`, such as `stack`, `grid`, `card`, `row`, `badge`, `tabs` and
-  `fields`. A button gets `primary` when it is the main thing to do there.
-- **Light or dark** follows the computer's setting until somebody uses the button in the header. The browser remembers
-  that choice. The login page is on Keycloak's own address, so it can only follow the computer.
+| What                                  | Where                                                               |
+| ------------------------------------- | ------------------------------------------------------------------- |
+| All colors                            | `src/styles/colors.css`                                             |
+| Text, page layout                     | `src/styles/base.css`                                               |
+| Buttons and fields                    | `src/styles/controls.css`                                           |
+| Cards, lists, tabs, messages          | `src/styles/blocks.css`                                             |
+| Pixel art, 3D and animations          | `src/app/shared/pixel`                                              |
+| The market stall                      | `src/app/shared/pixel/stall.ts` and `features/catalog/market-stall` |
+| The login page, on Keycloak's address | `docker/keycloak/themes/gamix/login`                                |
+
+- **The green is in three more places:** `src/index.html`, `public/favicon.svg` and the login page. The stall has its own
+  shades in `stall.ts`.
+- **White text on the green has to be large and bold** (19px or more), otherwise it is hard to read. For smaller text use
+  `--green-deep` behind it.
+- **What you can click stands out** from the page and goes down when you press it. What you can only read is flat.
+- **Building a page:** a `page` starts with a `band on-green` for the title. Below it come the classes from `blocks.css`,
+  such as `stack`, `grid`, `card` and `row`. A button gets `primary` when it is the main thing to do there.
+- **New pixel art** is text in `sprites.ts`, one character per pixel. `<app-sprite name="coin" />` shows it flat.
+  `<app-voxel name="coin" />` also turns it into a solid object that spins while the mouse is over the `appHoverArea`
+  around it.
+- **Monsters:** sellers have no pictures, so `creature.ts` draws a monster from their ID. It is always the same one.
+- **Animations stop** for people who turned them off in the settings of their computer. Keep it that way:
+  `prefersReducedMotion()` tells it to TypeScript, and `base.css` handles the stylesheets.
+- **Dark mode** only starts when somebody uses the button in the header. The browser remembers that choice. The login page
+  is on Keycloak's own address and always light.
 
 ## Adding an endpoint
 

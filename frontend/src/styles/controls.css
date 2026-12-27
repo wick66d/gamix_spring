@@ -1,0 +1,235 @@
+/* ---------- Everything that can be clicked ----------
+ *
+ * Buttons and clickable cards stand out from the page like the keys of a keyboard. They come up a bit under the mouse
+ * and go down when they are pressed. Things that only show something are flat.
+ */
+:where(button:enabled, .button, a.card, .card:has(.cover)) {
+  box-shadow: 0 5px 0 var(--side);
+  cursor: pointer;
+  transition:
+    translate 0.12s,
+    box-shadow 0.12s,
+    border-color 0.12s;
+}
+
+/* Only with a mouse: on a phone the last thing you touched would stay up. */
+@media (hover: hover) {
+  :where(button:enabled, .button, a.card, .card:has(.cover)):hover:not(:active) {
+    border-color: var(--side-hover);
+    box-shadow: 0 8px 0 var(--side-hover);
+    translate: 0 -3px;
+  }
+}
+
+:where(button:enabled, .button, a.card, .card:has(.cover)):active {
+  box-shadow: 0 1px 0 var(--side-hover);
+  translate: 0 4px;
+}
+
+/* ---------- Buttons ---------- */
+
+button,
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6rem;
+  min-height: 3rem;
+  padding: 0.35rem 1.25rem;
+  border: 2px solid var(--side);
+  border-radius: var(--corner);
+  corner-shape: notch;
+  background: var(--surface);
+  color: var(--accent);
+  font: 700 1.1875rem/1.2 var(--font);
+  letter-spacing: -0.01em;
+  text-decoration: none;
+}
+
+/* The one thing a visitor most likely wants to do on the page. */
+.primary {
+  --side: var(--green-night);
+  --side-hover: var(--green-night);
+
+  border-color: var(--green);
+  background: var(--green);
+  color: white;
+}
+
+@media (hover: hover) {
+  .primary:enabled:hover:not(:active) {
+    border-color: var(--green);
+  }
+}
+
+.on-green :is(button, .button) {
+  --side: var(--green-night);
+  --side-hover: var(--green-night);
+
+  border-color: white;
+  background: white;
+  color: var(--green-deep);
+}
+
+.on-green .plain {
+  border-color: var(--green-deep);
+  background: var(--green-deep);
+  color: white;
+}
+
+button:disabled {
+  border: 2px dashed var(--line);
+  background: transparent;
+  color: var(--quiet);
+  cursor: not-allowed;
+}
+
+/* For things on the side. */
+.small {
+  min-height: 2.25rem;
+  padding: 0.1rem 0.8rem;
+  font-size: 1rem;
+}
+
+/* Only a picture. */
+.icon {
+  width: 3rem;
+  padding: 0;
+}
+
+/* ---------- Fields ---------- */
+
+label {
+  display: grid;
+  gap: 0.4rem;
+  font-weight: 650;
+}
+
+input,
+select,
+textarea {
+  width: 100%;
+  min-height: 3rem;
+  padding: 0.55rem 0.85rem;
+  border: 2px solid var(--field);
+  border-radius: var(--corner);
+  corner-shape: notch;
+  background-color: var(--surface);
+  color: var(--text);
+  font: 500 1.0625rem/1.4 var(--font);
+}
+
+:is(input, select, textarea):focus-visible {
+  border-color: var(--accent);
+  outline-color: var(--green-light);
+  outline-offset: 0;
+}
+
+textarea {
+  resize: vertical;
+}
+
+/* The arrow lies in a wrapper that the browser draws itself, so it has to be a picture. */
+select {
+  appearance: none;
+  padding-right: 2.5rem;
+  background-image: url('./select.svg');
+  background-position: right 0.85rem center;
+  background-repeat: no-repeat;
+}
+
+input[type='checkbox'] {
+  appearance: none;
+  display: grid;
+  flex: none;
+  place-content: center;
+  width: 1.5rem;
+  min-height: 1.5rem;
+  margin: 0;
+  padding: 0;
+  border-radius: 4px;
+}
+
+input[type='checkbox']::before {
+  content: '';
+  width: 0.75rem;
+  height: 0.75rem;
+  background: white;
+  scale: 0;
+  transition: scale 0.15s steps(3);
+}
+
+input[type='checkbox']:checked {
+  border-color: var(--green);
+  background-color: var(--green);
+}
+
+input[type='checkbox']:checked::before {
+  scale: 1;
+}
+
+/* The browser draws these in its own gray and blue. */
+input[type='number'] {
+  appearance: textfield;
+}
+
+input::-webkit-inner-spin-button,
+input::-webkit-search-cancel-button {
+  appearance: none;
+}
+
+input:autofill {
+  box-shadow: inset 0 0 0 100px var(--surface);
+  -webkit-text-fill-color: var(--text);
+}
+
+/* Fields next to each other, as many as fit. */
+.fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(15rem, 100%), 1fr));
+  gap: 1.25rem;
+  align-items: end;
+}
+
+.fields > button {
+  justify-self: start;
+}
+
+.fields > .wide {
+  grid-column: 1 / -1;
+}
+
+/* A field and its button on one line. */
+.inline {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 0.75rem;
+}
+
+.inline > :is(label, input) {
+  flex: 1 1 14rem;
+}
+
+.checks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem 1.25rem;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.checks legend {
+  margin-bottom: 0.6rem;
+  padding: 0;
+  font-weight: 650;
+}
+
+.checks label {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  font-weight: 500;
+  cursor: pointer;
+}

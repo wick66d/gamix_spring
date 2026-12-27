@@ -4,13 +4,24 @@ import { Page } from '../../core/models/common.model';
 import { SellerProfileResponse } from '../../core/models/seller.model';
 import { AdminSellerService } from '../../core/services/admin-seller.service';
 import { LabelPipe } from '../../shared/label.pipe';
+import { LoadingComponent } from '../../shared/loading.component';
 import { PagerComponent } from '../../shared/pager.component';
+import { CreaturePipe } from '../../shared/pixel/creature.pipe';
+import { SpriteComponent } from '../../shared/pixel/sprite.component';
 import { ReasonFormComponent } from '../../shared/reason-form.component';
 import { RequestState } from '../../shared/request-state';
 
 @Component({
   selector: 'app-admin-sellers',
-  imports: [DatePipe, LabelPipe, PagerComponent, ReasonFormComponent],
+  imports: [
+    CreaturePipe,
+    DatePipe,
+    LabelPipe,
+    LoadingComponent,
+    PagerComponent,
+    ReasonFormComponent,
+    SpriteComponent,
+  ],
   templateUrl: './admin-sellers.component.html',
 })
 export class AdminSellersComponent {

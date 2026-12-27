@@ -5,7 +5,12 @@ import { Page } from '../../core/models/common.model';
 import { OrderSellerResponse } from '../../core/models/order.model';
 import { OrderService } from '../../core/services/order.service';
 import { LabelPipe } from '../../shared/label.pipe';
+import { LoadingComponent } from '../../shared/loading.component';
 import { PagerComponent } from '../../shared/pager.component';
+import { HoverAreaDirective } from '../../shared/pixel/hover-area.directive';
+import { SpriteComponent } from '../../shared/pixel/sprite.component';
+import { CATEGORY_SPRITES } from '../../shared/pixel/sprites';
+import { VoxelComponent } from '../../shared/pixel/voxel.component';
 import { RequestState } from '../../shared/request-state';
 import { toOneOf, toPageIndex } from '../../shared/route-inputs';
 import { isOverdue, sellerActions } from '../orders/order-rules';
@@ -25,7 +30,17 @@ type SaleStatus = (typeof SALE_STATUSES)[number];
 
 @Component({
   selector: 'app-sales',
-  imports: [CurrencyPipe, DatePipe, LabelPipe, PagerComponent, RouterLink],
+  imports: [
+    CurrencyPipe,
+    DatePipe,
+    HoverAreaDirective,
+    LabelPipe,
+    LoadingComponent,
+    PagerComponent,
+    RouterLink,
+    SpriteComponent,
+    VoxelComponent,
+  ],
   templateUrl: './sales.component.html',
 })
 export class SalesComponent {
@@ -36,6 +51,7 @@ export class SalesComponent {
   readonly page = input<number, unknown>(0, { transform: toPageIndex });
 
   protected readonly statuses = SALE_STATUSES;
+  protected readonly categorySprites = CATEGORY_SPRITES;
   protected readonly sales = signal<Page<OrderSellerResponse> | null>(null);
   protected readonly loading = new RequestState();
   protected readonly action = new RequestState();

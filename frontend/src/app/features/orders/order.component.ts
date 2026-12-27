@@ -12,16 +12,32 @@ import { DisputeService } from '../../core/services/dispute.service';
 import { OrderService } from '../../core/services/order.service';
 import { RefundService } from '../../core/services/refund.service';
 import { LabelPipe } from '../../shared/label.pipe';
+import { LoadingComponent } from '../../shared/loading.component';
+import { SpriteComponent } from '../../shared/pixel/sprite.component';
+import { CATEGORY_SPRITES } from '../../shared/pixel/sprites';
 import { ReasonFormComponent } from '../../shared/reason-form.component';
 import { RequestState } from '../../shared/request-state';
+import { StatusComponent } from '../../shared/status.component';
 import { CheckoutService } from './checkout.service';
 import { buyerActions, disputeReasons, isOverdue } from './order-rules';
+import { OrderTrackComponent } from './order-track.component';
 
 /** One purchase from payment to refund. What it offers follows from the order's status. */
 @Component({
   selector: 'app-order',
-  imports: [CurrencyPipe, DatePipe, LabelPipe, ReactiveFormsModule, ReasonFormComponent],
+  imports: [
+    CurrencyPipe,
+    DatePipe,
+    LabelPipe,
+    LoadingComponent,
+    OrderTrackComponent,
+    ReactiveFormsModule,
+    ReasonFormComponent,
+    SpriteComponent,
+    StatusComponent,
+  ],
   templateUrl: './order.component.html',
+  styleUrl: './order.component.css',
 })
 export class OrderComponent {
   private readonly orderService = inject(OrderService);
@@ -31,6 +47,8 @@ export class OrderComponent {
   private readonly router = inject(Router);
 
   readonly orderId = input.required<Uuid>();
+
+  protected readonly categorySprites = CATEGORY_SPRITES;
 
   protected readonly order = signal<OrderBuyerResponse | null>(null);
   protected readonly dispute = signal<DisputeResponse | null>(null);

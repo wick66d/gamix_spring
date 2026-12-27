@@ -1,34 +1,42 @@
-<div class="stack page">
-  <div class="row">
-    <h1>My listings</h1>
-    <a class="button primary" routerLink="/seller/listings/new">Create a listing</a>
-  </div>
+<div class="page">
+  <header class="band on-green">
+    <div class="row">
+      <h1>My listings</h1>
+      <a class="button" routerLink="/seller/listings/new">Create a listing</a>
+    </div>
+  </header>
 
   @if (loading.error(); as error) {
     <p role="alert">{{ error }}</p>
   } @else if (listings(); as page) {
     <ul class="stack">
       @for (listing of page.content; track listing.id) {
-        <li class="card">
-          <div class="row">
-            <h2>
-              <a class="cover" [routerLink]="['/seller/listings', listing.id]">{{
-                listing.title
-              }}</a>
-            </h2>
-            <span class="badge">{{ listing.status | label }}</span>
+        <li class="card" appHoverArea>
+          <div class="entry">
+            <app-voxel [name]="categorySprites[listing.categoryType]" [size]="48" />
+            <div>
+              <h2>
+                <a class="cover" [routerLink]="['/seller/listings', listing.id]">{{
+                  listing.title
+                }}</a>
+              </h2>
+              <p class="meta">
+                {{ listing.listingType | label }}, {{ listing.quantityInStock }} in stock
+              </p>
+            </div>
+            <app-status [value]="listing.status" />
+            <strong class="price">{{ listing.price | currency: 'EUR' }}</strong>
           </div>
-          <p class="meta">
-            {{ listing.listingType | label }}, {{ listing.price | currency: 'EUR' }},
-            {{ listing.quantityInStock }} in stock
-          </p>
         </li>
       } @empty {
-        <li>You have no listings yet.</li>
+        <li class="empty">
+          <app-sprite name="chest" [size]="96" />
+          You have no listings yet.
+        </li>
       }
     </ul>
     <app-pager [page]="page" (pageChange)="goToPage($event)" />
   } @else {
-    <p>Loading…</p>
+    <app-loading />
   }
 </div>

@@ -5,13 +5,22 @@ import { Page } from '../../core/models/common.model';
 import { ListingDTO } from '../../core/models/listing.model';
 import { AdminListingService } from '../../core/services/admin-listing.service';
 import { LabelPipe } from '../../shared/label.pipe';
+import { LoadingComponent } from '../../shared/loading.component';
 import { PagerComponent } from '../../shared/pager.component';
 import { ReasonFormComponent } from '../../shared/reason-form.component';
 import { RequestState } from '../../shared/request-state';
+import { StatusComponent } from '../../shared/status.component';
 
 @Component({
   selector: 'app-admin-listings',
-  imports: [CurrencyPipe, LabelPipe, PagerComponent, ReasonFormComponent],
+  imports: [
+    CurrencyPipe,
+    LabelPipe,
+    LoadingComponent,
+    PagerComponent,
+    ReasonFormComponent,
+    StatusComponent,
+  ],
   templateUrl: './admin-listings.component.html',
 })
 export class AdminListingsComponent {

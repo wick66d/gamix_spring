@@ -3,14 +3,24 @@ import { Component, effect, inject, input, signal, untracked } from '@angular/co
 import { Router, RouterLink } from '@angular/router';
 import { PaymentResponse } from '../../core/models/payment.model';
 import { PaymentService } from '../../core/services/payment.service';
-import { LabelPipe } from '../../shared/label.pipe';
+import { LoadingComponent } from '../../shared/loading.component';
+import { HoverAreaDirective } from '../../shared/pixel/hover-area.directive';
+import { VoxelComponent } from '../../shared/pixel/voxel.component';
 import { RequestState } from '../../shared/request-state';
+import { StatusComponent } from '../../shared/status.component';
 import { CheckoutService } from './checkout.service';
 
 /** Stands in for the page of a real payment provider, where the buyer would enter their card. */
 @Component({
   selector: 'app-mock-checkout',
-  imports: [CurrencyPipe, LabelPipe, RouterLink],
+  imports: [
+    CurrencyPipe,
+    HoverAreaDirective,
+    LoadingComponent,
+    RouterLink,
+    StatusComponent,
+    VoxelComponent,
+  ],
   templateUrl: './mock-checkout.component.html',
 })
 export class MockCheckoutComponent {

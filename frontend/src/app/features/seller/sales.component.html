@@ -1,15 +1,17 @@
-<div class="stack page">
-  <h1>Sales</h1>
-  <nav class="tabs" aria-label="Status">
-    @for (option of statuses; track option) {
-      <a
-        routerLink="/seller/sales"
-        [queryParams]="{ status: option }"
-        [attr.aria-current]="option === status() ? 'page' : null"
-        >{{ option | label }}</a
-      >
-    }
-  </nav>
+<div class="page">
+  <header class="band on-green">
+    <h1>Sales</h1>
+    <nav class="tabs" aria-label="Status">
+      @for (option of statuses; track option) {
+        <a
+          routerLink="/seller/sales"
+          [queryParams]="{ status: option }"
+          [attr.aria-current]="option === status() ? 'page' : null"
+          >{{ option | label }}</a
+        >
+      }
+    </nav>
+  </header>
 
   @if (action.error(); as error) {
     <p role="alert">{{ error }}</p>
@@ -19,8 +21,11 @@
   } @else if (sales(); as page) {
     <ul class="stack">
       @for (sale of page.content; track sale.id) {
-        <li class="card">
-          <h2>{{ sale.orderItem.listingTitle }}</h2>
+        <li class="card" appHoverArea>
+          <div class="with-picture">
+            <app-voxel [name]="categorySprites[sale.orderItem.categoryType]" [size]="48" />
+            <h2>{{ sale.orderItem.listingTitle }}</h2>
+          </div>
           <p>
             {{ sale.orderItem.quantity }} ×
             {{ sale.orderItem.unitPrice | currency: sale.currency }}, you earn
@@ -71,11 +76,14 @@
           </div>
         </li>
       } @empty {
-        <li>No sales with this status.</li>
+        <li class="empty">
+          <app-sprite name="chest" [size]="96" />
+          No sales with this status.
+        </li>
       }
     </ul>
     <app-pager [page]="page" (pageChange)="goToPage($event)" />
   } @else {
-    <p>Loading…</p>
+    <app-loading />
   }
 </div>

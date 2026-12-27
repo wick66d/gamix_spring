@@ -1,30 +1,37 @@
-<div class="stack narrow">
-  <h1>Mock checkout</h1>
+<div class="page">
+  <header class="band on-green">
+    <h1>Mock checkout</h1>
+  </header>
 
   @if (loading.error(); as error) {
     <p role="alert">{{ error }}</p>
   } @else if (payment(); as payment) {
-    <section class="card">
-      <div class="row">
-        <strong class="price">{{ payment.amount | currency: payment.currency }}</strong>
-        <span class="badge">{{ payment.status | label }}</span>
-      </div>
-      @if (payment.status === 'PROCESSING') {
-        <div class="actions">
-          <button class="primary" type="button" [disabled]="action.busy()" (click)="finish(true)">
-            Pay
-          </button>
-          <button type="button" [disabled]="action.busy()" (click)="finish(false)">
-            Decline the card
-          </button>
+    <div class="stack narrow">
+      <section class="card" appHoverArea>
+        <div class="row">
+          <div class="with-picture">
+            <app-voxel name="coin" [size]="64" spin="once" />
+            <strong class="price">{{ payment.amount | currency: payment.currency }}</strong>
+          </div>
+          <app-status [value]="payment.status" />
         </div>
-      }
-      @if (action.error(); as error) {
-        <p role="alert">{{ error }}</p>
-      }
-    </section>
-    <p><a [routerLink]="['/orders', payment.orderId]">Back to the order</a></p>
+        @if (payment.status === 'PROCESSING') {
+          <div class="actions">
+            <button class="primary" type="button" [disabled]="action.busy()" (click)="finish(true)">
+              Pay
+            </button>
+            <button type="button" [disabled]="action.busy()" (click)="finish(false)">
+              Decline the card
+            </button>
+          </div>
+        }
+        @if (action.error(); as error) {
+          <p role="alert">{{ error }}</p>
+        }
+      </section>
+      <p><a [routerLink]="['/orders', payment.orderId]">Back to the order</a></p>
+    </div>
   } @else {
-    <p>Loading…</p>
+    <app-loading />
   }
 </div>

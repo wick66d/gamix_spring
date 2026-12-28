@@ -24,7 +24,8 @@ export function buyerActions({ orderStatus, orderItem }: OrderBuyerResponse): Bu
     revealCodes:
       orderItem.listingType === 'AUTODELIVERY' && (delivered || orderStatus === 'COMPLETED'),
     confirmDelivery: delivered,
-    dispute: delivered || orderStatus === 'CONFIRMED' || orderStatus === 'IN_FULFILLMENT',
+    // not for CONFIRMED: when the seller doesn't start in time, the order is refunded by itself
+    dispute: delivered || orderStatus === 'IN_FULFILLMENT',
   };
 }
 
@@ -53,15 +54,25 @@ export function isOverdue(order: AnyOrder, now = new Date()): boolean {
   );
 }
 
-/** LATE_DELIVERY only counts while an order is overdue, and only auto-delivery orders have codes. */
+/**
+ * The same table as in DisputeReason.java. While the seller still has time to deliver, only OTHER is left: the buyer has
+ * to explain what is wrong.
+ */
 export function disputeReasons(order: OrderBuyerResponse, now = new Date()): DisputeReason[] {
+  const delivered = order.orderStatus === 'DELIVERED';
+  const overdue = isOverdue(order, now);
   return DISPUTE_REASONS.filter((reason) => {
     switch (reason) {
       case 'LATE_DELIVERY':
-        return isOverdue(order, now);
+        return overdue;
+      case 'NOT_RECEIVED':
+        return delivered || overdue;
+      case 'NOT_AS_DESCRIBED':
+      case 'ACCOUNT_RECOVERED':
+        return delivered;
       case 'CODE_NOT_WORKING':
-        return order.orderItem.listingType === 'AUTODELIVERY';
-      default:
+        return delivered && order.orderItem.listingType === 'AUTODELIVERY';
+      case 'OTHER':
         return true;
     }
   });

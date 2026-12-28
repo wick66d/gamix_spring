@@ -310,6 +310,8 @@ p[role='status'] {
 .pixel {
   font-family: var(--font-pixel);
   font-size: 0.875rem;
+  /* It has no bold letters. The browser would smear the normal ones. */
+  font-weight: 400;
   letter-spacing: -0.02em;
 }
 

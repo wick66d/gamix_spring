@@ -24,7 +24,12 @@
         <li class="card" appHoverArea>
           <div class="with-picture">
             <app-voxel [name]="categorySprites[sale.orderItem.categoryType]" [size]="48" />
-            <h2>{{ sale.orderItem.listingTitle }}</h2>
+            <div>
+              <h2>{{ sale.orderItem.listingTitle }}</h2>
+              <p class="meta">
+                Order <span class="pixel">{{ sale.id }}</span>
+              </p>
+            </div>
           </div>
           <p>
             {{ sale.orderItem.quantity }} ×

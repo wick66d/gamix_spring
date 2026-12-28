@@ -17,7 +17,10 @@
                   order.orderItem.listingTitle
                 }}</a>
               </h2>
-              <p class="meta">{{ order.createdAt | date: 'medium' }}</p>
+              <p class="meta">
+                {{ order.createdAt | date: 'medium' }}, order
+                <span class="pixel">{{ order.id }}</span>
+              </p>
             </div>
             <app-status [value]="order.orderStatus" />
             <strong class="price">{{ order.totalAmount | currency: order.currency }}</strong>

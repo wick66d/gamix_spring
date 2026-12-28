@@ -25,6 +25,7 @@
         >Digital</a
       >
       @if (auth.isLoggedIn()) {
+        <app-account-badge class="in-menu" />
         <a routerLink="/orders" routerLinkActive ariaCurrentWhenActive="page">My purchases</a>
         <a routerLink="/seller" routerLinkActive ariaCurrentWhenActive="page">Selling</a>
         @if (auth.isAdmin()) {
@@ -43,10 +44,9 @@
       >
         <app-sprite [name]="theme.theme() === 'dark' ? 'sun' : 'moon'" [size]="24" />
       </button>
-      @if (auth.user(); as user) {
-        <button type="button" [title]="'Logged in as ' + user.username" (click)="auth.logout()">
-          Log out
-        </button>
+      @if (auth.isLoggedIn()) {
+        <app-account-badge class="in-bar" />
+        <button type="button" (click)="auth.logout()">Log out</button>
       } @else {
         <button type="button" (click)="login()">Log in</button>
       }

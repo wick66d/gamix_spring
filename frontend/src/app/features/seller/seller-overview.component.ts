@@ -1,11 +1,7 @@
 import { CurrencyPipe, DatePipe } from '@angular/common';
 import { Component, inject, signal } from '@angular/core';
 import { IdempotencyKeys } from '../../core/http/idempotency-keys';
-import { nullIfNotFound } from '../../core/http/null-if-not-found';
-import { SellerBalanceResponse } from '../../core/models/balance.model';
 import { PayoutResponse } from '../../core/models/payout.model';
-import { SellerProfileResponse } from '../../core/models/seller.model';
-import { BalanceService } from '../../core/services/balance.service';
 import { PayoutService } from '../../core/services/payout.service';
 import { SellerProfileService } from '../../core/services/seller-profile.service';
 import { LoadingComponent } from '../../shared/loading.component';
@@ -14,6 +10,7 @@ import { SpriteComponent } from '../../shared/pixel/sprite.component';
 import { VoxelComponent } from '../../shared/pixel/voxel.component';
 import { ReasonFormComponent } from '../../shared/reason-form.component';
 import { RequestState } from '../../shared/request-state';
+import { SellerAccountService } from '../../shared/seller-account.service';
 import { StatusComponent } from '../../shared/status.component';
 
 const PAYOUT = 'payout';
@@ -35,34 +32,27 @@ const PAYOUT = 'payout';
 })
 export class SellerOverviewComponent {
   private readonly profiles = inject(SellerProfileService);
-  private readonly balances = inject(BalanceService);
   private readonly payouts = inject(PayoutService);
   private readonly keys = inject(IdempotencyKeys);
 
-  /** undefined while loading, null when the user never started selling. */
-  protected readonly profile = signal<SellerProfileResponse | null | undefined>(undefined);
-  protected readonly balance = signal<SellerBalanceResponse | null>(null);
+  protected readonly account = inject(SellerAccountService);
   protected readonly payout = signal<PayoutResponse | null>(null);
-  protected readonly loading = new RequestState();
-  protected readonly loadingBalance = new RequestState();
   protected readonly action = new RequestState();
 
   constructor() {
-    this.loading.load(this.profiles.getMyProfile().pipe(nullIfNotFound()), (profile) => {
-      this.profile.set(profile);
-      // nobody has a balance before they were verified for the first time
-      if (profile?.verifiedAt) {
-        this.loadBalance();
-      }
-    });
+    this.account.reload();
   }
 
   protected createProfile(): void {
-    this.action.submit(this.profiles.createProfile(), (profile) => this.profile.set(profile));
+    this.action.submit(this.profiles.createProfile(), (profile) =>
+      this.account.setProfile(profile),
+    );
   }
 
   protected submitForReview(): void {
-    this.action.submit(this.profiles.submitForReview(), (profile) => this.profile.set(profile));
+    this.action.submit(this.profiles.submitForReview(), (profile) =>
+      this.account.setProfile(profile),
+    );
   }
 
   protected startPayout(event: Event, amount: number): void {
@@ -90,10 +80,6 @@ export class SellerOverviewComponent {
 
   private showPayout(payout: PayoutResponse): void {
     this.payout.set(payout);
-    this.loadBalance();
-  }
-
-  private loadBalance(): void {
-    this.loadingBalance.load(this.balances.getBalance(), (balance) => this.balance.set(balance));
+    this.account.refresh();
   }
 }

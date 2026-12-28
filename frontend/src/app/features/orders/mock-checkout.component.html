@@ -11,10 +11,15 @@
         <div class="row">
           <div class="with-picture">
             <app-voxel name="coin" [size]="64" spin="once" />
-            <strong class="price">{{ payment.amount | currency: payment.currency }}</strong>
+            <h2>{{ order()?.orderItem?.listingTitle ?? 'Your order' }}</h2>
           </div>
           <app-status [value]="payment.status" />
         </div>
+        @if (order(); as order) {
+          <app-price-breakdown [order]="order" />
+        } @else {
+          <strong class="price">{{ payment.amount | currency: payment.currency }}</strong>
+        }
         @if (payment.status === 'PROCESSING') {
           <div class="actions">
             <button class="primary" type="button" [disabled]="action.busy()" (click)="finish(true)">

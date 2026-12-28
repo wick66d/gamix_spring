@@ -33,6 +33,13 @@
         @if (dispute.resolutionNote) {
           <p class="typed">Decision: {{ dispute.resolutionNote }}</p>
         }
+        @if (dispute.status === 'RESOLVED_SELLER') {
+          <p>
+            If you had already delivered, you were paid. If not, the order went on with a new
+            deadline. You find it under
+            <a routerLink="/seller/sales" [queryParams]="{ status: 'IN_FULFILLMENT' }">Sales</a>.
+          </p>
+        }
         @if (dispute.status === 'OPEN') {
           <p>
             Answer before {{ dispute.sellerResponseDeadline | date: 'medium' }}. Without an answer

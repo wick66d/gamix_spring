@@ -42,7 +42,10 @@ Keep `package-lock.json` in Git: npm 11.5 crashes when it has to work out the de
 - **Money:** `IdempotencyKeys` keeps one key per payment, payout and refund until it is finished. A double click or
   a reload then repeats the first request and doesn't move the money twice.
 - **What a user can do with an order** is decided in `features/orders/order-rules.ts`. It follows the state checks in
-  `Order.java`, so change both together.
+  `Order.java` and the table in `DisputeReason.java`, so change both together.
+- **A seller's balance** lives in `shared/seller-account.service.ts`. The header, the selling page and the button to pay
+  with it all read it from there. Call `refresh()` after everything that moves the user's own money.
+- **Finding an order:** every order shows its ID. An admin opens it with `/admin/orders?id=...`.
 
 ## Design
 

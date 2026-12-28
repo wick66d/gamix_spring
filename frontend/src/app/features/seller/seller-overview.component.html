@@ -3,9 +3,9 @@
     <h1>Selling</h1>
   </header>
 
-  @if (loading.error(); as error) {
+  @if (account.loadingProfile.error(); as error) {
     <p role="alert">{{ error }}</p>
-  } @else if (profile(); as profile) {
+  } @else if (account.profile(); as profile) {
     <section class="card">
       <div class="row">
         <h2>Your seller profile</h2>
@@ -49,10 +49,10 @@
       }
     </section>
 
-    @if (loadingBalance.error(); as error) {
+    @if (account.loadingBalance.error(); as error) {
       <p role="alert">{{ error }}</p>
     }
-    @if (balance(); as balance) {
+    @if (account.balance(); as balance) {
       <section class="stack">
         <h2>Balance</h2>
         <dl class="numbers">
@@ -123,7 +123,7 @@
         }
       </section>
     }
-  } @else if (profile() === null) {
+  } @else if (account.profile() === null) {
     <section class="empty">
       <app-sprite name="player" [size]="96" />
       <p>You don't have a seller profile yet.</p>

@@ -1,4 +1,4 @@
-import { DatePipe } from '@angular/common';
+import { CurrencyPipe, DatePipe } from '@angular/common';
 import { Component, effect, inject, input, signal, untracked } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import { Page } from '../../core/models/common.model';
@@ -21,6 +21,7 @@ const STATUSES = ['SELLER_CONTESTED', 'OPEN', 'RESOLVED_BUYER', 'RESOLVED_SELLER
 @Component({
   selector: 'app-admin-disputes',
   imports: [
+    CurrencyPipe,
     DatePipe,
     LabelPipe,
     LoadingComponent,
@@ -58,6 +59,12 @@ export class AdminDisputesComponent {
         this.reload();
       });
     });
+  }
+
+  /** The order of this dispute, once it was opened. An admin has to see it before they can decide. */
+  protected orderOf(dispute: DisputeResponse): OrderAdminResponse | null {
+    const order = this.order();
+    return order?.id === dispute.orderId ? order : null;
   }
 
   protected showOrder(dispute: DisputeResponse): void {

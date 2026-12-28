@@ -73,6 +73,14 @@ describe('orderTrack', () => {
     );
   });
 
+  it('continues when the seller wins a dispute before delivering', () => {
+    const disputed = { ...paid, disputedAt: '2026-01-01T11:00:00Z' };
+
+    expect(asText(order('IN_FULFILLMENT', disputed))).toBe(
+      'Ordered Paid Disputed [Continued] Delivered Completed',
+    );
+  });
+
   it('refunds an order that the seller never started', () => {
     expect(asText(order('REFUND_PENDING', paid))).toBe('Ordered [Paid] Refunded');
   });

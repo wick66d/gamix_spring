@@ -1,0 +1,36 @@
+<div class="page">
+  <header class="band on-green">
+    <h1>Orders</h1>
+  </header>
+
+  <form class="inline narrow" (submit)="find($event, field.value)">
+    <label>
+      Order ID
+      <input
+        #field
+        type="text"
+        required
+        autocomplete="off"
+        spellcheck="false"
+        placeholder="616340bf-5944-4321-9b66-da99e4fa4748"
+        pattern="\s*[0-9a-fA-F]{8}(-[0-9a-fA-F]{4}){3}-[0-9a-fA-F]{12}\s*"
+        title="An order ID has 32 letters and digits in five groups, with dashes in between."
+        [value]="id() ?? ''"
+      />
+    </label>
+    <button class="primary" type="submit" [disabled]="loading.busy()">Find</button>
+  </form>
+
+  @if (loading.error(); as error) {
+    <p role="alert">{{ error }}</p>
+  } @else if (order(); as order) {
+    <app-order-summary [order]="order" />
+  } @else if (loading.busy()) {
+    <app-loading />
+  } @else {
+    <p>
+      Buyers see the ID at the top of their order, sellers under Sales. You can also open an order
+      from a dispute or a refund.
+    </p>
+  }
+</div>

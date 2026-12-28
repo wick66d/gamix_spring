@@ -25,7 +25,7 @@ export class AdminDisputeService {
     );
   }
 
-  /** Completes the order and pays the seller. */
+  /** Pays the seller when the order was delivered. Otherwise the order continues with a new deadline. */
   resolveForSeller(disputeId: Uuid, request: ResolveDisputeRequest): Observable<DisputeResponse> {
     return this.http.post<DisputeResponse>(
       `${this.baseUrl}/${disputeId}/resolve-for-seller`,

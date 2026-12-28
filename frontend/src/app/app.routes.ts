@@ -98,6 +98,11 @@ export const routes: Routes = [
           import('./features/admin/admin-disputes.component').then((m) => m.AdminDisputesComponent),
       },
       {
+        path: 'orders',
+        loadComponent: () =>
+          import('./features/admin/admin-orders.component').then((m) => m.AdminOrdersComponent),
+      },
+      {
         path: 'refunds',
         loadComponent: () =>
           import('./features/admin/admin-refunds.component').then((m) => m.AdminRefundsComponent),

@@ -7,6 +7,7 @@ import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
   template: `
     <nav class="sections on-green" aria-label="Admin">
       <a routerLink="/admin/disputes" routerLinkActive ariaCurrentWhenActive="page">Disputes</a>
+      <a routerLink="/admin/orders" routerLinkActive ariaCurrentWhenActive="page">Orders</a>
       <a routerLink="/admin/refunds" routerLinkActive ariaCurrentWhenActive="page">Refunds</a>
       <a routerLink="/admin/listings" routerLinkActive ariaCurrentWhenActive="page">Listings</a>
       <a routerLink="/admin/sellers" routerLinkActive ariaCurrentWhenActive="page">Sellers</a>

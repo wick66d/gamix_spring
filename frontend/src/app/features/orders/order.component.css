@@ -21,18 +21,12 @@ app-order-track {
   font-weight: 700;
 }
 
-.total {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  padding-top: 1rem;
-  border-top: 2px dashed var(--line);
-  font-weight: 650;
-}
-
-.total .price {
-  color: var(--accent);
-  font-size: 2rem;
+/* White text this small needs a darker green behind it. */
+app-order-id {
+  padding: 0.35rem 0.4rem 0.35rem 0.9rem;
+  border-radius: var(--corner);
+  corner-shape: notch;
+  background: var(--green-deep);
 }
 
 /* Nothing left to do or to read, like in a cancelled order: the summary takes the place. */

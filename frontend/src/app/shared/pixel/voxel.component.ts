@@ -37,6 +37,8 @@ const ROOM = 1.5;
       position: relative;
       display: inline-block;
       flex: none;
+      /* Without this a card stretches it to its own width, and the canvas inside with it. */
+      width: fit-content;
     }
 
     app-sprite {

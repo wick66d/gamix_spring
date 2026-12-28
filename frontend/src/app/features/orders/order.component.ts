@@ -13,14 +13,17 @@ import { OrderService } from '../../core/services/order.service';
 import { RefundService } from '../../core/services/refund.service';
 import { LabelPipe } from '../../shared/label.pipe';
 import { LoadingComponent } from '../../shared/loading.component';
+import { OrderIdComponent } from '../../shared/order-id.component';
 import { SpriteComponent } from '../../shared/pixel/sprite.component';
 import { CATEGORY_SPRITES } from '../../shared/pixel/sprites';
 import { ReasonFormComponent } from '../../shared/reason-form.component';
 import { RequestState } from '../../shared/request-state';
+import { SellerAccountService } from '../../shared/seller-account.service';
 import { StatusComponent } from '../../shared/status.component';
 import { CheckoutService } from './checkout.service';
 import { buyerActions, disputeReasons, isOverdue } from './order-rules';
 import { OrderTrackComponent } from './order-track.component';
+import { PriceBreakdownComponent } from './price-breakdown.component';
 
 /** One purchase from payment to refund. What it offers follows from the order's status. */
 @Component({
@@ -30,7 +33,9 @@ import { OrderTrackComponent } from './order-track.component';
     DatePipe,
     LabelPipe,
     LoadingComponent,
+    OrderIdComponent,
     OrderTrackComponent,
+    PriceBreakdownComponent,
     ReactiveFormsModule,
     ReasonFormComponent,
     SpriteComponent,
@@ -48,6 +53,7 @@ export class OrderComponent {
 
   readonly orderId = input.required<Uuid>();
 
+  protected readonly account = inject(SellerAccountService);
   protected readonly categorySprites = CATEGORY_SPRITES;
 
   protected readonly order = signal<OrderBuyerResponse | null>(null);
@@ -67,6 +73,12 @@ export class OrderComponent {
     const order = this.order();
     return order ? disputeReasons(order) : [];
   });
+  /** Without the service fee, which the backend doesn't charge for a payment with the balance. */
+  protected readonly balanceCoversOrder = computed(() => {
+    const order = this.order();
+    const balance = this.account.balance();
+    return order !== null && balance !== null && balance.available >= order.lineTotal;
+  });
 
   protected readonly loading = new RequestState();
   protected readonly loadingDispute = new RequestState();
@@ -74,7 +86,8 @@ export class OrderComponent {
   protected readonly action = new RequestState();
 
   protected readonly disputeForm = inject(NonNullableFormBuilder).group({
-    reason: ['NOT_RECEIVED' as DisputeReason, Validators.required],
+    // reload() picks the first reason that fits the order
+    reason: ['' as DisputeReason, Validators.required],
     evidence: ['', [Validators.required, Validators.pattern(/\S/), Validators.maxLength(2000)]],
   });
 
@@ -92,6 +105,10 @@ export class OrderComponent {
   protected reload(): void {
     this.loading.load(this.orderService.getBuyerOrder(this.orderId()), (order) => {
       this.order.set(order);
+      const { reason } = this.disputeForm.controls;
+      if (!this.reasons().includes(reason.value)) {
+        reason.setValue(this.reasons()[0]);
+      }
       this.loadDispute(order);
       this.loadRefunds(order);
     });
@@ -105,7 +122,10 @@ export class OrderComponent {
   }
 
   protected payWithBalance(): void {
-    this.submit(this.checkout.payWithBalance(this.orderId()));
+    this.action.submit(this.checkout.payWithBalance(this.orderId()), () => {
+      this.reload();
+      this.account.refresh();
+    });
   }
 
   protected cancel(): void {

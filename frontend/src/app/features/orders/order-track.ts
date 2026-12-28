@@ -40,7 +40,8 @@ export function orderTrack(order: OrderBuyerResponse): OrderTrack {
       next.push(...(isTrade ? ['Started'] : []), 'Delivered', 'Completed');
       break;
     case 'IN_FULFILLMENT':
-      happened.push(ahead('Started'));
+      // a seller who wins a dispute before delivering goes back to work
+      happened.push(ahead(order.disputedAt ? 'Continued' : 'Started'));
       next.push('Delivered', 'Completed');
       break;
     case 'DELIVERED':

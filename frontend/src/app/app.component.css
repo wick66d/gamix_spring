@@ -129,11 +129,12 @@ nav:has(a:hover) a:not(:hover)::before {
   white-space: nowrap;
 }
 
-.menu-button {
+.menu-button,
+.in-menu {
   display: none;
 }
 
-@media (max-width: 60rem) {
+@media (max-width: 78rem) {
   .menu-button {
     display: inline-flex;
   }
@@ -160,6 +161,20 @@ nav:has(a:hover) a:not(:hover)::before {
 
   nav a::before {
     left: 0;
+  }
+}
+
+/* On a phone the name moves into the menu. */
+@media (max-width: 42rem) {
+  .in-bar {
+    display: none;
+  }
+
+  .in-menu {
+    display: flex;
+    order: -1;
+    justify-self: start;
+    margin: 0.5rem 0;
   }
 }
 

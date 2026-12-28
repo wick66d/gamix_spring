@@ -23,8 +23,10 @@
       <article class="card">
         <h2>{{ dispute.reason | label }}</h2>
         <p class="meta">
-          Order <span class="pixel">{{ dispute.orderId }}</span>, opened
-          {{ dispute.createdAt | date: 'medium' }}
+          Order
+          <a class="pixel" routerLink="/admin/orders" [queryParams]="{ id: dispute.orderId }">{{
+            dispute.orderId
+          }}</a>, opened {{ dispute.createdAt | date: 'medium' }}
         </p>
         <p class="typed">Buyer: {{ dispute.buyerEvidence }}</p>
         <p class="typed">Seller: {{ dispute.sellerResponse ?? 'no answer' }}</p>
@@ -32,33 +34,64 @@
           <p class="typed">Decision: {{ dispute.resolutionNote }}</p>
         }
 
-        @if (order(); as shown) {
-          @if (shown.id === dispute.orderId) {
-            <app-order-summary [order]="shown" />
-          }
+        @if (dispute.status === 'OPEN') {
+          <p>
+            Nothing to decide yet. The seller has until
+            {{ dispute.sellerResponseDeadline | date: 'medium' }} to answer. If they disagree, the
+            dispute comes to you. If they stay silent, the buyer is refunded automatically.
+          </p>
         }
-        <div class="actions">
-          <button type="button" [disabled]="loadingOrder.busy()" (click)="showOrder(dispute)">
-            Show the order
-          </button>
-        </div>
 
-        @if (dispute.status === 'SELLER_CONTESTED') {
-          <div class="fields">
-            <app-reason-form
-              label="Why the buyer is right"
-              action="Refund the buyer"
-              [maxLength]="1000"
-              [disabled]="action.busy()"
-              (confirmed)="resolveForBuyer(dispute, $event)"
-            />
-            <app-reason-form
-              label="Why the seller is right"
-              action="Pay the seller"
-              [maxLength]="1000"
-              [disabled]="action.busy()"
-              (confirmed)="resolveForSeller(dispute, $event)"
-            />
+        @if (orderOf(dispute); as order) {
+          <app-order-summary [order]="order" />
+          @if (dispute.status === 'SELLER_CONTESTED') {
+            <div class="fields decision">
+              <div class="stack">
+                <p>The buyer gets {{ order.totalAmount | currency: order.currency }} back.</p>
+                <app-reason-form
+                  label="Why the buyer is right"
+                  action="Refund the buyer"
+                  [maxLength]="1000"
+                  [disabled]="action.busy()"
+                  (confirmed)="resolveForBuyer(dispute, $event)"
+                />
+              </div>
+              <div class="stack">
+                @if (order.deliveredAt) {
+                  <p>
+                    The order was delivered. It completes, and the seller gets
+                    {{ order.sellerNet | currency: order.currency }}.
+                  </p>
+                } @else {
+                  <p>
+                    Nothing was delivered yet. The seller gets a new deadline, and no money before
+                    they deliver.
+                  </p>
+                }
+                <app-reason-form
+                  label="Why the seller is right"
+                  [action]="order.deliveredAt ? 'Pay the seller' : 'Let the seller deliver'"
+                  [maxLength]="1000"
+                  [disabled]="action.busy()"
+                  (confirmed)="resolveForSeller(dispute, $event)"
+                />
+              </div>
+            </div>
+          }
+        } @else {
+          <div class="actions">
+            <button
+              type="button"
+              [class.primary]="dispute.status === 'SELLER_CONTESTED'"
+              [disabled]="loadingOrder.busy()"
+              (click)="showOrder(dispute)"
+            >
+              {{
+                dispute.status === 'SELLER_CONTESTED'
+                  ? 'Look at the order and decide'
+                  : 'Show the order'
+              }}
+            </button>
           </div>
         }
       </article>

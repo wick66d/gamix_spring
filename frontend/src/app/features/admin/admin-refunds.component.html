@@ -30,7 +30,10 @@
             </div>
             <p>{{ refund.failureReason }}</p>
             <p class="meta">
-              Order <span class="pixel">{{ refund.orderId }}</span>, tried
+              Order
+              <a class="pixel" routerLink="/admin/orders" [queryParams]="{ id: refund.orderId }">{{
+                refund.orderId
+              }}</a>, tried
               {{ refund.createdAt | date: 'medium' }}
             </p>
           </li>

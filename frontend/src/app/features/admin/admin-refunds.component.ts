@@ -1,5 +1,6 @@
 import { CurrencyPipe, DatePipe } from '@angular/common';
 import { Component, inject, signal } from '@angular/core';
+import { RouterLink } from '@angular/router';
 import { IdempotencyKeys } from '../../core/http/idempotency-keys';
 import { Page, Uuid } from '../../core/models/common.model';
 import { OrderAdminResponse } from '../../core/models/order.model';
@@ -24,6 +25,7 @@ import { OrderSummaryComponent } from './order-summary.component';
     OrderSummaryComponent,
     PagerComponent,
     ReasonFormComponent,
+    RouterLink,
   ],
   templateUrl: './admin-refunds.component.html',
 })

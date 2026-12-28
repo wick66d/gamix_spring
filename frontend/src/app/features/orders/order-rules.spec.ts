@@ -1,3 +1,4 @@
+import { DisputeReason } from '../../core/models/dispute.model';
 import { ListingType } from '../../core/models/listing.model';
 import {
   OrderBuyerResponse,
@@ -33,7 +34,7 @@ describe('buyerActions', () => {
   const table: Record<OrderStatus, (keyof BuyerActions)[]> = {
     PENDING_PAYMENT: ['pay', 'cancel'],
     PROCESSING_PAYMENT: ['continuePayment'],
-    CONFIRMED: ['dispute'],
+    CONFIRMED: [],
     IN_FULFILLMENT: ['dispute'],
     DELIVERED: ['confirmDelivery', 'dispute'],
     COMPLETED: [],
@@ -82,19 +83,32 @@ describe('late orders', () => {
     expect(isOverdue(purchase('DELIVERED', 'INGAMEMANUALTRADE', BEFORE), NOW)).toBe(false);
     expect(isOverdue(purchase('IN_FULFILLMENT'), NOW)).toBe(false);
   });
+});
 
-  it('offers late delivery as a dispute reason only for an overdue order', () => {
-    const onTime = purchase('IN_FULFILLMENT', 'INGAMEMANUALTRADE', AFTER);
-    const late = purchase('IN_FULFILLMENT', 'INGAMEMANUALTRADE', BEFORE);
-
-    expect(disputeReasons(onTime, NOW)).not.toContain('LATE_DELIVERY');
-    expect(disputeReasons(late, NOW)).toContain('LATE_DELIVERY');
-  });
-
-  it('offers a broken code as a reason only when there are codes', () => {
-    expect(disputeReasons(purchase('DELIVERED', 'AUTODELIVERY'), NOW)).toContain(
-      'CODE_NOT_WORKING',
-    );
-    expect(disputeReasons(purchase('DELIVERED'), NOW)).not.toContain('CODE_NOT_WORKING');
+describe('disputeReasons', () => {
+  // the same table as DisputeReasonTest.java
+  it.each<[string, OrderBuyerResponse, DisputeReason[]]>([
+    [
+      'the seller still has time',
+      purchase('IN_FULFILLMENT', 'INGAMEMANUALTRADE', AFTER),
+      ['OTHER'],
+    ],
+    [
+      'the seller is late',
+      purchase('IN_FULFILLMENT', 'INGAMEMANUALTRADE', BEFORE),
+      ['LATE_DELIVERY', 'NOT_RECEIVED', 'OTHER'],
+    ],
+    [
+      'the seller says it was delivered',
+      purchase('DELIVERED'),
+      ['NOT_RECEIVED', 'NOT_AS_DESCRIBED', 'ACCOUNT_RECOVERED', 'OTHER'],
+    ],
+    [
+      'codes were delivered',
+      purchase('DELIVERED', 'AUTODELIVERY'),
+      ['NOT_RECEIVED', 'NOT_AS_DESCRIBED', 'CODE_NOT_WORKING', 'ACCOUNT_RECOVERED', 'OTHER'],
+    ],
+  ])('when %s', (_, order, expected) => {
+    expect(disputeReasons(order, NOW)).toEqual(expected);
   });
 });

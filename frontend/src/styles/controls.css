@@ -195,6 +195,10 @@ input:autofill {
   justify-self: start;
 }
 
+.fields.decision {
+  align-items: start;
+}
+
 .fields > .wide {
   grid-column: 1 / -1;
 }

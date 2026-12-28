@@ -10,6 +10,7 @@
         <button class="small" type="button" [disabled]="loading.busy()" (click)="reload()">
           Refresh
         </button>
+        <app-order-id [id]="order.id" />
       </div>
       <app-order-track [order]="order" />
     </header>
@@ -52,9 +53,15 @@
                 >
                   Pay by card
                 </button>
-                <button type="button" [disabled]="action.busy()" (click)="payWithBalance()">
-                  Pay with my seller balance
-                </button>
+                @if (account.canPay()) {
+                  <button
+                    type="button"
+                    [disabled]="action.busy() || !balanceCoversOrder()"
+                    (click)="payWithBalance()"
+                  >
+                    Pay with my balance
+                  </button>
+                }
               }
               @if (can.continuePayment) {
                 <button
@@ -92,6 +99,23 @@
                 </button>
               }
             </div>
+
+            @if (can.pay && account.canPay()) {
+              @let available = account.balance()!.available | currency: order.currency;
+              @if (balanceCoversOrder()) {
+                <p class="meta">
+                  Your seller balance is {{ available }}.
+                  @if (order.buyerFee > 0) {
+                    Paying with it has no service fee.
+                  }
+                </p>
+              } @else {
+                <p class="meta">
+                  Your seller balance of {{ available }} doesn't cover this order. You can pay the
+                  full price by card.
+                </p>
+              }
+            }
 
             @if (action.error(); as error) {
               <p role="alert">{{ error }}</p>
@@ -192,6 +216,17 @@
           <details class="card">
             <summary>Something is wrong with this order</summary>
             <form class="stack" [formGroup]="disputeForm" (ngSubmit)="openDispute()">
+              @if (order.orderStatus === 'IN_FULFILLMENT' && !overdue()) {
+                <p>
+                  The seller still has time to deliver, until
+                  {{ order.deliverBy | date: 'medium' }}. Only open a dispute now if something else
+                  is wrong, for example if they told you that they can't deliver.
+                </p>
+              }
+              <p>
+                The seller then gets a deadline to answer. If they don't answer in time, you are
+                refunded automatically. If they disagree, an admin decides.
+              </p>
               <label>
                 Reason
                 <select formControlName="reason">
@@ -233,19 +268,8 @@
             <dt>Paid</dt>
             <dd>{{ order.paidAt | date: 'medium' }} ({{ order.paymentMethod | label }})</dd>
           }
-          <dt>Price</dt>
-          <dd>
-            {{ order.orderItem.quantity }} ×
-            {{ order.orderItem.unitPrice | currency: order.currency }}
-          </dd>
-          @if (order.buyerFee > 0) {
-            <dt>Service fee</dt>
-            <dd>{{ order.buyerFee | currency: order.currency }}</dd>
-          }
         </dl>
-        <p class="total">
-          Total <strong class="price">{{ order.totalAmount | currency: order.currency }}</strong>
-        </p>
+        <app-price-breakdown [order]="order" />
       </aside>
     </div>
   } @else if (!loading.error()) {

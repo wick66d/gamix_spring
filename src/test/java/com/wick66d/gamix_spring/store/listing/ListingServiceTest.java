@@ -13,6 +13,7 @@ import com.wick66d.gamix_spring.store.category.entities.Category;
 import com.wick66d.gamix_spring.store.events.ListingPublishedEvent;
 import com.wick66d.gamix_spring.store.events.ListingUnpublishedEvent;
 import com.wick66d.gamix_spring.store.events.ListingUpdatedEvent;
+import com.wick66d.gamix_spring.store.listing.delivery.DeliveryCodeRepository;
 import com.wick66d.gamix_spring.store.listing.dtos.CreateListingDTO;
 import com.wick66d.gamix_spring.store.listing.dtos.ListingDTO;
 import com.wick66d.gamix_spring.store.listing.dtos.UpdateListingDTO;
@@ -71,6 +72,8 @@ class ListingServiceTest {
     @Mock
     private RegionRepository regionRepository;
     @Mock
+    private DeliveryCodeRepository deliveryCodeRepository;
+    @Mock
     private UserDirectory userDirectory;
     @Mock
     private ListingModerationActionRepository moderationActionRepository;
@@ -96,6 +99,7 @@ class ListingServiceTest {
     void setUp() {
         listingService = new ListingService(
                 listingRepository,
+                deliveryCodeRepository,
                 platformRepository,
                 regionRepository,
                 productRepository,
@@ -227,7 +231,7 @@ class ListingServiceTest {
     class SellerLifecycle {
         @Test
         void submitOwnReviewMovesToPendingAndRecordsSubmission() {
-            Listing listing = ownedNoUpdate(ListingFixtures.draftListing());
+            Listing listing = owned(ListingFixtures.draftListing());
 
             listingService.submitOwnReview(SELLER_ID, LISTING_ID);
 
@@ -595,7 +599,7 @@ class ListingServiceTest {
     //    HELPERS
 
     private Listing ownedNoUpdate(Listing listing) {
-        when(listingRepository.findByIdAndSeller_Id(LISTING_ID, SELLER_ID)).thenReturn(Optional.of(listing));
+        when(listingRepository.findByIdAndSeller_IdAndStatusNot(LISTING_ID, SELLER_ID, ListingStatus.DELETED)).thenReturn(Optional.of(listing));
         return listing;
     }
 

@@ -30,6 +30,13 @@ class SellerBalanceService implements SellerBalances {
 
     @Override
     public void hold(UUID payoutId, BigDecimal requestedPayout, UUID sellerId, Currency currency) {
+        if (requestedPayout == null || requestedPayout.signum() <= 0) {
+            throw new PayoutNotAllowedException("Requested payout must be positive");
+        }
+        if (postingRepository.existsByTypeAndReferenceId(PostingType.PAYOUT_PENDING, payoutId)) {
+            throw new PayoutNotAllowedException("Payout is already on hold");
+        }
+
         LedgerAccount sellerAccount = accountRepository.findByTypeAndOwnerIdAndCurrencyForUpdate(LedgerType.SELLER_AVAILABLE, sellerId, currency)
                 .orElseThrow(() -> new InsufficientBalanceException("Seller has nothing to withdraw"));
 
@@ -53,8 +60,12 @@ class SellerBalanceService implements SellerBalances {
         LedgerAccount existingPayoutPendingAccount = accountRepository.findByTypeAndOwnerIdAndCurrencyForUpdate(
                 LedgerType.SELLER_PAYOUT_PENDING, sellerId, currency).orElseThrow(() -> new IllegalStateException("Internal payout error"));
 
-        if (!postingRepository.existsByTypeAndReferenceId(PostingType.PAYOUT_PENDING, payoutId)) {
-            throw new PayoutNotAllowedException("Payout to complete is not on hold");
+        LedgerPosting holdPosting = postingRepository.findByTypeAndReferenceId(PostingType.PAYOUT_PENDING, payoutId)
+                .orElseThrow(() -> new PayoutNotAllowedException("Payout is not on hold"));
+
+        BigDecimal heldAmount = transferRepository.sumByPosting(holdPosting);
+        if (amount == null || heldAmount.compareTo(amount) != 0) {
+            throw new PayoutNotAllowedException("Payout amount does not match held amount");
         }
 
         if (postingRepository.existsByTypeAndReferenceId(PostingType.PAYOUT_COMPLETE, payoutId) ||
@@ -77,8 +88,12 @@ class SellerBalanceService implements SellerBalances {
         LedgerAccount existingPayoutPendingAccount = accountRepository.findByTypeAndOwnerIdAndCurrencyForUpdate(
                 LedgerType.SELLER_PAYOUT_PENDING, sellerId, currency).orElseThrow(() -> new IllegalStateException("Internal payout error"));
 
-        if (!postingRepository.existsByTypeAndReferenceId(PostingType.PAYOUT_PENDING, payoutId)) {
-            throw new PayoutNotAllowedException("Payout to fail is not on hold");
+        LedgerPosting holdPosting = postingRepository.findByTypeAndReferenceId(PostingType.PAYOUT_PENDING, payoutId)
+                .orElseThrow(() -> new PayoutNotAllowedException("Payout is not on hold"));
+
+        BigDecimal heldAmount = transferRepository.sumByPosting(holdPosting);
+        if (amount == null || heldAmount.compareTo(amount) != 0) {
+            throw new PayoutNotAllowedException("Payout amount does not match held amount");
         }
 
         if (postingRepository.existsByTypeAndReferenceId(PostingType.PAYOUT_COMPLETE, payoutId) ||
@@ -99,6 +114,10 @@ class SellerBalanceService implements SellerBalances {
     //buy with balance
     @Override
     public void debitForOrder(UUID orderId, UUID buyerId, BigDecimal amount, Currency currency) {
+        if (amount == null || amount.signum() <= 0) {
+            throw new InvalidPaymentTransitionException("Payment amount must be positive");
+        }
+
         LedgerAccount existingAvailableSellerAccount = accountRepository.findByTypeAndOwnerIdAndCurrencyForUpdate(LedgerType.SELLER_AVAILABLE, buyerId, currency)
                 .orElseThrow(() -> new InsufficientBalanceException("Insufficient funds"));
 

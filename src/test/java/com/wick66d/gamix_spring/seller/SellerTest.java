@@ -175,13 +175,15 @@ public class SellerTest {
     @Test
     void suspensionRequiresAReason() {
         sellerProfile.submitForReview(Instant.parse("2026-08-27T12:08:00Z"));
+        sellerProfile.verify(Instant.parse("2026-08-27T12:08:30Z"));
 
-        assertThrows(
+        IllegalStateException ex = assertThrows(
                 IllegalStateException.class,
                 () -> sellerProfile.suspend(" ", Instant.parse("2026-08-27T12:09:00Z"))
         );
 
-        assertEquals(SellerOnboardingStatus.PENDING_REVIEW, sellerProfile.getStatus());
+        assertEquals("A suspension reason is needed", ex.getMessage());
+        assertEquals(SellerOnboardingStatus.VERIFIED, sellerProfile.getStatus());
         assertNull(sellerProfile.getSuspendedAt());
     }
 

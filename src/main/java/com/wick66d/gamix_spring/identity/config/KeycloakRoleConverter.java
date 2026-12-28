@@ -1,4 +1,5 @@
 package com.wick66d.gamix_spring.identity.config;
+
 import lombok.extern.slf4j.Slf4j;
 import org.jspecify.annotations.NonNull;
 import org.springframework.core.convert.converter.Converter;
@@ -20,9 +21,12 @@ public class KeycloakRoleConverter implements Converter<Jwt, Collection<GrantedA
 
 //  Collect realm roles
         Map<String, Object> realmAccess = jwt.getClaim("realm_access");
-        if(realmAccess != null && realmAccess.containsKey("roles")){
-            List<String> realmRoles = (List<String>) realmAccess.get("roles");
-            realmRoles.forEach(roleName -> realmAuthorities.add(new SimpleGrantedAuthority(roleName)));
+        if (realmAccess != null && realmAccess.get("roles") instanceof List<?> rawRoles) {
+            for (Object role : rawRoles) {
+                if (role instanceof String roleName) {
+                    realmAuthorities.add(new SimpleGrantedAuthority(roleName));
+                }
+            }
         }
         log.info("Realm authorities : {}", realmAuthorities);
         return new ArrayList<>(realmAuthorities);

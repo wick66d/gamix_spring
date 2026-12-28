@@ -18,11 +18,15 @@ public interface LedgerTransferRepository extends JpaRepository<LedgerTransfer, 
     BigDecimal sumOutgoing(@Param("account") LedgerAccount account);
 
     @Query("""
-            select t.toAccount.type as toType, t.amount as amount
+            select t.fromAccount.type as fromType, t.toAccount.type as toType, t.amount as amount
             from LedgerTransfer  t
             where t.ledgerPosting = :posting
             """)
     List<TransferAmount> findAmountsByPosting(@Param("posting") LedgerPosting posting);
+
+
+    @Query("select coalesce(sum(t.amount), 0) from LedgerTransfer t where t.ledgerPosting = :posting")
+    BigDecimal sumByPosting(@Param("posting") LedgerPosting posting);
 
     default BigDecimal balanceOf(LedgerAccount account) {
         return sumIncoming(account).subtract(sumOutgoing(account));

@@ -238,7 +238,7 @@ public class OrderServiceTest {
     @Test
     void cancelReleasesTheReservation() {
         Order order = pendingOrder();
-        when(orderRepository.findById(ORDER_ID)).thenReturn(Optional.of(order));
+        when(orderRepository.findByIdAndBuyerId(ORDER_ID, BUYER_ID)).thenReturn(Optional.of(order));
 
         serviceAt(LATER).cancelOrder(ORDER_ID, BUYER_ID);
 
@@ -249,7 +249,7 @@ public class OrderServiceTest {
     @Test
     void cancelWhilePaymentIsProcessingTouchesNoStock() {
         Order order = processingOrder(pendingOrder());
-        when(orderRepository.findById(ORDER_ID)).thenReturn(Optional.of(order));
+        when(orderRepository.findByIdAndBuyerId(ORDER_ID, BUYER_ID)).thenReturn(Optional.of(order));
 
         assertThrows(InvalidOrderTransitionException.class,
                 () -> serviceAt(LATER).cancelOrder(ORDER_ID, BUYER_ID));
@@ -519,7 +519,7 @@ public class OrderServiceTest {
 
     @Test
     void refundEventSaysWhetherTheSellerWasAlreadyPaid() {
-        Order beforeCompletion = refundedOrder(disputedOrder(BUYER_ID, manualDeliveredOrder()));
+        Order beforeCompletion = refundPendingOrder(disputedOrder(BUYER_ID, manualDeliveredOrder()));
         when(orderRepository.findById(ORDER_ID)).thenReturn(Optional.of(beforeCompletion));
         serviceAt(LATER).markAsRefunded(ORDER_ID);
 

@@ -4,6 +4,7 @@ import com.wick66d.gamix_spring.exception.InsufficientBalanceException;
 import com.wick66d.gamix_spring.order.OrderCompletedEvent;
 import com.wick66d.gamix_spring.order.OrderPaidEvent;
 import com.wick66d.gamix_spring.order.PaymentMethod;
+import com.wick66d.gamix_spring.seller.SellerProfileService;
 import com.wick66d.gamix_spring.shared.Currency;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -11,6 +12,7 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.testcontainers.service.connection.ServiceConnection;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.test.context.ActiveProfiles;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.testcontainers.junit.jupiter.Container;
 import org.testcontainers.junit.jupiter.Testcontainers;
 import org.testcontainers.postgresql.PostgreSQLContainer;
@@ -35,6 +37,8 @@ class PayoutServiceIntegrationTest {
     @Autowired
     private PayoutRepository payoutRepository;
 
+    @MockitoBean
+    private SellerProfileService sellerProfileService;
 
     @Autowired
     private ApplicationEventPublisher events;

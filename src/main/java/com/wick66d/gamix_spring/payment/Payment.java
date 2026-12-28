@@ -78,7 +78,7 @@ public class Payment {
 
     public void startProcessing(String providerPaymentId, String checkoutUrl, Instant expiresAt) {
         if (status != PaymentStatus.NOT_STARTED) {
-            throw new IllegalStateException("Payment has already started");
+            throw new InvalidPaymentTransitionException("Payment has already started");
         }
 
         this.providerPaymentId = providerPaymentId;
@@ -138,7 +138,7 @@ public class Payment {
     }
 
     public boolean canExpireAt(Instant now) {
-        return status == PaymentStatus.PROCESSING &&
+        return status == PaymentStatus.PROCESSING && expiresAt != null &&
                 !expiresAt.isAfter(now);
     }
 }

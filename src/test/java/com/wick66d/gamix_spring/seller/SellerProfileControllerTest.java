@@ -180,7 +180,7 @@ class SellerProfileControllerTest {
                 null,
                 null,
                 null,
-                null
+                null, null
         );
     }
 
@@ -194,7 +194,7 @@ class SellerProfileControllerTest {
                 null,
                 null,
                 null,
-                null
+                null, null
         );
     }
 }

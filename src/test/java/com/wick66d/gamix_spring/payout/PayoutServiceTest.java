@@ -5,6 +5,7 @@ import com.wick66d.gamix_spring.exception.InvalidPayoutTransitionException;
 import com.wick66d.gamix_spring.exception.PayoutNotAllowedException;
 import com.wick66d.gamix_spring.exception.UnauthorizedException;
 import com.wick66d.gamix_spring.ledger.SellerBalances;
+import com.wick66d.gamix_spring.seller.SellerEligibility;
 import com.wick66d.gamix_spring.shared.Currency;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -46,12 +47,15 @@ public class PayoutServiceTest {
     @Mock
     private PayoutGateway payoutGateway;
 
+    @Mock
+    private SellerEligibility sellerEligibility;
+
     private PayoutService payoutService;
 
     @BeforeEach
     void setUp() {
         Clock fixedClock = Clock.fixed(NOW, ZoneOffset.UTC);
-        payoutService = new PayoutService(payoutRepository, sellerBalances, payoutGateway, fixedClock, PAYOUT_TIMEOUT);
+        payoutService = new PayoutService(payoutRepository, sellerBalances, payoutGateway, fixedClock, PAYOUT_TIMEOUT, sellerEligibility);
     }
 
     // Start payout

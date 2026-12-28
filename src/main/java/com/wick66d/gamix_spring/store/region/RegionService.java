@@ -66,10 +66,12 @@ public class RegionService {
         this.storeMapper.updateRegion(dto, region);
         Region updatedRegion = regionRepository.save(region);
         RegionUpdatedEvent event = this.storeEventMapper.toRegionUpdatedEvent(updatedRegion);
+        //built before the event: the search listener clears the persistence context, after that product can't load
+        RegionDTO response = this.storeMapper.toRegionDTO(updatedRegion);
 
         events.publishEvent(event);
 
-        return this.storeMapper.toRegionDTO(updatedRegion);
+        return response;
     }
 
     @Transactional

@@ -21,7 +21,7 @@ public class UserService {
         if (!userRepository.existsById(userId)) {
             String currentUsername = getCurrentUsername(jwt);
             String currentEmail = getCurrentEmail(jwt);
-            if (currentEmail == null || currentUsername == null) {
+            if (currentEmail == null || currentEmail.isBlank() || currentUsername == null || currentUsername.isBlank()) {
                 throw new IllegalStateException("Missing claim for : " + userId);
             }
             User user = new User(userId, currentEmail, currentUsername);

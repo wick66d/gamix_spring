@@ -66,7 +66,7 @@ public class CategorySearchProjectionHandler {
     }
 
     private SearchProduct findSearchProduct(Long productId) {
-        return searchProductRepository.findById(productId).orElseThrow(() ->
+        return searchProductRepository.findByIdForUpdate(productId).orElseThrow(() ->
                 new ProductNotFoundException("Search product projection not found : " + productId));
     }
 

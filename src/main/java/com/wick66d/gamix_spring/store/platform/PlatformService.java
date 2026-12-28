@@ -64,10 +64,12 @@ public class PlatformService {
         this.storeMapper.updatePlatform(dto, platform);
         Platform updatedPlatform = platformRepository.save(platform);
         PlatformUpdatedEvent event = this.storeEventMapper.toPlatformUpdatedEvent(updatedPlatform);
+        //built before the event: the search listener clears the persistence context, after that product can't load
+        PlatformDTO response = this.storeMapper.toPlatformDTO(updatedPlatform);
 
         events.publishEvent(event);
 
-        return this.storeMapper.toPlatformDTO(updatedPlatform);
+        return response;
     }
 
     @Transactional

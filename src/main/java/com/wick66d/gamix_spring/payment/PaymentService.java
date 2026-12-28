@@ -47,7 +47,7 @@ class PaymentService {
         Payment existingPayment = paymentRepository.findByIdempotencyKey(idempotencyKey).orElse(null);
 
         if (existingPayment != null) {
-            validateExistingPayment(existingPayment, existingPayment.getProvider(), orderId, buyerId);
+            validateExistingPayment(existingPayment, paymentGateway.providerName(), orderId, buyerId);
 
             return PaymentResponse.from(existingPayment);
         }

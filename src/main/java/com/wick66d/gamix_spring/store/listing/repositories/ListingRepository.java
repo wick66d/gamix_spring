@@ -5,6 +5,7 @@ import com.wick66d.gamix_spring.store.listing.entities.Listing;
 import jakarta.persistence.LockModeType;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
+import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Lock;
 import org.springframework.data.jpa.repository.Query;
@@ -21,9 +22,13 @@ public interface ListingRepository extends JpaRepository<Listing, Long> {
     @Query("select l from Listing l where l.id = :id")
     Optional<Listing> findByIdForUpdate(@Param("id") Long id);
 
+    @EntityGraph(attributePaths = {"seller", "product", "category", "platform", "region"})
     Page<Listing> findAllByStatusOrderBySubmittedAtDesc(ListingStatus status, Pageable pageable);
 
-    Optional<Listing> findByIdAndSeller_Id(Long id, UUID sellerId);
+    Optional<Listing> findByIdAndSeller_IdAndStatusNot(Long id, UUID sellerId, ListingStatus status);
+
+    @EntityGraph(attributePaths = {"seller", "product", "category", "platform", "region"})
+    Page<Listing> findAllBySeller_IdAndStatusNotOrderByCreatedAtDesc(UUID sellerId, ListingStatus excludedStatus, Pageable pageable);
 
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query("""
@@ -38,6 +43,7 @@ public interface ListingRepository extends JpaRepository<Listing, Long> {
             """)
     List<Listing> findAllBySellerIdAndStatusForUpdate(@Param("sellerId") UUID sellerId, @Param("status") ListingStatus status);
 
+    @EntityGraph(attributePaths = {"seller", "product", "category", "platform", "region"})
     List<Listing> findAllByStatus(ListingStatus status);
 
     boolean existsByIdAndSeller_Id(Long listingId, UUID sellerId);

@@ -70,10 +70,12 @@ public class CategoryService {
         this.storeMapper.updateCategory(dto, category);
         Category updatedCategory = categoryRepository.save(category);
         CategoryUpdatedEvent event = this.storeEventMapper.toCategoryUpdatedEvent(updatedCategory);
+        //built before the event: the search listener clears the persistence context, after that product can't load
+        CategoryDTO response = this.storeMapper.toCategoryDTO(updatedCategory);
 
         events.publishEvent(event);
 
-        return this.storeMapper.toCategoryDTO(updatedCategory);
+        return response;
     }
 
     @Transactional

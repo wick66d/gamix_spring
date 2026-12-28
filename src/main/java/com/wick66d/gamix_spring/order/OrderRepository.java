@@ -2,6 +2,7 @@ package com.wick66d.gamix_spring.order;
 
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
+import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Repository;
 
@@ -19,11 +20,11 @@ public interface OrderRepository extends JpaRepository<Order, UUID> {
 
     Optional<Order> findByOrderItem_SellerIdAndId(UUID sellerId, UUID id);
 
-    Optional<Order> findByReservationId(UUID reservationId);
-
+    @EntityGraph(attributePaths = "orderItem")
     Page<Order> findByBuyerIdOrderByCreatedAtDesc(UUID buyerId, Pageable pageable);
 
     //   Checking for mysales for seller
+    @EntityGraph(attributePaths = "orderItem")
     Page<Order> findByOrderItem_SellerIdAndOrderStatusOrderByCreatedAtDesc(UUID sellerId,
                                                                            OrderStatus orderStatus,
                                                                            Pageable pageable);

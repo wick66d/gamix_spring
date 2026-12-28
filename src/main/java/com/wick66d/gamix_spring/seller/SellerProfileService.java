@@ -7,6 +7,7 @@ import com.wick66d.gamix_spring.exception.UserNotFoundException;
 import com.wick66d.gamix_spring.identity.UserDirectory;
 import com.wick66d.gamix_spring.identity.entities.User;
 import org.springframework.context.ApplicationEventPublisher;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -56,7 +57,11 @@ public class SellerProfileService implements SellerEligibility {
         User user = userDirectory.findById(userId).orElseThrow(() -> new UserNotFoundException("User not found"));
         if (!sellerProfileRepository.existsById(userId)) {
             SellerProfile sellerProfile = new SellerProfile(user, now);
-            sellerProfileRepository.save(sellerProfile);
+            try {
+                sellerProfileRepository.saveAndFlush(sellerProfile);
+            } catch (DataIntegrityViolationException ex) {
+                throw new DuplicateSellerException("A seller of this user already exists");
+            }
             return SellerProfileResponse.from(sellerProfile);
         } else throw new DuplicateSellerException("A seller of this user already exists");
     }

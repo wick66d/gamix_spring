@@ -98,7 +98,7 @@ public class SellerProfile {
         requireStatus(SellerOnboardingStatus.VERIFIED);
 
         if (suspensionReason == null || suspensionReason.isBlank()) {
-            throw new IllegalStateException("A rejection reason is needed");
+            throw new IllegalStateException("A suspension reason is needed");
         }
 
         status = SellerOnboardingStatus.SUSPENDED;

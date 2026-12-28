@@ -240,6 +240,11 @@ public class Order {
         if (!orderItem.getSellerId().equals(sellerId)) {
             throw new UnauthorizedException("Invalid seller");
         }
+
+        if (deliverBy == null || deliverBy.isBefore(now)) {
+            throw new InvalidOrderDetailsException("Deliver-by deadline must not be before fulfillment start");
+        }
+
         if (orderStatus == OrderStatus.CONFIRMED && this.acceptBy != null && this.acceptBy.isAfter(now)) {
             OrderStatus before = orderStatus;
 
@@ -308,6 +313,7 @@ public class Order {
         OrderStatus before = orderStatus;
 
         orderStatus = OrderStatus.COMPLETED;
+        this.autoCompleteAt = null;
         this.completedAt = completedAt;
 
         statusHistory.add(new OrderStatusChange(this, before, orderStatus, OrderActorType.BUYER, buyerId,
@@ -322,6 +328,7 @@ public class Order {
         OrderStatus before = this.orderStatus;
 
         orderStatus = OrderStatus.COMPLETED;
+        this.autoCompleteAt = null;
         completedAt = now;
 
         statusHistory.add(new OrderStatusChange(this, before, orderStatus, OrderActorType.SYSTEM,
@@ -356,6 +363,8 @@ public class Order {
     }
 
     public void startRefund(RefundDecision decision, Instant now) {
+        if (decision == null) throw new InvalidOrderDetailsException("Refund decision is required");
+
         if (orderStatus != decision.from()) {
             throw new InvalidOrderTransitionException("Order cannot be refunded from status " + orderStatus);
         }

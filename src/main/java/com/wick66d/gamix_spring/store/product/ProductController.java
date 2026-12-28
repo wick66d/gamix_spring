@@ -19,7 +19,7 @@ public class ProductController {
 
     @PreAuthorize("hasRole('ADMIN')")
     @PostMapping()
-    public ResponseEntity<ProductDTO> createProduct(@RequestBody CreateProductDTO dto) {
+    public ResponseEntity<ProductDTO> createProduct(@Valid @RequestBody CreateProductDTO dto) {
         return ResponseEntity.ok(this.productService.createProduct(dto));
     }
 
@@ -28,5 +28,14 @@ public class ProductController {
     public ResponseEntity<ProductDTO> updateProduct(@Valid @RequestBody UpdateProductDTO dto, @PathVariable Long id) {
         return ResponseEntity.ok(this.productService.updateProduct(id, dto));
     }
+
+    @PreAuthorize("hasRole('ADMIN')")
+    @PatchMapping("/delete/{id}")
+    public ResponseEntity<Void> deleteProduct(@PathVariable Long id) {
+        this.productService.deleteProduct(id);
+
+        return ResponseEntity.noContent().build();
+    }
+
 
 }

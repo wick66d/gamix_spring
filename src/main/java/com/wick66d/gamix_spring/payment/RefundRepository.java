@@ -23,8 +23,10 @@ public interface RefundRepository extends JpaRepository<Refund, UUID> {
     @Query("""
             select r from Refund r
             where r.status = :status
-            and not exists (select newer.id from Refund newer
-                            where newer.orderId = r.orderId and newer.createdAt > r.createdAt)
+            and not exists (select other.id from Refund other
+                            where other.orderId = r.orderId
+                                        and (other.status <> RefundStatus.FAILED or other.createdAt > r.createdAt
+                                                    or(other.createdAt = r.createdAt and other.id > r.id)))
             order by r.createdAt
             """)
     Page<Refund> findLatestByStatus(@Param("status") RefundStatus status, Pageable pageable);

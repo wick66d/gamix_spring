@@ -1,6 +1,9 @@
 package com.wick66d.gamix_spring.search.searchListing;
 
+import com.wick66d.gamix_spring.exception.ListingNotFoundException;
 import com.wick66d.gamix_spring.search.mappers.SearchMapper;
+import com.wick66d.gamix_spring.store.InventoryStatus;
+import com.wick66d.gamix_spring.store.ListingStatus;
 import com.wick66d.gamix_spring.store.MarketType;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -34,13 +37,14 @@ public class SearchListingService {
     }
 
     public SearchListingDTO getListingById(Long id) {
-        var listing = this.searchListingRepository.getSearchListingById(id);
+        SearchListing listing = this.searchListingRepository.findById(id)
+                .orElseThrow(() -> new ListingNotFoundException("Listing not found"));
         return mapper.toDto(listing);
     }
 
     public List<SearchListingDTO> getMoreListingsFromSeller(UUID sellerId, Long currentListingId) {
         return searchListingRepository
-                .findTop5BySellerIdAndIdNot(sellerId, currentListingId)
+                .findTop5BySellerIdAndIdNotAndInventoryStatusAndStatus(sellerId, currentListingId, InventoryStatus.AVAILABLE, ListingStatus.ACTIVE)
                 .stream()
                 .map(mapper::toDto)
                 .toList();

@@ -44,7 +44,7 @@ public class RefundTest {
 
     @Test
     void newRefundNotEURThrows() {
-        assertThrows(RefundNotAllowedException.class, () -> newRefund(new BigDecimal("-2.00"), Currency.USD));
+        assertThrows(RefundNotAllowedException.class, () -> newRefund(new BigDecimal("10.00"), Currency.USD));
     }
 
     //STARTPROCESSING

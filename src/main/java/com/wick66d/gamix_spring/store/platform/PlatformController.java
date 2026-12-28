@@ -1,7 +1,6 @@
 package com.wick66d.gamix_spring.store.platform;
 
 import jakarta.validation.Valid;
-import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
@@ -17,20 +16,19 @@ public class PlatformController {
 
     @PreAuthorize("hasRole('ADMIN')")
     @PostMapping("/create-platform")
-    public ResponseEntity<PlatformDTO> createPlatform(CreatePlatformDTO dto){
+    public ResponseEntity<PlatformDTO> createPlatform(@Valid @RequestBody CreatePlatformDTO dto) {
         return ResponseEntity.ok(platformService.createPlatform(dto));
     }
 
     @PreAuthorize("hasRole('ADMIN')")
     @PutMapping("/update-platform/{id}")
-    public ResponseEntity<PlatformDTO> updatePlatform(@PathVariable Long id, @Valid @RequestBody UpdatePlatformDTO dto){
-        PlatformDTO updatedPlatform = this.platformService.updatePlatform(id, dto);
-        return ResponseEntity.status(HttpStatus.NO_CONTENT).body(updatedPlatform);
+    public ResponseEntity<PlatformDTO> updatePlatform(@PathVariable Long id, @Valid @RequestBody UpdatePlatformDTO dto) {
+        return ResponseEntity.ok(this.platformService.updatePlatform(id, dto));
     }
 
     @PreAuthorize("hasRole('ADMIN')")
     @DeleteMapping("/delete-platform/{id}")
-    public ResponseEntity<String> deletePlatform(@RequestBody Long id){
+    public ResponseEntity<String> deletePlatform(@PathVariable Long id) {
         this.platformService.deletePlatform(id);
 
         return ResponseEntity.noContent().build();

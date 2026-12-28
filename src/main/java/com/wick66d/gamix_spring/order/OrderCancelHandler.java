@@ -25,7 +25,7 @@ public class OrderCancelHandler {
 
         List<Order> unpaid = orderRepository.findByOrderStatusAndOrderItem_ListingId(OrderStatus.PENDING_PAYMENT, event.listingId());
         for (Order order : unpaid) {
-            orderService.cancelOrderBySystem(order.getId());
+            orderService.cancelOrderBySystemIfPending(order.getId());
         }
     }
 }

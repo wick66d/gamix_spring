@@ -19,16 +19,22 @@ class FeePolicyImpl implements FeePolicy {
     @Override
     public FeeQuote calculateFeeDetails(Long quantity, CategoryType categoryType,
                                         BigDecimal lineTotal, PaymentMethod paymentMethod, Currency currency) {
-        FeeRate rate = feeProperties.commission().get(categoryType);
-        BigDecimal percentageRate = rate.percentageRate();
-        BigDecimal fixedRate = rate.fixedRate();
 
-
-        FeeRate buyerRate = (paymentMethod == PaymentMethod.BALANCE) ? new FeeRate(BigDecimal.ZERO, BigDecimal.ZERO) : feeProperties.buyer();
-
+        if (quantity == null || quantity < 1 || categoryType == null || lineTotal == null || paymentMethod == null) {
+            throw new InvalidFeeDetailsException("Missing or invalid fee calculation arguments");
+        }
         if (currency != Currency.DEFAULT) {
             throw new InvalidFeeDetailsException("Currency must be EUR");
         }
+        FeeRate rate = feeProperties.commission().get(categoryType);
+        if (rate == null) {
+            throw new InvalidFeeDetailsException("No commission rate configured for " + categoryType);
+        }
+
+        BigDecimal percentageRate = rate.percentageRate();
+        BigDecimal fixedRate = rate.fixedRate();
+
+        FeeRate buyerRate = (paymentMethod == PaymentMethod.BALANCE) ? new FeeRate(BigDecimal.ZERO, BigDecimal.ZERO) : feeProperties.buyer();
 
         int scale = java.util.Currency.getInstance(currency.name()).getDefaultFractionDigits();
 
@@ -37,7 +43,7 @@ class FeePolicyImpl implements FeePolicy {
 
         BigDecimal buyerFee = (paymentMethod == PaymentMethod.BALANCE) ? BigDecimal.ZERO.setScale(scale, RoundingMode.HALF_UP)
                 : calculateFee(lineTotal, buyerRate.percentageRate(), buyerRate.fixedRate(), scale);
-        
+
         BigDecimal total = lineTotal.add(buyerFee);
 
         if (sellerNet.signum() <= 0) {

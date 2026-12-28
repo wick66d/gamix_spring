@@ -102,6 +102,8 @@ public class DeliveryCodeService {
 
     @Transactional
     public void removeCode(UUID sellerId, Long listingId, UUID codeId) {
+        sellerEligibility.requireVerifiedSeller(sellerId);
+
         Listing listing = listingRepository.findByIdAndSellerIdForUpdate(listingId, sellerId).orElseThrow(() ->
                 new ListingNotFoundException("Specified listing not found"));
 

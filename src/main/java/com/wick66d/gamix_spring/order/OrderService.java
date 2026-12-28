@@ -234,7 +234,7 @@ public class OrderService {
 
     @Transactional
     public void cancelOrder(UUID orderId, UUID buyerId) {
-        Order order = orderRepository.findById(orderId)
+        Order order = orderRepository.findByIdAndBuyerId(orderId, buyerId)
                 .orElseThrow(() -> new OrderNotFoundException("The specified order hasn't been found"));
 
         Instant now = clock.instant();
@@ -244,12 +244,15 @@ public class OrderService {
     }
 
     @Transactional
-    public void cancelOrderBySystem(UUID orderId) {
+    public void cancelOrderBySystemIfPending(UUID orderId) {
         Order order = orderRepository.findById(orderId)
-                .orElseThrow(() -> new OrderNotFoundException("The specified order hasn't been found"));
+                .orElse(null);
+
+        if (order == null || order.getOrderStatus() != OrderStatus.PENDING_PAYMENT) {
+            return;
+        }
 
         Instant now = clock.instant();
-
         order.cancelBySystem("This listing is no longer available. You have not been charged.", now);
         listingInventory.release(order.getOrderItem().getListingId(), order.getReservationId(), now);
     }

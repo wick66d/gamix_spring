@@ -9,6 +9,8 @@ import com.wick66d.gamix_spring.store.listing.dtos.UpdateListingDTO;
 import com.wick66d.gamix_spring.store.listing.entities.ListingReasonRequest;
 import com.wick66d.gamix_spring.store.listing.services.ListingService;
 import jakarta.validation.Valid;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
@@ -36,6 +38,20 @@ public class ListingSellerController {
         return ResponseEntity.status(HttpStatus.CREATED).body(createdListing);
     }
 
+    @GetMapping()
+    public Page<ListingDTO> getOwnListings(@AuthenticationPrincipal Jwt jwt, Pageable pageable) {
+        UUID sellerId = UUID.fromString(jwt.getSubject());
+
+        return this.listingService.getOwnListings(sellerId, pageable);
+    }
+
+    @GetMapping("/{id}")
+    public ResponseEntity<ListingDTO> getOwnListing(@AuthenticationPrincipal Jwt jwt, @PathVariable Long id) {
+        UUID sellerId = UUID.fromString(jwt.getSubject());
+
+        return ResponseEntity.ok(this.listingService.getOwnListing(sellerId, id));
+    }
+
     @PatchMapping("/{id}")
     public ResponseEntity<ListingDTO> updateListing(@AuthenticationPrincipal Jwt jwt, @PathVariable Long id, @Valid @RequestBody UpdateListingDTO dto) {
         UUID sellerId = UUID.fromString(jwt.getSubject());
@@ -44,7 +60,7 @@ public class ListingSellerController {
     }
 
     @DeleteMapping("/{id}")
-    public ResponseEntity<Void> deleteBySeller(@AuthenticationPrincipal Jwt jwt, @PathVariable Long id, @RequestBody ListingReasonRequest req) {
+    public ResponseEntity<Void> deleteBySeller(@AuthenticationPrincipal Jwt jwt, @PathVariable Long id, @Valid @RequestBody ListingReasonRequest req) {
         UUID sellerId = UUID.fromString(jwt.getSubject());
 
         this.listingService.deleteOwnListing(sellerId, req.reason(), id);
@@ -62,13 +78,13 @@ public class ListingSellerController {
     @PostMapping("/{listingId}/pause")
     public ResponseEntity<Void> pauseListing(@AuthenticationPrincipal Jwt jwt,
                                              @PathVariable Long listingId,
-                                             @RequestBody ListingReasonRequest req) {
+                                             @Valid @RequestBody ListingReasonRequest req) {
         UUID sellerId = UUID.fromString(jwt.getSubject());
         this.listingService.pauseOwnListing(sellerId, listingId, req.reason());
         return ResponseEntity.noContent().build();
     }
 
-    @PostMapping("{listingId}/resume")
+    @PostMapping("/{listingId}/resume")
     public ResponseEntity<Void> resumeListing(@AuthenticationPrincipal Jwt jwt,
                                               @PathVariable Long listingId) {
         UUID sellerId = UUID.fromString(jwt.getSubject());

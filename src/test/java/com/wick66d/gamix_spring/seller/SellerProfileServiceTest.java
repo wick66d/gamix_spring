@@ -77,7 +77,7 @@ class SellerProfileServiceTest {
         ArgumentCaptor<SellerProfile> profileCaptor =
                 ArgumentCaptor.forClass(SellerProfile.class);
 
-        verify(sellerProfileRepository).save(profileCaptor.capture());
+        verify(sellerProfileRepository).saveAndFlush(profileCaptor.capture());
 
         SellerProfile savedProfile = profileCaptor.getValue();
 

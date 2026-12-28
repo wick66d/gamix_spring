@@ -1,6 +1,7 @@
 package com.wick66d.gamix_spring.store.listing;
 
 import com.wick66d.gamix_spring.exception.DuplicateListingException;
+import com.wick66d.gamix_spring.exception.ListingNotFoundException;
 import com.wick66d.gamix_spring.exception.SellerNotFoundException;
 import com.wick66d.gamix_spring.identity.entities.User;
 import com.wick66d.gamix_spring.identity.repository.UserRepository;
@@ -305,6 +306,37 @@ public class ListingIntegrationTest {
                 assertInstanceOf(ConstraintViolationException.class, thrown.getCause());
 
         assertEquals("uq_listing_offer_fingerprint_not_deleted", cause.getConstraintName());
+    }
+
+    @Test
+    @WithMockUser(roles = {"SELLER", "ADMIN"})
+    void sellerSeesTheirOwnListingsInEveryStatusExceptDeleted() {
+        ListingDTO paused = createApprovedListing("WoW 20k Gold!");
+        listingService.pauseOwnListing(seller.getId(), paused.id(), "Restocking");
+        ListingDTO draft = createDraft("WoW 30k Gold!");
+        ListingDTO deleted = createDraft("WoW 40k Gold!");
+        listingService.deleteOwnListing(seller.getId(), "Not selling this anymore", deleted.id());
+        flushAndClear();
+
+        List<Long> ownIds = listingService.getOwnListings(seller.getId(), PageRequest.of(0, 10))
+                .map(ListingDTO::id).getContent();
+        assertEquals(2, ownIds.size());
+        assertTrue(ownIds.containsAll(List.of(paused.id(), draft.id())));
+
+        ListingDTO found = listingService.getOwnListing(seller.getId(), paused.id());
+        assertEquals(ListingStatus.PAUSED, found.status());
+        assertEquals("Restocking", found.pauseReason());
+        assertNotNull(found.lastSubmittedAt());
+    }
+
+    @Test
+    @WithMockUser(roles = {"SELLER", "ADMIN"})
+    void anotherSellersDraftIsNotVisible() {
+        ListingDTO draft = createDraft("WoW 20k Gold!");
+        UUID stranger = UUID.randomUUID();
+
+        assertEquals(0, listingService.getOwnListings(stranger, PageRequest.of(0, 10)).getTotalElements());
+        assertThrows(ListingNotFoundException.class, () -> listingService.getOwnListing(stranger, draft.id()));
     }
 
     private ListingDTO createDraft(String title) {

@@ -29,11 +29,19 @@ public final class OrderFixtures {
     public static final Long quantity = 2L;
 
     public static Order pendingOrder() {
-        return pendingOrder(ListingType.INGAMEMANUALTRADE);
+        return pendingOrder(ListingType.INGAMEMANUALTRADE, RESERVATION_ID);
+    }
+
+    public static Order pendingOrder(UUID reservationId) {
+        return pendingOrder(ListingType.INGAMEMANUALTRADE, reservationId);
     }
 
     public static Order pendingOrder(ListingType listingType) {
-        return Order.createPendingOrder(createOrderDetails(), createListingSnapshot(listingType), feePolicyImpl, quantity);
+        return pendingOrder(listingType, RESERVATION_ID);
+    }
+
+    public static Order pendingOrder(ListingType listingType, UUID reservationId) {
+        return Order.createPendingOrder(createOrderDetails(reservationId), createListingSnapshot(listingType), feePolicyImpl, quantity);
     }
 
     public static Order processingOrder(Order order) {
@@ -52,12 +60,17 @@ public final class OrderFixtures {
     }
 
     public static Order completedOrder(UUID buyerId, Order order, Instant now) {
-        order.completeByBuyer(BUYER_ID, now);
+        order.completeByBuyer(buyerId, now);
+        return order;
+    }
+
+    public static Order refundPendingOrder(Order order) {
+        order.startRefund(RefundDecision.sellerDidNotAnswerDispute(), CURRENT);
         return order;
     }
 
     public static Order refundedOrder(Order order) {
-        order.startRefund(RefundDecision.sellerDidNotAnswerDispute(), CURRENT);
+        refundPendingOrder(order).markRefund(CURRENT);
         return order;
     }
 
@@ -78,13 +91,21 @@ public final class OrderFixtures {
     }
 
     public static Order manualDeliveredOrder() {
+        return manualDeliveredOrder(RESERVATION_ID);
+    }
+
+    public static Order manualDeliveredOrder(UUID reservationId) {
         return deliveredOrder(SELLER_ID,
-                inFulfillmentOrder(SELLER_ID, confirmedOrder(processingOrder(pendingOrder(ListingType.INGAMEMANUALTRADE)))));
+                inFulfillmentOrder(SELLER_ID, confirmedOrder(processingOrder(pendingOrder(ListingType.INGAMEMANUALTRADE, reservationId)))));
     }
 
 
     public static PendingOrderDetails createOrderDetails() {
-        return new PendingOrderDetails(BUYER_ID, RESERVATION_ID,
+        return createOrderDetails(RESERVATION_ID);
+    }
+
+    public static PendingOrderDetails createOrderDetails(UUID reservationId) {
+        return new PendingOrderDetails(BUYER_ID, reservationId,
                 CURRENT, EXPIRATION);
     }
 

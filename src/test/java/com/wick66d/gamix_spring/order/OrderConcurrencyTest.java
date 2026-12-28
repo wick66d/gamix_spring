@@ -69,7 +69,7 @@ class OrderConcurrencyTest {
 
     @RepeatedTest(10)
     void autoCompleteAndOpenDisputeWorks() throws Exception {
-        Order savedOrder = orderRepository.saveAndFlush(OrderFixtures.manualDeliveredOrder());
+        Order savedOrder = orderRepository.saveAndFlush(OrderFixtures.manualDeliveredOrder(UUID.randomUUID()));
         events.publishEvent(new OrderPaidEvent(
                 savedOrder.getId(),
                 savedOrder.getOrderItem().getSellerId(),

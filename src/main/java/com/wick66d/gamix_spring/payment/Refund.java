@@ -61,7 +61,7 @@ public class Refund {
 
     public void startProcessing(String providerRefundId, Instant now) {
         if (status != RefundStatus.REQUESTED) {
-            throw new InvalidRefundTransitionException("Payout has already started");
+            throw new InvalidRefundTransitionException("Refund has already started");
         }
 
         this.providerRefundId = providerRefundId;

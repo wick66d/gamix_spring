@@ -1,5 +1,6 @@
 package com.wick66d.gamix_spring.search.searchProduct.service;
 
+import com.wick66d.gamix_spring.exception.ProductNotFoundException;
 import com.wick66d.gamix_spring.search.mappers.SearchMapper;
 import com.wick66d.gamix_spring.search.searchCategory.SearchCategory;
 import com.wick66d.gamix_spring.search.searchProduct.NavbarEntry;
@@ -34,12 +35,12 @@ public class SearchProductService {
 
         var result = searchProductRepository.findByMarketType(marketType)
                 .stream().filter(product ->
-                        product.getName().toLowerCase().contains(sanitizedSearch) ||
-                                product.getCategories().stream().anyMatch(category ->
-                                        category.getName().toLowerCase().contains(sanitizedSearch)
-                                )
+                        product.getName().toLowerCase().contains(sanitizedSearch)
+                                || (product.getKeywords() != null && product.getKeywords().stream()
+                                .anyMatch(kw -> kw != null && kw.toLowerCase().contains(sanitizedSearch)))
+                                || (product.getCategories() != null && product.getCategories().stream()
+                                .anyMatch(cat -> cat.getName().toLowerCase().contains(sanitizedSearch)))
                 ).toList();
-
         return mapper.productToDtoList(result);
 
     }
@@ -72,10 +73,11 @@ public class SearchProductService {
 //    To change categories for the specific product - LoL RP -> dropdown -> change to LoL Skins
     public List<SearchCategory> getCategoriesByProductId(Long productId, MarketType marketType) {
         SearchProduct product = this.searchProductRepository.findSearchProductByMarketTypeAndId(marketType, productId);
-        if (product.getCategories().isEmpty()) {
-            return new ArrayList<>();
+        if (product == null) {
+            throw new ProductNotFoundException("Product not found");
         }
-        return product.getCategories();
+
+        return product.getCategories() == null ? List.of() : product.getCategories();
     }
 
 

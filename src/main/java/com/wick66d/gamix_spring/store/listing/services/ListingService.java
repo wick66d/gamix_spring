@@ -11,6 +11,8 @@ import com.wick66d.gamix_spring.store.category.entities.Category;
 import com.wick66d.gamix_spring.store.events.ListingPublishedEvent;
 import com.wick66d.gamix_spring.store.events.ListingUnpublishedEvent;
 import com.wick66d.gamix_spring.store.listing.ListingTextNormalizer;
+import com.wick66d.gamix_spring.store.listing.delivery.DeliveryCodeRepository;
+import com.wick66d.gamix_spring.store.listing.delivery.DeliveryCodeStatus;
 import com.wick66d.gamix_spring.store.listing.dtos.CreateListingDTO;
 import com.wick66d.gamix_spring.store.listing.dtos.ListingDTO;
 import com.wick66d.gamix_spring.store.listing.dtos.UpdateListingDTO;
@@ -51,6 +53,7 @@ import java.util.UUID;
 @Service
 public class ListingService {
     private final ListingRepository listingRepository;
+    private final DeliveryCodeRepository deliveryCodeRepository;
     private final ProductRepository productRepository;
     private final CategoryRepository categoryRepository;
     private final PlatformRepository platformRepository;
@@ -66,9 +69,10 @@ public class ListingService {
     private final MinimumPricePolicy minimumPricePolicy;
     private static final String OFFER_FINGERPRINT_CONSTRAINT = "uq_listing_offer_fingerprint_not_deleted";
 
-    public ListingService(ListingRepository listingRepository, PlatformRepository platformRepository, RegionRepository regionRepository,
+    public ListingService(ListingRepository listingRepository, DeliveryCodeRepository deliveryCodeRepository, PlatformRepository platformRepository, RegionRepository regionRepository,
                           ProductRepository productRepository, CategoryRepository categoryRepository, UserDirectory userDirectory, ListingModerationActionRepository moderationActionRepository, SellerEligibility sellerEligibility, ListingTextNormalizer textNormalizer, StoreEventMapper eventMapper, ApplicationEventPublisher events, Clock clock, StoreMapper storeMapper, MinimumPricePolicy minimumPricePolicy) {
         this.listingRepository = listingRepository;
+        this.deliveryCodeRepository = deliveryCodeRepository;
         this.platformRepository = platformRepository;
         this.regionRepository = regionRepository;
         this.productRepository = productRepository;
@@ -147,6 +151,20 @@ public class ListingService {
         recordAction(savedListing, ListingLifecycleActionType.CREATED, null, savedListing.getStatus(), LifecycleActorType.SELLER, sellerId, null, now);
 
         return storeMapper.toDto(savedListing);
+    }
+
+    @Transactional(readOnly = true)
+    public Page<ListingDTO> getOwnListings(UUID sellerId, Pageable pageable) {
+        return listingRepository.findAllBySeller_IdAndStatusNotOrderByCreatedAtDesc(sellerId, ListingStatus.DELETED, pageable)
+                .map(storeMapper::toDto);
+    }
+
+    @Transactional(readOnly = true)
+    public ListingDTO getOwnListing(UUID sellerId, Long listingId) {
+        Listing listing = listingRepository.findByIdAndSeller_IdAndStatusNot(listingId, sellerId,
+                ListingStatus.DELETED).orElseThrow(() -> new ListingNotFoundException("Specified listing was not found."));
+
+        return storeMapper.toDto(listing);
     }
 
     @Transactional
@@ -271,8 +289,13 @@ public class ListingService {
                     "Start by pausing a listing to reject new orders.");
         }
 
-
         listing.markDeleted(DeleteSource.SELLER, sellerId, reason, now);
+
+        if (listing.getListingType() == ListingType.AUTODELIVERY) {
+            deliveryCodeRepository.removeAvailableByListingId(
+                    listing.getId(), DeliveryCodeStatus.AVAILABLE, DeliveryCodeStatus.REMOVED, now);
+        }
+
         if (wasPublic) {
             events.publishEvent(new ListingUnpublishedEvent(listing.getId(), UnpublishReason.DELETED));
         }
@@ -284,7 +307,8 @@ public class ListingService {
     public void submitOwnReview(UUID sellerId, Long listingId) {
         sellerEligibility.requireVerifiedSeller(sellerId);
 
-        Listing listing = getOwnedListing(listingId, sellerId);
+        Listing listing = getOwnedLockedListing(listingId, sellerId);
+
         ListingStatus before = listing.getStatus();
         Instant now = clock.instant();
 
@@ -339,6 +363,7 @@ public class ListingService {
     @PreAuthorize("hasRole('ADMIN')")
     public ListingDTO getPendingListing(Long listingId) {
         Listing listing = this.listingRepository.findById(listingId)
+                .filter(l -> l.getStatus() == ListingStatus.PENDING_REVIEW)
                 .orElseThrow(() -> new ListingNotFoundException("Specified listing not found"));
         return storeMapper.toDto(listing);
     }
@@ -347,6 +372,8 @@ public class ListingService {
     @PreAuthorize("hasRole('ADMIN')")
     public void resumeListing(Long listingId, UUID adminId) {
         Listing listing = getListingForModeration(listingId);
+        sellerEligibility.requireVerifiedSeller(listing.getSeller().getId()); //checks and doesn't allow if seller is suspended even for admin to resume
+
         Instant now = clock.instant();
         ListingStatus before = listing.getStatus();
 
@@ -375,8 +402,9 @@ public class ListingService {
     @PreAuthorize("hasRole('ADMIN')")
     public void approveListing(Long listingId, UUID adminId) {
         Listing listing = getListingForModeration(listingId);
-        Instant now = clock.instant();
+        sellerEligibility.requireVerifiedSeller(listing.getSeller().getId()); //checks and doesn't allow if seller is suspended even for admin to resume
 
+        Instant now = clock.instant();
         ListingStatus before = listing.getStatus();
 
         listing.approve(adminId, now, now);
@@ -404,12 +432,20 @@ public class ListingService {
     @PreAuthorize("hasRole('ADMIN')")
     public void softDeleteListing(UUID adminId, String reason, Long listingId) {
         Listing listing = getListingForModeration(listingId);
-        boolean wasPublic = listing.getStatus() == ListingStatus.ACTIVE;
+        if (!listing.getActiveReservations().isEmpty()) {
+            throw new InvalidListingTransitionException("A listing with pending reservations cannot be deleted. Pause it first.");
+        }
+
         Instant now = clock.instant();
+        boolean wasPublic = listing.getStatus() == ListingStatus.ACTIVE;
 
         ListingStatus before = listing.getStatus();
 
         listing.markDeleted(DeleteSource.ADMIN, adminId, reason, now);
+        if (listing.getListingType() == ListingType.AUTODELIVERY) {
+            deliveryCodeRepository.removeAvailableByListingId(
+                    listing.getId(), DeliveryCodeStatus.AVAILABLE, DeliveryCodeStatus.REMOVED, now);
+        }
         if (wasPublic) {
             events.publishEvent(new ListingUnpublishedEvent(listing.getId(), UnpublishReason.DELETED));
         }
@@ -522,11 +558,6 @@ public class ListingService {
     private @NonNull Region getRegion(Long id, Long productId) {
         return this.regionRepository.findByIdAndProduct_Id(id, productId)
                 .orElseThrow(() -> new RegionNotSupportedException("This region is not supported for this product."));
-    }
-
-    private @NonNull Listing getOwnedListing(Long listingId, UUID sellerId) {
-        return this.listingRepository.findByIdAndSeller_Id(listingId, sellerId)
-                .orElseThrow(() -> new ListingNotFoundException("Specified listing was not found."));
     }
 
     private @NonNull Listing getOwnedLockedListing(Long listingId, UUID sellerId) {

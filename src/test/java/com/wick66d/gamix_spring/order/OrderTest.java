@@ -359,7 +359,7 @@ public class OrderTest {
 
     @Test
     void refundCannotStartTwice() {
-        Order order = refundedOrder(disputedOrder(BUYER_ID, manualDeliveredOrder()));
+        Order order = refundPendingOrder(disputedOrder(BUYER_ID, manualDeliveredOrder()));
 
         assertThrows(InvalidOrderTransitionException.class,
                 () -> order.startRefund(RefundDecision.sellerDidNotAnswerDispute(), LATER));
@@ -370,7 +370,7 @@ public class OrderTest {
         Order order = disputedOrder(BUYER_ID, manualDeliveredOrder());
         assertThrows(InvalidOrderTransitionException.class, () -> order.markRefund(LATER));
 
-        refundedOrder(order).markRefund(LATER);
+        refundPendingOrder(order).markRefund(LATER);
 
         assertEquals(OrderStatus.REFUNDED, order.getOrderStatus());
         assertEquals(LATER, order.getRefundedAt());
@@ -400,7 +400,7 @@ public class OrderTest {
     @Test
     void onlyADisputedOrderCanBeResolvedForTheSeller() {
         Order delivered = manualDeliveredOrder();
-        Order refunding = refundedOrder(disputedOrder(BUYER_ID, manualDeliveredOrder()));
+        Order refunding = refundPendingOrder(disputedOrder(BUYER_ID, manualDeliveredOrder()));
 
         assertThrows(InvalidOrderTransitionException.class,
                 () -> delivered.resolveDisputeForSeller(UUID.randomUUID(), "note", LATER));

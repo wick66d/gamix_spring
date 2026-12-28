@@ -358,7 +358,9 @@ public class Listing {
             throw new InvalidListingTransitionException("Listing cannot be paused");
         }
 
-        if (pauseSource == null || (actorId != null && pauseSource == PauseSource.SYSTEM)) {
+        if (pauseSource == null
+                || (pauseSource == PauseSource.SYSTEM && actorId != null)
+                || (pauseSource != PauseSource.SYSTEM && actorId == null)) {
             throw new IllegalArgumentException("Pause source and actor are required");
         }
 
@@ -397,8 +399,9 @@ public class Listing {
     public void markDeleted(DeleteSource deleteSource, UUID actorId, String deletionReason, Instant now) {
         if (status == ListingStatus.DELETED) {
             throw new InvalidListingTransitionException("A deleted listing cannot be deleted twice");
-        } else if (status == ListingStatus.PENDING_REVIEW && deleteSource == DeleteSource.SELLER) {
-            throw new InvalidListingTransitionException("A pending review listing cannot be deleted");
+        } else if (deleteSource == DeleteSource.SELLER && (status == ListingStatus.PENDING_REVIEW
+                || (status == ListingStatus.PAUSED && lastPauseSource != PauseSource.SELLER))) {
+            throw new InvalidListingTransitionException("This listing cannot be deleted by the seller in its current state");
         }
         status = ListingStatus.DELETED;
         this.lastDeleteSource = deleteSource;

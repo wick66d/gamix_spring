@@ -5,6 +5,7 @@ import com.wick66d.gamix_spring.exception.PayoutNotAllowedException;
 import com.wick66d.gamix_spring.exception.PayoutNotFoundException;
 import com.wick66d.gamix_spring.exception.UnauthorizedException;
 import com.wick66d.gamix_spring.ledger.SellerBalances;
+import com.wick66d.gamix_spring.seller.SellerEligibility;
 import com.wick66d.gamix_spring.shared.Currency;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
@@ -21,29 +22,31 @@ class PayoutService {
     private final PayoutRepository payoutRepository;
     private final SellerBalances sellerBalances;
     private final PayoutGateway payoutGateway;
+    private final SellerEligibility sellerEligibility;
     private final Clock clock;
     private static final BigDecimal MINIMUM_PAYOUT_AMOUNT = new BigDecimal("5.00");
 
     PayoutService(PayoutRepository payoutRepository, SellerBalances sellerBalances, PayoutGateway payoutGateway, Clock clock,
-                  @Value("${gamix.payments.timeout:PT30M}") Duration payoutTimeout) {
+                  @Value("${gamix.payments.timeout:PT30M}") Duration payoutTimeout, SellerEligibility sellerEligibility) {
         this.payoutRepository = payoutRepository;
         this.sellerBalances = sellerBalances;
         this.payoutGateway = payoutGateway;
         this.clock = clock;
+        this.sellerEligibility = sellerEligibility;
     }
 
     @Transactional
     public PayoutResponse startPayout(UUID sellerId, BigDecimal amount, UUID idempotencyKey) {
-        Payout existingPayout = payoutRepository.findByIdempotencyKey(idempotencyKey).orElse(null);
-
-        if (existingPayout != null) {
-            validateExistingPayout(existingPayout, amount, Currency.DEFAULT, sellerId);
-
-            return PayoutResponse.from(existingPayout);
-        }
+        sellerEligibility.requireVerifiedSeller(sellerId);
 
         if (amount == null) {
             throw new PayoutNotAllowedException("Payout needs to be valid");
+        }
+
+        Payout existingPayout = payoutRepository.findByIdempotencyKey(idempotencyKey).orElse(null);
+        if (existingPayout != null) {
+            validateExistingPayout(existingPayout, amount, Currency.DEFAULT, sellerId);
+            return PayoutResponse.from(existingPayout);
         }
 
         if (amount.compareTo(MINIMUM_PAYOUT_AMOUNT) < 0) {

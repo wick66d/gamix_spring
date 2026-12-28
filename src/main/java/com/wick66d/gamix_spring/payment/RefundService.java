@@ -73,8 +73,13 @@ class RefundService implements OrderRefunds {
         Payment payment = paymentRepository.findByOrderIdAndStatusForUpdate(orderId, PaymentStatus.CAPTURED).orElseThrow(
                 () -> new PaymentNotFoundException("Payment not found"));
 
-        Refund lastRefund = refundRepository.findFirstByOrderIdOrderByCreatedAtDesc(orderId).orElseThrow(
-                () -> new RefundNotFoundException("This order has no refund to retry"));
+        Optional<Refund> racedRefund = findExistingRefund(orderId, idempotencyKey);
+        if (racedRefund.isPresent()) {
+            return RefundResponse.from(racedRefund.get());
+        }
+
+        Refund lastRefund = refundRepository.findFirstByOrderIdOrderByCreatedAtDesc(orderId)
+                .orElseThrow(() -> new RefundNotFoundException("This order has no refund to retry"));
 
         if (lastRefund.getStatus() != RefundStatus.FAILED) {
             throw new RefundNotAllowedException("Only a failed refund can be retried");

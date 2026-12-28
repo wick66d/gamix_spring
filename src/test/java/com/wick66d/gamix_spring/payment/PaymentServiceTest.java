@@ -102,6 +102,7 @@ public class PaymentServiceTest {
     void repeatedIdempotencyKeyReturnsExistingPayment() {
         Payment existing = processingPayment();
         when(paymentRepository.findByIdempotencyKey(IDEMPOTENCY_KEY)).thenReturn(Optional.of(existing));
+        when(paymentGateway.providerName()).thenReturn("MOCK");
 
         PaymentResponse response = paymentService.startPayment(ORDER_ID, BUYER_ID, IDEMPOTENCY_KEY);
 

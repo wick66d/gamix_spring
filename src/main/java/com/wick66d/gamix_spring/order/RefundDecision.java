@@ -1,5 +1,8 @@
 package com.wick66d.gamix_spring.order;
 
+import com.wick66d.gamix_spring.exception.InvalidOrderDetailsException;
+import com.wick66d.gamix_spring.exception.InvalidOrderTransitionException;
+
 import java.util.UUID;
 
 /**
@@ -7,6 +10,14 @@ import java.util.UUID;
  * exactly one order status, so nobody can refund a disputed order without the dispute being decided first.
  */
 public record RefundDecision(OrderStatus from, OrderActorType actorType, UUID actorId, String reason) {
+    public RefundDecision {
+        if (from != OrderStatus.CONFIRMED && from != OrderStatus.DISPUTED && from != OrderStatus.COMPLETED) {
+            throw new InvalidOrderTransitionException("Refunds may only start from CONFIRMED, DISPUTED, or COMPLETED");
+        }
+        if (actorType == null) {
+            throw new InvalidOrderDetailsException("Refund actor type is required");
+        }
+    }
 
     public static RefundDecision sellerDidNotStart() {
         return new RefundDecision(OrderStatus.CONFIRMED, OrderActorType.SYSTEM, null,

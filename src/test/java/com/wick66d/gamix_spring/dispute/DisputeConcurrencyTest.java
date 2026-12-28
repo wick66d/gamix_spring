@@ -1,11 +1,7 @@
 package com.wick66d.gamix_spring.dispute;
 
 import com.wick66d.gamix_spring.exception.InvalidOrderTransitionException;
-import com.wick66d.gamix_spring.order.Order;
-import com.wick66d.gamix_spring.order.OrderFixtures;
-import com.wick66d.gamix_spring.order.OrderRepository;
-import com.wick66d.gamix_spring.order.OrderService;
-import com.wick66d.gamix_spring.order.OrderStatus;
+import com.wick66d.gamix_spring.order.*;
 import org.junit.jupiter.api.RepeatedTest;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -45,7 +41,7 @@ class DisputeConcurrencyTest {
 
     @RepeatedTest(10)
     void doubleClickOnDisputeOpensOnlyOne() throws Exception {
-        UUID orderId = orderRepository.saveAndFlush(OrderFixtures.manualDeliveredOrder()).getId();
+        UUID orderId = orderRepository.saveAndFlush(OrderFixtures.manualDeliveredOrder(UUID.randomUUID())).getId();
         AtomicInteger rejected = new AtomicInteger();
 
         race(rejected,
@@ -59,7 +55,7 @@ class DisputeConcurrencyTest {
 
     @RepeatedTest(10)
     void disputeWhileTheSellerDeliversNeverLeavesHalfADispute() throws Exception {
-        Order order = inFulfillmentOrder(SELLER_ID, confirmedOrder(processingOrder(pendingOrder())));
+        Order order = inFulfillmentOrder(SELLER_ID, confirmedOrder(processingOrder(pendingOrder(UUID.randomUUID()))));
         UUID orderId = orderRepository.saveAndFlush(order).getId();
 
         race(new AtomicInteger(),

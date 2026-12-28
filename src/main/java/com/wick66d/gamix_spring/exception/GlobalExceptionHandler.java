@@ -1,16 +1,25 @@
 package com.wick66d.gamix_spring.exception;
 
+import org.springframework.data.core.PropertyReferenceException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.orm.ObjectOptimisticLockingFailureException;
+import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ControllerAdvice;
 import org.springframework.web.bind.annotation.ExceptionHandler;
+
+import java.util.stream.Collectors;
 
 @ControllerAdvice
 public class GlobalExceptionHandler {
     @ExceptionHandler(UnsupportedCharacterException.class)
     public ResponseEntity<String> handleUnsupportedCharacter(UnsupportedCharacterException ex) {
         return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(ex.getMessage());
+    }
+
+    @ExceptionHandler(DuplicateProductException.class)
+    public ResponseEntity<String> handleDuplicateProductException(DuplicateProductException ex) {
+        return ResponseEntity.status(HttpStatus.CONFLICT).body(ex.getMessage());
     }
 
     @ExceptionHandler(RefundNotAllowedException.class)
@@ -226,10 +235,31 @@ public class GlobalExceptionHandler {
         return ResponseEntity.status(HttpStatus.CONFLICT).body(ex.getMessage());
     }
 
-
     @ExceptionHandler(ObjectOptimisticLockingFailureException.class)
     public ResponseEntity<?> handleConcurrentUpdate() {
-        return ResponseEntity.status(HttpStatus.CONFLICT).body("Listing availability changed. Please try again");
+        return ResponseEntity.status(HttpStatus.CONFLICT).body("Resource was modified concurrently. Please try again");
+    }
+
+    //What it does: Runs whenever @Valid on a controller @RequestBody fails (e.g., @NotBlank, @Positive, @Size).
+    @ExceptionHandler(MethodArgumentNotValidException.class)
+    public ResponseEntity<String> handleValidation(MethodArgumentNotValidException ex) {
+        String msg = ex.getBindingResult().getFieldErrors().stream() //gets the list of every field that failed validation.
+                .map(e -> e.getField() + ": " + e.getDefaultMessage()) //turns each one into "field: reason".
+                .collect(Collectors.joining(", ")); //joins them into one readable string.
+        return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(msg);
+    }
+
+    //Runs when a client passes a ?sort= field name on a Pageable endpoint that doesn't exist on the JPA entity.
+    //example : GET /seller/listings?sort=banana
+    @ExceptionHandler(PropertyReferenceException.class)
+    public ResponseEntity<String> handleInvalidSort(PropertyReferenceException ex) {
+        return ResponseEntity.status(HttpStatus.BAD_REQUEST).body("Invalid sort property: " + ex.getPropertyName());
+    }
+
+    //Catches places in your code that throw Java's built-in IllegalArgumentException for bad caller input
+    @ExceptionHandler(IllegalArgumentException.class)
+    public ResponseEntity<String> handleIllegalArgument(IllegalArgumentException ex) {
+        return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(ex.getMessage());
     }
 
     @ExceptionHandler(PaymentNotFoundException.class)

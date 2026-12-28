@@ -12,9 +12,9 @@ public record SellerProfileResponse(
         Instant verifiedAt,
         Instant rejectedAt,
         Instant suspendedAt,
-        String rejectionReason
-) {
-    public static SellerProfileResponse from(SellerProfile profile){
+        String rejectionReason,
+        String suspensionReason) {
+    public static SellerProfileResponse from(SellerProfile profile) {
         return new SellerProfileResponse(
                 profile.getId(),
                 profile.getUser().getUsername(),
@@ -24,7 +24,8 @@ public record SellerProfileResponse(
                 profile.getVerifiedAt(),
                 profile.getRejectedAt(),
                 profile.getSuspendedAt(),
-                profile.getRejectionReason()
+                profile.getRejectionReason(),
+                profile.getSuspensionReason()
         );
     }
 }

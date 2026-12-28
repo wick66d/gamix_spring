@@ -1,5 +1,7 @@
 package com.wick66d.gamix_spring.store.product;
 
+import com.wick66d.gamix_spring.exception.DuplicateProductException;
+import com.wick66d.gamix_spring.exception.InvalidListingDetailsException;
 import com.wick66d.gamix_spring.exception.ProductNotFoundException;
 import com.wick66d.gamix_spring.store.events.ProductCreatedEvent;
 import com.wick66d.gamix_spring.store.events.ProductDeletedEvent;
@@ -29,12 +31,14 @@ public class ProductService {
 
     @Transactional
     public ProductDTO createProduct(CreateProductDTO dto) {
-        Product product = new Product(dto.name(), dto.marketType(), dto.searchKeywords());
-        boolean nameChanged = dto.name() != null && !dto.name().equals(product.getName());
-
-        if (nameChanged && productRepository.existsByNameIgnoreCase(dto.name())) {
-            throw new IllegalArgumentException("A product with this name already exists");
+        if (dto.name() == null || dto.name().isBlank()) {
+            throw new InvalidListingDetailsException("Product name must not be blank");
         }
+        if (productRepository.existsByNameIgnoreCase(dto.name())) {
+            throw new DuplicateProductException("A product with this name already exists");
+        }
+
+        Product product = new Product(dto.name(), dto.marketType(), dto.searchKeywords());
 
         Product savedProduct = productRepository.save(product);
 
@@ -53,10 +57,12 @@ public class ProductService {
         boolean nameChanged = dto.name() != null && !dto.name().equals(product.getName());
 
         if (nameChanged && productRepository.existsByNameIgnoreCaseAndIdNot(dto.name(), productId)) {
-            throw new IllegalArgumentException("A product with this name already exists");
+            throw new DuplicateProductException("A product with this name already exists");
         }
 
         boolean changed = product.updateDetails(dto.name(), dto.searchKeywords());
+
+        ProductDTO response = storeMapper.toProductDTO(product);
 
         if (changed) {
             productRepository.flush();
@@ -64,7 +70,7 @@ public class ProductService {
             events.publishEvent(storeEventMapper.toProductUpdatedEvent(product));
         }
 
-        return storeMapper.toProductDTO(product);
+        return response;
     }
 
     @Transactional
@@ -72,6 +78,7 @@ public class ProductService {
         if (this.productRepository.findById(id).isEmpty()) {
             throw new ProductNotFoundException("Product with the specified id was not found.");
         }
+        
         this.productRepository.deleteById(id);
         ProductDeletedEvent event = new ProductDeletedEvent(id);
 

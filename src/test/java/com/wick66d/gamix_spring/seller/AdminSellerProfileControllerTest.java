@@ -159,7 +159,7 @@ class AdminSellerProfileControllerTest {
         String reason = "Repeated marketplace policy violations";
 
         when(sellerProfileService.suspendProfile(SELLER_ID, reason))
-                .thenReturn(suspendedSellerResponse());
+                .thenReturn(suspendedSellerResponse(reason));
 
         mockMvc.perform(post("/admin/seller/{sellerId}/suspend", SELLER_ID)
                         .with(adminJwt())
@@ -169,7 +169,8 @@ class AdminSellerProfileControllerTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.userId").value(SELLER_ID.toString()))
                 .andExpect(jsonPath("$.status").value("SUSPENDED"))
-                .andExpect(jsonPath("$.suspendedAt").value(DECIDED_AT.toString()));
+                .andExpect(jsonPath("$.suspendedAt").value(DECIDED_AT.toString()))
+                .andExpect(jsonPath("$.suspensionReason").value(reason));
 
         verify(sellerProfileService).suspendProfile(SELLER_ID, reason);
     }
@@ -216,19 +217,19 @@ class AdminSellerProfileControllerTest {
     }
 
     private static SellerProfileResponse pendingSellerResponse() {
-        return response(SellerOnboardingStatus.PENDING_REVIEW, null, null, null, null);
+        return response(SellerOnboardingStatus.PENDING_REVIEW, null, null, null, null, null);
     }
 
     private static SellerProfileResponse verifiedSellerResponse() {
-        return response(SellerOnboardingStatus.VERIFIED, DECIDED_AT, null, null, null);
+        return response(SellerOnboardingStatus.VERIFIED, DECIDED_AT, null, null, null, null);
     }
 
     private static SellerProfileResponse rejectedSellerResponse(String reason) {
-        return response(SellerOnboardingStatus.REJECTED, null, DECIDED_AT, null, reason);
+        return response(SellerOnboardingStatus.REJECTED, null, DECIDED_AT, null, reason, null);
     }
 
-    private static SellerProfileResponse suspendedSellerResponse() {
-        return response(SellerOnboardingStatus.SUSPENDED, null, null, DECIDED_AT, null);
+    private static SellerProfileResponse suspendedSellerResponse(String reason) {
+        return response(SellerOnboardingStatus.SUSPENDED, null, null, DECIDED_AT, null, reason);
     }
 
     private static SellerProfileResponse response(
@@ -236,7 +237,8 @@ class AdminSellerProfileControllerTest {
             Instant verifiedAt,
             Instant rejectedAt,
             Instant suspendedAt,
-            String rejectionReason
+            String rejectionReason,
+            String suspensionReason
     ) {
         return new SellerProfileResponse(
                 SELLER_ID,
@@ -247,7 +249,8 @@ class AdminSellerProfileControllerTest {
                 verifiedAt,
                 rejectedAt,
                 suspendedAt,
-                rejectionReason
+                rejectionReason,
+                suspensionReason
         );
     }
 }

@@ -1,5 +1,7 @@
 package com.wick66d.gamix_spring.search.searchListing;
 
+import com.wick66d.gamix_spring.store.InventoryStatus;
+import com.wick66d.gamix_spring.store.ListingStatus;
 import com.wick66d.gamix_spring.store.MarketType;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -90,7 +92,5 @@ public interface SearchListingRepository extends JpaRepository<SearchListing, Lo
             @Param("name") String name
     );
 
-    SearchListing getSearchListingById(Long id);
-
-    List<SearchListing> findTop5BySellerIdAndIdNot(UUID sellerId, Long currentListingId);
+    List<SearchListing> findTop5BySellerIdAndIdNotAndInventoryStatusAndStatus(UUID sellerId, Long currentListingId, InventoryStatus inventoryStatus, ListingStatus status);
 }

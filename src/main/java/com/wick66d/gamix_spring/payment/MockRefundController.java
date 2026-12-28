@@ -1,6 +1,7 @@
 package com.wick66d.gamix_spring.payment;
 
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
+import org.springframework.context.annotation.Profile;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.oauth2.jwt.Jwt;
@@ -10,6 +11,7 @@ import java.util.UUID;
 
 @RestController
 @RequestMapping("/refunds/mock")
+@Profile({"local", "test"})
 @ConditionalOnProperty(
         name = "gamix.payment.provider",
         havingValue = "mock"

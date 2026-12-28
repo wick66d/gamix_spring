@@ -451,7 +451,7 @@ public class ListingTest {
             ReflectionTestUtils.setField(listing.getProduct(), "id", 1L);
 
             Product otherProduct = ListingFixtures.product();
-            ReflectionTestUtils.setField(listing.getProduct(), "id", 2L);
+            ReflectionTestUtils.setField(otherProduct, "id", 2L);
             Platform foreignPlatform = new Platform("Xbox", otherProduct);
             foreignPlatform.setId(2L);
 

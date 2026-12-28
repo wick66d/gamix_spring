@@ -61,10 +61,10 @@ public class OrderIntegrationTest {
     @Test
     void expiredAcceptByOrdersQueryFiltering() {
         // acceptBy is OrderFixtures.ACCEPT_BY for every confirmed order here
-        Order late = orderRepository.save(confirmedOrder(processingOrder(pendingOrder())));
-        Order alreadyStarted = orderRepository.save(inFulfillmentOrder(SELLER_ID, confirmedOrder(processingOrder(pendingOrder()))));
-        Order alreadyDisputed = orderRepository.save(disputedOrder(BUYER_ID, confirmedOrder(processingOrder(pendingOrder()))));
-        Order unpaid = orderRepository.save(pendingOrder());
+        Order late = orderRepository.save(confirmedOrder(processingOrder(pendingOrder(UUID.randomUUID()))));
+        Order alreadyStarted = orderRepository.save(inFulfillmentOrder(SELLER_ID, confirmedOrder(processingOrder(pendingOrder(UUID.randomUUID())))));
+        Order alreadyDisputed = orderRepository.save(disputedOrder(BUYER_ID, confirmedOrder(processingOrder(pendingOrder(UUID.randomUUID())))));
+        Order unpaid = orderRepository.save(pendingOrder(UUID.randomUUID()));
         orderRepository.flush();
 
         testClock.setInstant(ACCEPT_BY.minusSeconds(1));

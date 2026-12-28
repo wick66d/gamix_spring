@@ -1,0 +1,66 @@
+/*
+ * Every color of the site. The main green is the one from the reference picture, the others are shades of it.
+ * Only errors have a color of their own.
+ *
+ * light-dark(a, b) means: a in light mode, b in dark mode. ThemeService switches between the two.
+ */
+:root {
+  color-scheme: light;
+
+  --green: #1a8f3f;
+  --green-deep: #0f6b2c;
+  --green-night: #0b4a20;
+  --green-light: #8fdda0;
+  --green-mint: #dcf4e0;
+
+  --page: light-dark(white, #0a1b10);
+  --surface: light-dark(white, #11291a);
+  --tint: light-dark(#eef8f0, #17351f);
+  --text: light-dark(#0b2a15, #eefaf0);
+  --quiet: light-dark(#3f6349, #a6ccb0);
+  --accent: light-dark(#0f6b2c, #8fdda0);
+  --line: light-dark(#c4e2ca, #2a5538);
+  --field: light-dark(#4f9a66, #4f8f63);
+  --error: light-dark(#a3271d, #ffaba1);
+  --error-tint: light-dark(#fdeeec, #3a1614);
+
+  /* The side of everything that sticks out of the page. */
+  --side: light-dark(#a5d6b0, #2a5538);
+  --side-hover: var(--green);
+
+  /* The four shades of the pixel art. */
+  --tone-ink: light-dark(#0b3b1d, #04120a);
+  --tone-green: light-dark(var(--green), #2fa653);
+  --tone-light: #86dc94;
+  --tone-white: white;
+}
+
+/* On the green itself, the pixel art needs lighter shades. Texts and icons turn white. */
+.on-green {
+  color: white;
+
+  --focus: white;
+  --tone-ink: #0b3b1d;
+  --tone-green: #4cbd68;
+  --tone-light: #b4efbb;
+}
+
+path[data-tone='#'] {
+  fill: var(--tone-ink);
+}
+
+path[data-tone='G'] {
+  fill: var(--tone-green);
+}
+
+path[data-tone='l'] {
+  fill: var(--tone-light);
+}
+
+path[data-tone='w'] {
+  fill: var(--tone-white);
+}
+
+path[data-tone='c'] {
+  fill: currentColor;
+}

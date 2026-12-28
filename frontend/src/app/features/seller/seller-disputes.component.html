@@ -1,0 +1,72 @@
+<div class="page">
+  <header class="band on-green">
+    <h1>Disputes about my sales</h1>
+    <nav class="tabs" aria-label="Status">
+      @for (option of statuses; track option) {
+        <a
+          routerLink="/seller/disputes"
+          [queryParams]="{ status: option }"
+          [attr.aria-current]="option === status() ? 'page' : null"
+          >{{ option | label }}</a
+        >
+      }
+    </nav>
+  </header>
+
+  @if (action.error(); as error) {
+    <p role="alert">{{ error }}</p>
+  }
+  @if (loading.error(); as error) {
+    <p role="alert">{{ error }}</p>
+  } @else if (disputes(); as page) {
+    @for (dispute of page.content; track dispute.id) {
+      <article class="card">
+        <h2>{{ dispute.reason | label }}</h2>
+        <p class="meta">
+          Order <span class="pixel">{{ dispute.orderId }}</span>, opened
+          {{ dispute.createdAt | date: 'medium' }}
+        </p>
+        <p class="typed">Buyer: {{ dispute.buyerEvidence }}</p>
+        @if (dispute.sellerResponse) {
+          <p class="typed">You: {{ dispute.sellerResponse }}</p>
+        }
+        @if (dispute.resolutionNote) {
+          <p class="typed">Decision: {{ dispute.resolutionNote }}</p>
+        }
+        @if (dispute.status === 'RESOLVED_SELLER') {
+          <p>
+            If you had already delivered, you were paid. If not, the order went on with a new
+            deadline. You find it under
+            <a routerLink="/seller/sales" [queryParams]="{ status: 'IN_FULFILLMENT' }">Sales</a>.
+          </p>
+        }
+        @if (dispute.status === 'OPEN') {
+          <p>
+            Answer before {{ dispute.sellerResponseDeadline | date: 'medium' }}. Without an answer
+            the buyer is refunded.
+          </p>
+          <div class="actions">
+            <button type="button" [disabled]="action.busy()" (click)="accept(dispute)">
+              Refund the buyer
+            </button>
+          </div>
+          <app-reason-form
+            label="Why is the buyer wrong? An admin reads this."
+            action="Contest"
+            [maxLength]="2000"
+            [disabled]="action.busy()"
+            (confirmed)="contest(dispute, $event)"
+          />
+        }
+      </article>
+    } @empty {
+      <p class="empty">
+        <app-sprite name="chest" [size]="96" />
+        No disputes with this status.
+      </p>
+    }
+    <app-pager [page]="page" (pageChange)="goToPage($event)" />
+  } @else {
+    <app-loading />
+  }
+</div>

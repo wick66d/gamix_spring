@@ -1,0 +1,91 @@
+<div class="page">
+  <header class="band on-green">
+    <h1>Listings</h1>
+  </header>
+
+  @if (action.error(); as error) {
+    <p role="alert">{{ error }}</p>
+  }
+
+  <section class="stack">
+    <h2>Waiting for review</h2>
+    @if (loading.error(); as error) {
+      <p role="alert">{{ error }}</p>
+    } @else if (pending(); as page) {
+      @for (listing of page.content; track listing.id) {
+        <article class="card">
+          <h3>{{ listing.title }}</h3>
+          <p class="typed">{{ listing.description }}</p>
+          <p class="meta">
+            Number {{ listing.id }}, {{ listing.productName }}, {{ listing.categoryName }},
+            {{ listing.listingType | label }}, {{ listing.price | currency: 'EUR' }}, by
+            {{ listing.sellerName }}
+          </p>
+          <div class="actions">
+            <button
+              class="primary"
+              type="button"
+              [disabled]="action.busy()"
+              (click)="approve(listing)"
+            >
+              Approve
+            </button>
+          </div>
+          <app-reason-form
+            action="Reject"
+            [disabled]="action.busy()"
+            (confirmed)="reject(listing, $event)"
+          />
+        </article>
+      } @empty {
+        <p>Nothing to review.</p>
+      }
+      <app-pager [page]="page" (pageChange)="loadPending($event)" />
+    } @else {
+      <app-loading />
+    }
+  </section>
+
+  <section class="stack">
+    <h2>Any listing</h2>
+    <form class="inline" (submit)="find($event, listingId.valueAsNumber)">
+      <label>Listing number <input #listingId type="number" min="1" step="1" required /></label>
+      <button type="submit" [disabled]="finding.busy()">Find</button>
+    </form>
+    @if (finding.error(); as error) {
+      <p role="alert">{{ error }}</p>
+    }
+    @if (found(); as listing) {
+      <article class="card">
+        <div class="row">
+          <h3>{{ listing.title }}</h3>
+          <app-status [value]="listing.status" />
+        </div>
+        <p class="meta">Sold by {{ listing.sellerName }}</p>
+        @if (listing.status === 'ACTIVE') {
+          <app-reason-form
+            action="Pause"
+            [disabled]="action.busy()"
+            (confirmed)="pause(listing, $event)"
+          />
+        }
+        @if (listing.status === 'PAUSED') {
+          <p>Paused: {{ listing.pauseReason }}</p>
+          <div class="actions">
+            <button type="button" [disabled]="action.busy()" (click)="resume(listing)">
+              Resume
+            </button>
+          </div>
+        }
+        @if (listing.status !== 'DELETED') {
+          <app-reason-form
+            action="Delete"
+            [maxLength]="255"
+            [disabled]="action.busy()"
+            (confirmed)="delete(listing, $event)"
+          />
+        }
+      </article>
+    }
+  </section>
+</div>

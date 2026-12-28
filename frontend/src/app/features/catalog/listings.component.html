@@ -1,0 +1,102 @@
+<div class="page">
+  <header class="band on-green">
+    <div class="band-title" appHoverArea>
+      <div class="stack">
+        <h1>{{ productName() ?? 'Listings' }}</h1>
+        <nav class="tabs" aria-label="Categories">
+          @for (category of categories(); track category.id) {
+            <a
+              [routerLink]="['/listings', productId(), category.id]"
+              [queryParams]="{ market: market() }"
+              [attr.aria-current]="category.id === categoryId() ? 'page' : null"
+              >{{ category.name }}</a
+            >
+          }
+        </nav>
+      </div>
+      @if (categorySprite(); as sprite) {
+        <app-voxel [name]="sprite" [size]="160" spin="once" />
+      }
+    </div>
+  </header>
+
+  @if (loadingFilters.error(); as error) {
+    <p role="alert">{{ error }}</p>
+  }
+
+  <div class="with-filters">
+    <details class="card" [open]="wideScreen">
+      <summary>Filters</summary>
+      <div class="stack">
+        <form class="stack" role="search" (submit)="searchFor($event, term.value)">
+          <label>
+            Search in titles
+            <input #term type="search" minlength="3" [value]="search() ?? ''" />
+          </label>
+          <button type="submit">Search</button>
+        </form>
+        <fieldset class="checks">
+          <legend>Platform</legend>
+          @for (platform of allPlatforms(); track platform.id) {
+            <label>
+              <input
+                type="checkbox"
+                [checked]="platforms().includes(platform.id)"
+                (change)="toggle('platforms', platform.id)"
+              />
+              {{ platform.name }}
+            </label>
+          }
+        </fieldset>
+        <fieldset class="checks">
+          <legend>Region</legend>
+          @for (region of allRegions(); track region.id) {
+            <label>
+              <input
+                type="checkbox"
+                [checked]="regions().includes(region.id)"
+                (change)="toggle('regions', region.id)"
+              />
+              {{ region.name }}
+            </label>
+          }
+        </fieldset>
+      </div>
+    </details>
+
+    <section class="stack" aria-label="Listings">
+      @if (loading.error(); as error) {
+        <p role="alert">{{ error }}</p>
+      } @else if (listings(); as page) {
+        <div class="results">
+          <p>
+            <strong>{{ page.totalElements }}</strong> for sale
+          </p>
+          <label>
+            Sort by
+            <select #order (change)="sortBy(order.value)">
+              <option value="" [selected]="!sort()">Default</option>
+              <option value="price,asc" [selected]="sort() === 'price,asc'">Cheapest first</option>
+              <option value="price,desc" [selected]="sort() === 'price,desc'">
+                Most expensive first
+              </option>
+            </select>
+          </label>
+        </div>
+        <ul class="grid">
+          @for (listing of page.content; track listing.id) {
+            <li><app-listing-card [listing]="listing" /></li>
+          } @empty {
+            <li class="empty">
+              <app-sprite name="chest" [size]="64" />
+              Nothing for sale with these filters.
+            </li>
+          }
+        </ul>
+        <app-pager [page]="page" (pageChange)="goToPage($event)" />
+      } @else {
+        <app-loading />
+      }
+    </section>
+  </div>
+</div>

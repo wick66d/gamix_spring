@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Gamix</title>
+    <base href="/" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light" />
+    <meta name="theme-color" content="#1a8f3f" />
+    <link rel="icon" type="image/svg+xml" href="favicon.svg" />
+    <script>
+      // Before anything is drawn, so that dark mode doesn't start with a white flash.
+      try {
+        if (localStorage.getItem('gamix-theme') === 'dark') {
+          document.documentElement.style.colorScheme = 'dark';
+        }
+      } catch {}
+    </script>
+  </head>
+  <body>
+    <app-root></app-root>
+  </body>
+</html>

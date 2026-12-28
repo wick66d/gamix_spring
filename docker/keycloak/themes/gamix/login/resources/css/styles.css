@@ -1,24 +1,29 @@
+/* The look of frontend/src/styles: white on green, with corners like in pixel art. */
+@font-face {
+    font-family: "Hanken Grotesk Variable";
+    font-weight: 100 900;
+    font-display: swap;
+    src: url("../fonts/hanken-grotesk.woff2") format("woff2");
+}
+
 :root {
-    --gamix-bg: #12051f;
-    --gamix-panel: #21172d;
-    --gamix-panel-strong: #2b2138;
-    --gamix-border: #4b3f5c;
-    --gamix-text: #ffffff;
-    --gamix-muted: #b8aec6;
-    --gamix-accent: #00d4ff;
-    --gamix-green: #00b894;
-    --gamix-green-hover: #00a884;
-    --gamix-danger: #ff5c5c;
+    --gamix-green: #1a8f3f;
+    --gamix-green-deep: #0f6b2c;
+    --gamix-green-night: #0b4a20;
+    --gamix-text: #0b2a15;
+    --gamix-field: #4f9a66;
+    --gamix-error: #a3271d;
+    --gamix-error-tint: #fdeeec;
 }
 
 /* Whole Keycloak page */
 body,
-.login-pf {
+.login-pf,
+.login-pf body {
     min-height: 100vh;
-    background: radial-gradient(circle at top, rgba(0, 212, 255, 0.12), transparent 32rem),
-    linear-gradient(180deg, #180725 0%, #08030d 100%);
+    background: var(--gamix-green);
     color: var(--gamix-text);
-    font-family: Arial, sans-serif;
+    font-family: "Hanken Grotesk Variable", system-ui, sans-serif;
 }
 
 /* Main page wrapper */
@@ -29,40 +34,56 @@ body,
     align-items: center;
     justify-content: center;
     padding: 40px 16px;
+    box-sizing: border-box;
 }
 
-/* GAMIX name area */
+/* GAMIX name area, next to the robot */
 #kc-header {
-    margin-bottom: 24px;
+    margin-bottom: 28px;
 }
 
 #kc-header-wrapper {
-    font-size: 30px;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 0;
+    font-size: 48px;
     font-weight: 800;
-    letter-spacing: 3px;
-    text-transform: uppercase;
-    color: var(--gamix-text);
+    letter-spacing: -0.05em;
+    line-height: 1;
+    text-transform: none;
+    color: white;
+}
+
+#kc-header-wrapper::before {
+    content: "";
+    width: 64px;
+    height: 64px;
+    background: url("../img/robot.svg") center / 100% 100%;
 }
 
 /* The actual login/register card */
-.card-pf,
+.login-pf-page .card-pf,
 #kc-form-card {
     width: 100%;
     max-width: 460px;
-    background: var(--gamix-panel);
-    border: 1px solid rgba(255, 255, 255, 0.08);
-    border-top: 3px solid var(--gamix-accent);
+    box-sizing: border-box;
+    background: white;
+    border: 0;
     border-radius: 8px;
-    padding: 36px 40px;
-    box-shadow: 0 24px 80px rgba(0, 0, 0, 0.45);
+    corner-shape: notch;
+    padding: 36px 40px 40px;
+    box-shadow: 0 8px 0 var(--gamix-green-night);
 }
 
 /* Page name: Sign in / Register */
 #kc-page-title {
-    margin: 0 0 28px;
-    text-align: center;
-    font-size: 24px;
-    font-weight: 700;
+    margin: 0 0 24px;
+    text-align: left;
+    font-size: 30px;
+    font-weight: 750;
+    letter-spacing: -0.03em;
+    line-height: 1.15;
     color: var(--gamix-text);
 }
 
@@ -70,7 +91,7 @@ body,
 .form-group,
 .pf-c-form__group,
 .pf-v5-c-form__group {
-    margin-bottom: 18px;
+    margin-bottom: 20px;
 }
 
 /* Labels */
@@ -78,10 +99,10 @@ label,
 .pf-c-form__label,
 .pf-v5-c-form__label {
     display: block;
-    margin-bottom: 8px;
+    margin-bottom: 6px;
     color: var(--gamix-text);
-    font-size: 14px;
-    font-weight: 700;
+    font-size: 17px;
+    font-weight: 650;
 }
 
 /* Inputs */
@@ -92,13 +113,15 @@ input[type="email"],
 .pf-c-form-control,
 .pf-v5-c-form-control {
     width: 100%;
-    min-height: 44px;
-    background: var(--gamix-panel-strong);
+    height: auto;
+    min-height: 48px;
+    background: white;
     color: var(--gamix-text);
-    border: 1px solid var(--gamix-border);
+    border: 2px solid var(--gamix-field);
     border-radius: 6px;
-    padding: 10px 12px;
-    font-size: 15px;
+    corner-shape: notch;
+    padding: 9px 14px;
+    font: 500 17px/1.4 "Hanken Grotesk Variable", system-ui, sans-serif;
     outline: none;
     box-sizing: border-box;
 }
@@ -110,55 +133,74 @@ input[type="email"]:focus,
 .form-control:focus,
 .pf-c-form-control:focus,
 .pf-v5-c-form-control:focus {
-    border-color: var(--gamix-accent);
-    box-shadow: 0 0 0 3px rgba(0, 212, 255, 0.16);
+    border-color: var(--gamix-green-deep);
+    outline: 3px solid #8fdda0;
 }
 
 /* Password eye button area */
 .pf-c-input-group,
 .pf-v5-c-input-group {
     display: flex;
-}
-
-.pf-c-input-group input,
-.pf-v5-c-input-group input {
-    border-top-right-radius: 0;
-    border-bottom-right-radius: 0;
-}
-
-.pf-c-input-group button,
-.pf-v5-c-input-group button,
-#passwordVisibilityToggle {
-    min-width: 46px;
-    background: var(--gamix-panel-strong);
+    gap: 8px;
+    background: none;
     color: var(--gamix-text);
-    border: 1px solid var(--gamix-border);
-    border-left: 0;
-    border-radius: 0 6px 6px 0;
 }
 
-/* Main submit button */
+.pf-c-input-group .pf-c-button.pf-m-control,
+.pf-v5-c-input-group .pf-v5-c-button.pf-m-control,
+#passwordVisibilityToggle {
+    min-width: 48px;
+    background: white;
+    color: var(--gamix-green-deep);
+    border: 2px solid var(--gamix-field);
+    border-radius: 6px;
+    corner-shape: notch;
+}
+
+/* Keycloak draws a second, gray outline around it */
+.pf-c-input-group .pf-c-button.pf-m-control::after,
+.pf-v5-c-input-group .pf-v5-c-button.pf-m-control::after {
+    border: 0;
+}
+
+/* Main submit button. It stands out like a key and goes down when it is pressed. */
 input[type="submit"],
 #kc-login,
 .pf-c-button.pf-m-primary,
 .pf-v5-c-button.pf-m-primary {
     width: 100%;
-    min-height: 46px;
-    margin-top: 10px;
+    min-height: 52px;
+    margin: 6px 0;
     background: var(--gamix-green);
     color: white;
-    border: none;
+    border: 0;
     border-radius: 6px;
-    font-size: 15px;
-    font-weight: 800;
+    corner-shape: notch;
+    box-shadow: 0 5px 0 var(--gamix-green-night);
+    font: 700 19px/1.2 "Hanken Grotesk Variable", system-ui, sans-serif;
     cursor: pointer;
+    transition: translate 0.12s, box-shadow 0.12s;
 }
 
 input[type="submit"]:hover,
 #kc-login:hover,
 .pf-c-button.pf-m-primary:hover,
 .pf-v5-c-button.pf-m-primary:hover {
-    background: var(--gamix-green-hover);
+    box-shadow: 0 8px 0 var(--gamix-green-night);
+    translate: 0 -3px;
+}
+
+input[type="submit"]:active,
+#kc-login:active,
+.pf-c-button.pf-m-primary:active,
+.pf-v5-c-button.pf-m-primary:active {
+    box-shadow: 0 1px 0 var(--gamix-green-night);
+    translate: 0 4px;
+}
+
+:is(button, a, input[type="submit"], input[type="checkbox"]):focus-visible {
+    outline: 3px solid var(--gamix-text);
+    outline-offset: 3px;
 }
 
 /* Register/login link section */
@@ -166,36 +208,63 @@ input[type="submit"]:hover,
 #kc-form-options,
 #kc-info,
 #kc-info-wrapper {
-    margin-top: 24px;
+    margin-top: 20px;
+    background: none;
     text-align: center;
-    color: var(--gamix-muted);
+    color: var(--gamix-text);
+    font-size: 17px;
 }
 
-a {
-    color: var(--gamix-accent);
-    text-decoration: none;
-}
-
+a,
 a:hover {
-    text-decoration: underline;
+    color: var(--gamix-green-deep);
+    font-weight: 600;
+    text-decoration: underline 2px;
+    text-underline-offset: 4px;
 }
 
 /* Error messages */
 .kc-feedback-text,
 .pf-c-alert,
+.pf-v5-c-alert,
+.pf-m-error {
+    color: var(--gamix-error);
+    font-size: 16px;
+    font-weight: 600;
+}
+
+.pf-c-alert,
 .pf-v5-c-alert {
-    color: var(--gamix-danger);
+    padding: 12px 16px;
+    background: var(--gamix-error-tint);
+    border: 0;
+    border-radius: 6px;
+    corner-shape: notch;
+    box-shadow: none;
+}
+
+.pf-c-form-control[aria-invalid="true"],
+.pf-v5-c-form-control[aria-invalid="true"] {
+    border-color: var(--gamix-error);
+    /* Keycloak's red error icon would repeat across the whole field */
+    background-image: none;
 }
 
 /* Mobile */
 @media (max-width: 520px) {
-    .card-pf,
+    .login-pf-page .card-pf,
     #kc-form-card {
         max-width: none;
-        padding: 28px 20px;
+        padding: 28px 20px 32px;
     }
 
     #kc-header-wrapper {
-        font-size: 24px;
+        font-size: 40px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    * {
+        transition: none !important;
     }
 }

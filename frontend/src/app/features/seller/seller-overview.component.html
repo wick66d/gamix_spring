@@ -1,0 +1,141 @@
+<div class="page">
+  <header class="band on-green">
+    <h1>Selling</h1>
+  </header>
+
+  @if (account.loadingProfile.error(); as error) {
+    <p role="alert">{{ error }}</p>
+  } @else if (account.profile(); as profile) {
+    <section class="card">
+      <div class="row">
+        <h2>Your seller profile</h2>
+        <app-status data-testid="seller-status" [value]="profile.status" />
+      </div>
+      @switch (profile.status) {
+        @case ('DRAFT') {
+          <p>Send your profile for review. An admin has to verify you before you can sell.</p>
+          <div class="actions">
+            <button
+              class="primary"
+              type="button"
+              [disabled]="action.busy()"
+              (click)="submitForReview()"
+            >
+              Send for review
+            </button>
+          </div>
+        }
+        @case ('PENDING_REVIEW') {
+          <p>
+            Sent on {{ profile.submittedAt | date: 'medium' }}. An admin is going to look at it.
+          </p>
+        }
+        @case ('REJECTED') {
+          <p>Rejected: {{ profile.rejectionReason }}</p>
+          <div class="actions">
+            <button
+              class="primary"
+              type="button"
+              [disabled]="action.busy()"
+              (click)="submitForReview()"
+            >
+              Send for review again
+            </button>
+          </div>
+        }
+        @case ('SUSPENDED') {
+          <p>You can't sell, withdraw or pay with your balance while you are suspended.</p>
+        }
+      }
+    </section>
+
+    @if (account.loadingBalance.error(); as error) {
+      <p role="alert">{{ error }}</p>
+    }
+    @if (account.balance(); as balance) {
+      <section class="stack">
+        <h2>Balance</h2>
+        <dl class="numbers">
+          <div class="card" appHoverArea>
+            <app-voxel name="coin" [size]="48" />
+            <dt>Available</dt>
+            <dd data-testid="available">{{ balance.available | currency: balance.currency }}</dd>
+          </div>
+          <div class="card" appHoverArea>
+            <app-voxel name="lock" [size]="48" />
+            <dt>Held until your orders complete</dt>
+            <dd data-testid="pending">{{ balance.pending | currency: balance.currency }}</dd>
+          </div>
+          <div class="card" appHoverArea>
+            <app-voxel name="boost" [size]="48" />
+            <dt>On its way to you</dt>
+            <dd data-testid="payout-pending">
+              {{ balance.payoutPending | currency: balance.currency }}
+            </dd>
+          </div>
+        </dl>
+        @if (balance.available < 0) {
+          <p>An order was refunded after you withdrew its money. Your next sales cover it first.</p>
+        }
+        @if (profile.status === 'VERIFIED') {
+          <form class="inline narrow" (submit)="startPayout($event, amount.valueAsNumber)">
+            <label>
+              Amount to withdraw in EUR
+              <input #amount type="number" min="5" step="0.01" [max]="balance.available" required />
+            </label>
+            <button
+              class="primary"
+              type="submit"
+              [disabled]="action.busy() || balance.available < 5"
+            >
+              Withdraw
+            </button>
+          </form>
+        }
+      </section>
+    }
+
+    @if (payout(); as payout) {
+      <section class="card">
+        <div class="row">
+          <h2>Your withdrawal</h2>
+          <app-status data-testid="payout-status" [value]="payout.status" />
+        </div>
+        <strong class="price">{{ payout.amount | currency: payout.currency }}</strong>
+        @if (payout.status === 'IN_PROGRESS' && payout.provider === 'MOCK') {
+          <p>This is a test payout, so you decide what the provider answers:</p>
+          <div class="actions">
+            <button
+              class="primary"
+              type="button"
+              [disabled]="action.busy()"
+              (click)="capturePayout(payout)"
+            >
+              Money arrives
+            </button>
+          </div>
+          <app-reason-form
+            action="Withdrawal fails"
+            [maxLength]="255"
+            [disabled]="action.busy()"
+            (confirmed)="failPayout(payout, $event)"
+          />
+        }
+      </section>
+    }
+  } @else if (account.profile() === null) {
+    <section class="empty">
+      <app-sprite name="player" [size]="96" />
+      <p>You don't have a seller profile yet.</p>
+      <button class="primary" type="button" [disabled]="action.busy()" (click)="createProfile()">
+        Start selling
+      </button>
+    </section>
+  } @else {
+    <app-loading />
+  }
+
+  @if (action.error(); as error) {
+    <p role="alert">{{ error }}</p>
+  }
+</div>

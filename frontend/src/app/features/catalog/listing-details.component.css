@@ -1,0 +1,32 @@
+.typed {
+  font-size: 1.1875rem;
+}
+
+aside .price {
+  color: var(--accent);
+  font-size: 3rem;
+  line-height: 1;
+}
+
+aside .inline label {
+  flex: 1 1 6rem;
+}
+
+aside .primary {
+  flex: 1 1 10rem;
+}
+
+/* On a phone the price comes first. */
+@media (max-width: 56rem) {
+  aside {
+    order: -1;
+  }
+}
+
+.more {
+  margin-top: 2.5rem;
+}
+
+.alone {
+  margin-top: 4rem;
+}

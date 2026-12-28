@@ -1,0 +1,271 @@
+/* ---------- Page and text ---------- */
+
+:root {
+  --font: 'Hanken Grotesk Variable', system-ui, sans-serif;
+  --font-pixel: 'Departure Mono', ui-monospace, monospace;
+
+  --content: 74rem;
+  --gutter: clamp(1rem, 4vw, 2.5rem);
+
+  /* A square bite out of every corner, like in pixel art. Browsers that can't do it draw round corners. */
+  --corner: 6px;
+
+  /* A triangle made of 8 × 8 pixels that points to the right. */
+  --arrow: polygon(
+    0 0,
+    25% 0,
+    25% 12.5%,
+    50% 12.5%,
+    50% 25%,
+    75% 25%,
+    75% 37.5%,
+    100% 37.5%,
+    100% 62.5%,
+    75% 62.5%,
+    75% 75%,
+    50% 75%,
+    50% 87.5%,
+    25% 87.5%,
+    25% 100%,
+    0 100%
+  );
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  /* Pages with and without a scrollbar are equally wide. */
+  overflow-y: scroll;
+  /* Whatever the browser scrolls to must not end up behind the header. */
+  scroll-padding-top: 7rem;
+  background: var(--page);
+  scrollbar-color: var(--green) var(--tint);
+}
+
+body {
+  margin: 0;
+  color: var(--text);
+  font: 400 1.0625rem/1.55 var(--font);
+  overflow-wrap: break-word;
+  text-size-adjust: 100%;
+}
+
+::selection {
+  background: var(--green);
+  color: white;
+}
+
+.on-green ::selection {
+  background: white;
+  color: var(--green-deep);
+}
+
+:focus-visible {
+  outline: 3px solid var(--focus, var(--text));
+  outline-offset: 3px;
+}
+
+h1,
+h2,
+h3 {
+  margin: 0;
+  font-weight: 750;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+
+h1 {
+  font-size: clamp(2.25rem, 5vw, 3.75rem);
+  line-height: 1;
+  letter-spacing: -0.035em;
+}
+
+/* Titles that a user typed can have 120 characters. */
+.long {
+  font-size: clamp(1.75rem, 3.6vw, 2.75rem);
+  line-height: 1.1;
+}
+
+h2 {
+  font-size: 1.75rem;
+}
+
+h3 {
+  font-size: 1.25rem;
+}
+
+p {
+  margin: 0;
+}
+
+a {
+  color: var(--accent);
+  font-weight: 600;
+  text-underline-offset: 0.2em;
+  text-decoration-thickness: 2px;
+}
+
+.on-green a {
+  color: inherit;
+}
+
+/* Codes that a buyer types into a game. The pixel font tells 0 from O and 1 from l. */
+code {
+  font: 1.375rem/1.4 var(--font-pixel);
+  overflow-wrap: anywhere;
+}
+
+.meta {
+  color: var(--quiet);
+  font-size: 0.9375rem;
+}
+
+.price {
+  font-size: 1.5rem;
+  font-weight: 750;
+  letter-spacing: -0.02em;
+  white-space: nowrap;
+}
+
+/* Text that a user typed keeps its line breaks. */
+.typed {
+  white-space: pre-line;
+}
+
+/* Only for screen readers. */
+.unseen {
+  position: absolute;
+  overflow: hidden;
+  width: 1px;
+  height: 1px;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* ---------- Layout ---------- */
+
+app-root {
+  display: flex;
+  flex-direction: column;
+  min-height: 100dvh;
+}
+
+main {
+  flex: 1;
+  padding-bottom: 6rem;
+  /* Spinning icons need a little more room than they take up. */
+  overflow-x: clip;
+}
+
+/* Angular's own elements are inline by default. */
+main :is(router-outlet + *, app-pager, app-reason-form, app-order-summary) {
+  display: block;
+}
+
+/* Contents in the middle. A band goes from one edge of the window to the other, its contents stay in the middle. */
+.page,
+.band {
+  display: grid;
+  grid-template-columns: minmax(var(--gutter), 1fr) minmax(0, var(--content)) minmax(
+      var(--gutter),
+      1fr
+    );
+}
+
+.page {
+  row-gap: 2rem;
+}
+
+.page > *,
+.band > * {
+  grid-column: 2;
+  min-width: 0;
+}
+
+.page > .band {
+  grid-column: 1 / -1;
+}
+
+/* The green area below the header. It dissolves into pixels at the bottom. */
+.band {
+  position: relative;
+  row-gap: 1.25rem;
+  margin-bottom: 2.5rem;
+  padding-block: 2.5rem 1.75rem;
+  background: var(--green);
+}
+
+.band::after {
+  content: '';
+  position: absolute;
+  /* One pixel over the edge, otherwise a thin line can shine through. */
+  inset: calc(100% - 1px) 0 auto;
+  height: 40px;
+  background: var(--green);
+  mask: url('./pixel-edge.svg') repeat-x top left / 480px 40px;
+}
+
+/* Text next to a picture. */
+.band-title {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 1.5rem;
+  align-items: center;
+}
+
+/* A picture in a band gives way on a phone. */
+@media (max-width: 48rem) {
+  .band-title app-voxel {
+    zoom: 0.55;
+  }
+}
+
+.lead {
+  font-size: clamp(1.1875rem, 2.2vw, 1.5rem);
+  font-weight: 700;
+  line-height: 1.35;
+}
+
+.narrow {
+  width: 100%;
+  max-width: 48rem;
+}
+
+/* The main thing on the left, facts on the right. */
+.split {
+  display: grid;
+  grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr);
+  gap: 2rem;
+  align-items: start;
+}
+
+/* Filters on the left, results on the right. */
+.with-filters {
+  display: grid;
+  grid-template-columns: 16rem minmax(0, 1fr);
+  gap: 2.5rem;
+  align-items: start;
+}
+
+@media (max-width: 56rem) {
+  .split,
+  .with-filters {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* ---------- Animations ---------- */
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}

@@ -1,0 +1,42 @@
+<div class="page">
+  <header class="band on-green">
+    <h1>Mock checkout</h1>
+  </header>
+
+  @if (loading.error(); as error) {
+    <p role="alert">{{ error }}</p>
+  } @else if (payment(); as payment) {
+    <div class="stack narrow">
+      <section class="card" appHoverArea>
+        <div class="row">
+          <div class="with-picture">
+            <app-voxel name="coin" [size]="64" spin="once" />
+            <h2>{{ order()?.orderItem?.listingTitle ?? 'Your order' }}</h2>
+          </div>
+          <app-status [value]="payment.status" />
+        </div>
+        @if (order(); as order) {
+          <app-price-breakdown [order]="order" />
+        } @else {
+          <strong class="price">{{ payment.amount | currency: payment.currency }}</strong>
+        }
+        @if (payment.status === 'PROCESSING') {
+          <div class="actions">
+            <button class="primary" type="button" [disabled]="action.busy()" (click)="finish(true)">
+              Pay
+            </button>
+            <button type="button" [disabled]="action.busy()" (click)="finish(false)">
+              Decline the card
+            </button>
+          </div>
+        }
+        @if (action.error(); as error) {
+          <p role="alert">{{ error }}</p>
+        }
+      </section>
+      <p><a [routerLink]="['/orders', payment.orderId]">Back to the order</a></p>
+    </div>
+  } @else {
+    <app-loading />
+  }
+</div>

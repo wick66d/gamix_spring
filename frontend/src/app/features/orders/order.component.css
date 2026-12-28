@@ -1,0 +1,35 @@
+app-order-track {
+  margin-top: 1.5rem;
+}
+
+.codes {
+  border-color: var(--green);
+  background: var(--green);
+  font-weight: 600;
+}
+
+/* Like the display of an old machine. */
+.codes code {
+  display: block;
+  padding: 0.75rem 1rem;
+  background: var(--green-night);
+  user-select: all;
+}
+
+.codes p {
+  font-size: 1.1875rem;
+  font-weight: 700;
+}
+
+/* White text this small needs a darker green behind it. */
+app-order-id {
+  padding: 0.35rem 0.4rem 0.35rem 0.9rem;
+  border-radius: var(--corner);
+  corner-shape: notch;
+  background: var(--green-deep);
+}
+
+/* Nothing left to do or to read, like in a cancelled order: the summary takes the place. */
+.split > .stack:not(:has(p, button, summary)) {
+  display: none;
+}

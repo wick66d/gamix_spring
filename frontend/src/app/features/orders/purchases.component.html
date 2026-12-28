@@ -1,0 +1,41 @@
+<div class="page">
+  <header class="band on-green">
+    <h1>My purchases</h1>
+  </header>
+
+  @if (loading.error(); as error) {
+    <p role="alert">{{ error }}</p>
+  } @else if (orders(); as page) {
+    <ul class="stack">
+      @for (order of page.content; track order.id) {
+        <li class="card" appHoverArea>
+          <div class="entry">
+            <app-voxel [name]="categorySprites[order.orderItem.categoryType]" [size]="48" />
+            <div>
+              <h2>
+                <a class="cover" [routerLink]="['/orders', order.id]">{{
+                  order.orderItem.listingTitle
+                }}</a>
+              </h2>
+              <p class="meta">
+                {{ order.createdAt | date: 'medium' }}, order
+                <span class="pixel">{{ order.id }}</span>
+              </p>
+            </div>
+            <app-status [value]="order.orderStatus" />
+            <strong class="price">{{ order.totalAmount | currency: order.currency }}</strong>
+          </div>
+        </li>
+      } @empty {
+        <li class="empty">
+          <app-sprite name="chest" [size]="96" />
+          You haven't bought anything yet.
+          <a class="button primary" routerLink="/">Go to the shop</a>
+        </li>
+      }
+    </ul>
+    <app-pager [page]="page" (pageChange)="goToPage($event)" />
+  } @else {
+    <app-loading />
+  }
+</div>

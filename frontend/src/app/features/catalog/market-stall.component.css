@@ -1,0 +1,43 @@
+:host {
+  position: relative;
+  display: block;
+}
+
+.floating {
+  animation: float 5s ease-in-out infinite;
+}
+
+canvas {
+  display: block;
+  width: 100%;
+  aspect-ratio: 41 / 46;
+}
+
+.emblem {
+  position: absolute;
+  top: 0;
+  right: 12%;
+}
+
+.shadow {
+  width: 42%;
+  height: 1.25rem;
+  margin: 0 auto;
+  border-radius: 50%;
+  background: var(--green-deep);
+  opacity: 0.45;
+  animation: shadow 5s ease-in-out infinite;
+}
+
+@keyframes float {
+  50% {
+    translate: 0 -0.9rem;
+  }
+}
+
+@keyframes shadow {
+  50% {
+    scale: 0.82 1;
+    opacity: 0.3;
+  }
+}

@@ -1,0 +1,368 @@
+/* ---------- Building blocks ---------- */
+
+/* Things below each other. */
+.stack {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1.25rem;
+  align-content: start;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.stack > :is(button, .button) {
+  justify-self: start;
+}
+
+/* Cards next to each other, as many as fit. */
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(16.5rem, 100%), 1fr));
+  gap: 1.75rem 1.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+  padding: 1.4rem;
+  border: 2px solid var(--line);
+  border-radius: 8px;
+  corner-shape: notch;
+  background: var(--surface);
+}
+
+.card h2 {
+  font-size: 1.375rem;
+}
+
+a.card {
+  color: inherit;
+  text-decoration: none;
+}
+
+/* A card with one link that covers all of it. */
+.card:has(.cover) {
+  position: relative;
+}
+
+.cover {
+  color: inherit;
+  text-decoration: none;
+}
+
+.cover::after {
+  content: '';
+  position: absolute;
+  inset: -2px;
+}
+
+.cover:focus-visible {
+  outline: none;
+}
+
+.card:has(.cover:focus-visible) {
+  outline: 3px solid var(--focus, var(--text));
+  outline-offset: 3px;
+}
+
+/* A title on the left, a status, price or button on the right. */
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem 1rem;
+}
+
+.row > :first-child {
+  flex: 1 1 14rem;
+}
+
+.row .inline > input {
+  flex-basis: 8rem;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.9rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* A picture next to some text. */
+.with-picture {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 1rem;
+  align-items: center;
+}
+
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  width: fit-content;
+  padding: 0.2rem 0.7rem;
+  border-radius: 4px;
+  corner-shape: notch;
+  background: var(--tint);
+  color: var(--accent);
+  font-size: 0.9375rem;
+  font-weight: 650;
+  white-space: nowrap;
+}
+
+/* Equally wide, so that the fields next to it line up. */
+.category-type {
+  justify-content: center;
+  min-width: 8.5rem;
+}
+
+/* Name on the left, value on the right. */
+.facts {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  gap: 0.6rem 1.5rem;
+  margin: 0;
+}
+
+.facts dt {
+  color: var(--quiet);
+}
+
+.facts dd {
+  margin: 0;
+  font-weight: 600;
+}
+
+/* A few big numbers next to each other. */
+.numbers {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(15rem, 100%), 1fr));
+  gap: 1.25rem;
+  margin: 0;
+}
+
+.numbers dt {
+  color: var(--quiet);
+}
+
+.numbers dd {
+  margin: 0;
+  font-size: 2rem;
+  font-weight: 750;
+  letter-spacing: -0.03em;
+  line-height: 1.1;
+}
+
+/* Choices, like the status to filter on. They stand on the green. */
+.tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+}
+
+.tabs a {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 2.75rem;
+  padding: 0.3rem 1rem;
+  border-radius: var(--corner);
+  corner-shape: notch;
+  background: var(--green-deep);
+  color: white;
+  text-decoration: none;
+  transition: background-color 0.12s;
+}
+
+.tabs a[aria-current='page'] {
+  background: white;
+  color: var(--green-deep);
+}
+
+@media (hover: hover) {
+  .tabs a:not([aria-current='page']):hover {
+    background: var(--green-night);
+  }
+}
+
+/* What happened to an order, oldest first. */
+.timeline {
+  display: grid;
+  gap: 0.9rem;
+  margin: 0;
+  padding: 0 0 0 1.5rem;
+  border-left: 4px solid var(--line);
+  list-style: none;
+}
+
+.timeline li {
+  position: relative;
+  font-size: 0.9375rem;
+}
+
+.timeline li::before {
+  content: '';
+  position: absolute;
+  top: 0.35rem;
+  left: calc(-1.5rem - 8px);
+  width: 12px;
+  height: 12px;
+  background: var(--green);
+}
+
+details.card {
+  display: block;
+}
+
+summary {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  font-weight: 650;
+  cursor: pointer;
+  list-style: none;
+}
+
+summary::-webkit-details-marker {
+  display: none;
+}
+
+summary::before {
+  content: '';
+  width: 12px;
+  height: 12px;
+  background: var(--accent);
+  clip-path: var(--arrow);
+  transition: rotate 0.15s steps(3);
+}
+
+details[open] > summary {
+  margin-bottom: 1.25rem;
+}
+
+details[open] > summary::before {
+  rotate: 90deg;
+}
+
+/* ---------- Messages ---------- */
+
+[role='alert'],
+p[role='status'] {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 0.85rem;
+  align-items: center;
+  padding: 0.85rem 1.1rem;
+  border-radius: var(--corner);
+  corner-shape: notch;
+  background: var(--tint);
+  color: var(--text);
+  font-weight: 600;
+}
+
+[role='alert'] {
+  background: var(--error-tint);
+  color: var(--error);
+}
+
+/* Instead of a whole page. */
+.page > [role='alert']:first-child {
+  margin-top: 3rem;
+}
+
+/* A mistake costs a heart. */
+[role='alert']::before {
+  content: '';
+  width: 26px;
+  height: 22px;
+  background: currentColor;
+  mask: url('./broken-heart.svg') center / 100% 100%;
+}
+
+/* Lists with nothing in them. */
+.empty {
+  display: grid;
+  justify-items: center;
+  gap: 1rem;
+  padding: 3rem 1rem;
+  color: var(--quiet);
+  text-align: center;
+}
+
+/* Boxes whose contents all depend on the status, on a page where none of them apply. */
+.stack:not(:has(*)),
+.actions:not(:has(*)),
+.next-step:not(:has(p, button)) {
+  display: none;
+}
+
+/* Numbers and short facts in the font of the machines. */
+.pixel {
+  font-family: var(--font-pixel);
+  font-size: 0.875rem;
+  /* It has no bold letters. The browser would smear the normal ones. */
+  font-weight: 400;
+  letter-spacing: -0.02em;
+}
+
+/* One line in a list: picture, title, status, price. */
+.entry {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto auto;
+  gap: 0.75rem 1.5rem;
+  align-items: center;
+}
+
+.entry .price {
+  min-width: 7rem;
+  text-align: right;
+}
+
+/* On a phone the status and the price move below the title. */
+@media (max-width: 40rem) {
+  .entry {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+  }
+
+  .entry > :nth-child(2) {
+    grid-column: 2 / -1;
+  }
+
+  .entry > :nth-child(3) {
+    grid-column: 1 / 3;
+  }
+
+  .entry .price {
+    min-width: 0;
+  }
+}
+
+/* The pages inside Selling and Admin. */
+.sections {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 2rem;
+  padding-inline: max(var(--gutter), (100% - var(--content)) / 2);
+  background: var(--green-deep);
+}
+
+.sections a {
+  padding: 0.7rem 0;
+  border-block: 4px solid transparent;
+  font-weight: 650;
+  text-decoration: none;
+}
+
+.sections a:is(:hover, [aria-current='page']) {
+  border-bottom-color: white;
+}

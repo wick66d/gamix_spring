@@ -1,0 +1,77 @@
+<div class="page">
+  <header class="band on-green">
+    <h1>Refunds</h1>
+  </header>
+
+  @if (action.error(); as error) {
+    <p role="alert">{{ error }}</p>
+  }
+  @if (started(); as refund) {
+    <p role="status">
+      Refund of {{ refund.amount | currency: refund.currency }} for order {{ refund.orderId }}:
+      {{ refund.refundStatus | label }}
+    </p>
+  }
+
+  <section class="stack">
+    <h2>Refused by the payment provider</h2>
+    <p>The buyers of these orders are still waiting for their money.</p>
+    @if (loading.error(); as error) {
+      <p role="alert">{{ error }}</p>
+    } @else if (failed(); as page) {
+      <ul class="stack">
+        @for (refund of page.content; track refund.id) {
+          <li class="card">
+            <div class="row">
+              <strong class="price">{{ refund.amount | currency: refund.currency }}</strong>
+              <button type="button" [disabled]="action.busy()" (click)="retry(refund)">
+                Try again
+              </button>
+            </div>
+            <p>{{ refund.failureReason }}</p>
+            <p class="meta">
+              Order
+              <a class="pixel" routerLink="/admin/orders" [queryParams]="{ id: refund.orderId }">{{
+                refund.orderId
+              }}</a>, tried
+              {{ refund.createdAt | date: 'medium' }}
+            </p>
+          </li>
+        } @empty {
+          <li>None.</li>
+        }
+      </ul>
+      <app-pager [page]="page" (pageChange)="loadFailed($event)" />
+    } @else {
+      <app-loading />
+    }
+  </section>
+
+  <section class="stack">
+    <h2>Refund a completed order</h2>
+    <p>
+      For chargebacks and accounts that were taken back. The money comes out of the seller's
+      balance, which can become negative.
+    </p>
+    <form class="inline" (submit)="findOrder($event, orderId.value)">
+      <label>Order ID <input #orderId required /></label>
+      <button type="submit" [disabled]="loadingOrder.busy()">Find</button>
+    </form>
+    @if (loadingOrder.error(); as error) {
+      <p role="alert">{{ error }}</p>
+    }
+    @if (order(); as order) {
+      <app-order-summary [order]="order" />
+      @if (order.orderStatus === 'COMPLETED') {
+        <app-reason-form
+          action="Refund the buyer"
+          [maxLength]="1000"
+          [disabled]="action.busy()"
+          (confirmed)="refundCompleted(order, $event)"
+        />
+      } @else {
+        <p>Only a completed order can be refunded here.</p>
+      }
+    }
+  </section>
+</div>

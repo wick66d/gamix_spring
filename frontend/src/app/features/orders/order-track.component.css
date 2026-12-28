@@ -1,0 +1,141 @@
+:host {
+  position: relative;
+  display: block;
+  padding-top: 3.5rem;
+
+  /* The width of one step. All steps are equally wide, and start with their square. */
+  --step: calc(100% / (var(--last) + 1));
+}
+
+app-sprite {
+  position: absolute;
+  top: 0;
+  left: calc(var(--at) * var(--step) - 14px);
+  transition: left 1.6s linear;
+  animation: step 0.5s steps(2, jump-none) 8 alternate;
+
+  /* Walks in from the start when the page opens. */
+  @starting-style {
+    left: -14px;
+  }
+}
+
+@keyframes step {
+  to {
+    transform: translateY(-4px);
+  }
+}
+
+/* Fills up in blocks, like the experience of a hero. */
+.bar {
+  position: absolute;
+  top: calc(3.5rem + 4px);
+  left: 0;
+  width: calc(var(--last) * var(--step));
+  height: 12px;
+  background: var(--green-deep);
+}
+
+.bar::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  width: calc(100% * var(--at) / var(--last));
+  background: repeating-linear-gradient(90deg, white 0 12px, transparent 0 16px);
+  transition: width 1.6s linear;
+
+  @starting-style {
+    width: 0;
+  }
+}
+
+ol {
+  position: relative;
+  display: grid;
+  grid-auto-columns: minmax(0, 1fr);
+  grid-auto-flow: column;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+li {
+  display: grid;
+  align-content: start;
+  padding-right: 0.5rem;
+  font-size: 1.1875rem;
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+li::before {
+  content: '';
+  width: 20px;
+  height: 20px;
+  margin-bottom: 0.7rem;
+  background: var(--green-deep);
+}
+
+li.done::before {
+  background: white;
+}
+
+li[aria-current]::before {
+  box-shadow: 0 0 0 4px var(--green-light);
+}
+
+/* On a phone the steps are below each other. */
+@media (max-width: 48rem) {
+  :host {
+    --row: 3.5rem;
+
+    padding-top: 0;
+  }
+
+  app-sprite {
+    top: calc(var(--at) * var(--row) - 0.75rem);
+    left: auto;
+    right: 0;
+    transition: top 1.6s linear;
+
+    @starting-style {
+      top: -0.75rem;
+      left: auto;
+    }
+  }
+
+  .bar {
+    top: 10px;
+    left: 4px;
+    width: 12px;
+    height: calc(var(--last) * var(--row));
+  }
+
+  .bar::before {
+    width: 100%;
+    height: calc(100% * var(--at) / var(--last));
+    background: repeating-linear-gradient(white 0 12px, transparent 0 16px);
+    transition: height 1.6s linear;
+
+    @starting-style {
+      width: 100%;
+      height: 0;
+    }
+  }
+
+  ol {
+    grid-auto-flow: row;
+    grid-auto-rows: var(--row);
+  }
+
+  li {
+    grid-template-columns: auto auto 1fr;
+    gap: 0 0.9rem;
+    align-items: start;
+    line-height: 20px;
+  }
+
+  li::before {
+    margin: 0;
+  }
+}

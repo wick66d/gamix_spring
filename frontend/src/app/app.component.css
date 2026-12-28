@@ -1,0 +1,261 @@
+/* ---------- Header ---------- */
+
+header {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  background: var(--green);
+  /* Closes the gap that some screen sizes leave below it. */
+  box-shadow: 0 1px 0 var(--green);
+}
+
+.bar {
+  display: flex;
+  align-items: center;
+  gap: 1.5rem 3rem;
+  max-width: calc(var(--content) + 2 * var(--gutter));
+  min-height: 5rem;
+  margin: 0 auto;
+  padding: 0.5rem var(--gutter);
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  font-size: 2rem;
+  font-weight: 800;
+  letter-spacing: -0.05em;
+  line-height: 1;
+  text-decoration: none;
+}
+
+.robot {
+  position: relative;
+  display: block;
+}
+
+.robot app-sprite {
+  display: block;
+}
+
+.robot .blink {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  animation: blink 4.5s steps(1) infinite;
+}
+
+@keyframes blink {
+  95% {
+    opacity: 1;
+  }
+}
+
+@media (hover: hover) {
+  .brand:hover .robot {
+    animation: hop 0.5s steps(4) 2;
+  }
+}
+
+@keyframes hop {
+  50% {
+    translate: 0 -10px;
+  }
+}
+
+/* The links are chosen like in the menu of an old role-playing game: an arrow points at them. */
+nav {
+  position: static;
+  display: flex;
+  gap: 2.5rem;
+  width: auto;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  overflow: visible;
+}
+
+nav a {
+  position: relative;
+  font-size: 1.25rem;
+  font-weight: 700;
+  letter-spacing: -0.015em;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+nav a::before {
+  content: '';
+  position: absolute;
+  top: calc(50% - 6px);
+  left: -1.2rem;
+  width: 12px;
+  height: 12px;
+  background: currentColor;
+  clip-path: var(--arrow);
+  visibility: hidden;
+}
+
+nav a:is(:hover, :focus-visible, [aria-current='page'])::before {
+  visibility: visible;
+}
+
+nav a:is(:hover, :focus-visible)::before {
+  animation: nudge 0.5s steps(2, jump-none) infinite;
+}
+
+/* Only one arrow at a time: while the mouse is on another link, the arrow of the open page is gone. */
+nav:has(a:hover) a:not(:hover)::before {
+  visibility: hidden;
+}
+
+@keyframes nudge {
+  to {
+    translate: 4px;
+  }
+}
+
+.account {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin-left: auto;
+}
+
+.account button {
+  white-space: nowrap;
+}
+
+.menu-button,
+.in-menu {
+  display: none;
+}
+
+@media (max-width: 78rem) {
+  .menu-button {
+    display: inline-flex;
+  }
+
+  nav {
+    position: fixed;
+    inset: 5rem 0 auto;
+    display: none;
+    gap: 0;
+    width: 100%;
+    padding: 0.5rem var(--gutter) 1.5rem;
+    background: var(--green);
+    box-shadow: 0 6px 0 var(--green-night);
+  }
+
+  nav:popover-open {
+    display: grid;
+  }
+
+  nav a {
+    padding: 0.6rem 0 0.6rem 1.75rem;
+    font-size: 1.75rem;
+  }
+
+  nav a::before {
+    left: 0;
+  }
+}
+
+/* On a phone the name moves into the menu. */
+@media (max-width: 42rem) {
+  .in-bar {
+    display: none;
+  }
+
+  .in-menu {
+    display: flex;
+    order: -1;
+    justify-self: start;
+    margin: 0.5rem 0;
+  }
+}
+
+@media (max-width: 30rem) {
+  .bar {
+    gap: 0.5rem;
+  }
+
+  .brand {
+    font-size: 1.75rem;
+  }
+
+  .account {
+    gap: 0.5rem;
+  }
+
+  .account button:not(.icon) {
+    padding-inline: 0.8rem;
+    font-size: 1.0625rem;
+  }
+}
+
+/* The robot alone is enough on the smallest phones. */
+@media (max-width: 23rem) {
+  .word {
+    display: none;
+  }
+}
+
+.login-problem {
+  margin: 1.5rem auto;
+  width: min(var(--content), 100% - 2 * var(--gutter));
+}
+
+/* ---------- Footer ---------- */
+
+footer {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem 2rem;
+  padding: 2rem max(var(--gutter), (100% - var(--content)) / 2);
+  background: var(--green-night);
+  font-weight: 600;
+
+  --tone-green: var(--green);
+  --tone-light: #86dc94;
+}
+
+/* The robot walks its round on the upper edge. */
+.patrol {
+  position: absolute;
+  inset: auto max(var(--gutter), (100% - var(--content)) / 2) 100%;
+  container-type: inline-size;
+  height: 48px;
+}
+
+.patrol app-sprite {
+  animation:
+    patrol 40s linear infinite alternate,
+    step 0.5s steps(2, jump-none) infinite alternate;
+}
+
+@keyframes patrol {
+  from {
+    translate: 0;
+  }
+
+  to {
+    translate: calc(100cqw - 48px);
+  }
+}
+
+@keyframes step {
+  from {
+    transform: translateY(0);
+  }
+
+  to {
+    transform: translateY(-3px);
+  }
+}

@@ -1,0 +1,7 @@
+/* The look of the whole site. What only one component needs is in that component. */
+@import '@fontsource-variable/hanken-grotesk/wght.css';
+@import '@fontsource/departure-mono/latin-400.css';
+@import './styles/colors.css';
+@import './styles/base.css';
+@import './styles/controls.css';
+@import './styles/blocks.css';

@@ -1,0 +1,71 @@
+<header class="on-green">
+  <div class="bar">
+    <a class="brand" routerLink="/" aria-label="gamix">
+      <span class="robot">
+        <app-sprite name="bot" [size]="40" />
+        <app-sprite class="blink" name="botBlink" [size]="40" />
+      </span>
+      <span class="word">gamix</span>
+    </a>
+
+    <nav #menu id="menu" popover aria-label="Main" (click)="menu.hidePopover()">
+      <a
+        routerLink="/"
+        routerLinkActive
+        ariaCurrentWhenActive="page"
+        [routerLinkActiveOptions]="{ exact: true }"
+        >In-game</a
+      >
+      <a
+        routerLink="/"
+        [queryParams]="{ market: 'DIGITAL' }"
+        routerLinkActive
+        ariaCurrentWhenActive="page"
+        [routerLinkActiveOptions]="{ exact: true }"
+        >Digital</a
+      >
+      @if (auth.isLoggedIn()) {
+        <app-account-badge class="in-menu" />
+        <a routerLink="/orders" routerLinkActive ariaCurrentWhenActive="page">My purchases</a>
+        <a routerLink="/seller" routerLinkActive ariaCurrentWhenActive="page">Selling</a>
+        @if (auth.isAdmin()) {
+          <a routerLink="/admin" routerLinkActive ariaCurrentWhenActive="page">Admin</a>
+        }
+      }
+    </nav>
+
+    <div class="account">
+      <button
+        class="icon plain"
+        type="button"
+        [attr.aria-label]="theme.theme() === 'dark' ? 'Light mode' : 'Dark mode'"
+        [title]="theme.theme() === 'dark' ? 'Light mode' : 'Dark mode'"
+        (click)="theme.toggle()"
+      >
+        <app-sprite [name]="theme.theme() === 'dark' ? 'sun' : 'moon'" [size]="24" />
+      </button>
+      @if (auth.isLoggedIn()) {
+        <app-account-badge class="in-bar" />
+        <button type="button" (click)="auth.logout()">Log out</button>
+      } @else {
+        <button type="button" (click)="login()">Log in</button>
+      }
+      <button class="icon plain menu-button" type="button" popovertarget="menu" aria-label="Menu">
+        <app-sprite name="menu" [size]="24" />
+      </button>
+    </div>
+  </div>
+</header>
+
+<main>
+  @if (auth.loginUnavailable()) {
+    <p class="login-problem" role="alert">The login page can't be reached. Is Keycloak running?</p>
+  }
+  <router-outlet />
+</main>
+
+<footer class="on-green">
+  <div class="patrol" aria-hidden="true"><app-sprite name="bot" [size]="48" /></div>
+  <p>You've reached the edge of the map.</p>
+  <a routerLink="/">Back to the shop</a>
+</footer>

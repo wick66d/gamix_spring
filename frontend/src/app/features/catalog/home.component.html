@@ -1,0 +1,127 @@
+<div class="page">
+  <section class="band on-green">
+    <div class="hero">
+      <div class="offer">
+        <h1>{{ texts[market()].title }}</h1>
+        <p class="lead">{{ texts[market()].lead }}</p>
+
+        <nav class="markets" aria-label="Marketplace">
+          @for (type of markets; track type) {
+            <a
+              routerLink="/"
+              [queryParams]="{ market: type === 'INGAME' ? null : type }"
+              [attr.aria-current]="type === market() ? 'page' : null"
+              appHoverArea
+            >
+              <app-voxel [name]="type === 'INGAME' ? 'sword' : 'key'" [size]="32" />
+              {{ type | label }}
+            </a>
+          }
+        </nav>
+
+        <form role="search" (submit)="search($event, term.value)">
+          <label class="unseen" for="product-search">Find a product</label>
+          <app-sprite name="search" [size]="24" />
+          <input
+            #term
+            id="product-search"
+            type="search"
+            minlength="3"
+            required
+            [placeholder]="texts[market()].example"
+          />
+          <button class="plain" type="submit">Search</button>
+        </form>
+        @if (searching.error(); as error) {
+          <p role="alert">{{ error }}</p>
+        }
+      </div>
+
+      <app-market-stall [market]="market()" />
+    </div>
+  </section>
+
+  @if (products(); as found) {
+    <section #results class="results" aria-label="Search results">
+      @for (product of found; track product.id) {
+        <div class="shelf">
+          <h2>{{ product.name }}</h2>
+          <ul>
+            @for (category of product.categories; track category.id) {
+              <li>
+                <a
+                  class="card"
+                  [routerLink]="['/listings', product.id, category.id]"
+                  [queryParams]="{ market: product.marketType }"
+                  appHoverArea
+                >
+                  <app-voxel [name]="sprites[category.categoryType]" [size]="32" />
+                  <strong>{{ category.name }}</strong>
+                </a>
+              </li>
+            }
+          </ul>
+        </div>
+      } @empty {
+        <p class="empty">
+          <app-sprite name="chest" [size]="64" />
+          No product matches this search.
+        </p>
+      }
+    </section>
+  }
+
+  @if (loading.error(); as error) {
+    <p role="alert">{{ error }}</p>
+  } @else {
+    @for (group of groups(); track group.type) {
+      <section class="shelf" appHoverArea>
+        <h2>
+          <app-voxel [name]="sprites[group.type]" [size]="64" />
+          {{ group.type | label }}
+        </h2>
+        @if (group.entries; as entries) {
+          <ul>
+            @for (entry of entries; track entry.categoryId) {
+              <li>
+                <a
+                  class="card"
+                  [routerLink]="['/listings', entry.productId, entry.categoryId]"
+                  [queryParams]="{ market: market() }"
+                >
+                  <strong>{{ entry.productName }}</strong>
+                  <span class="meta">{{ entry.categoryName }}</span>
+                </a>
+              </li>
+            } @empty {
+              <li class="soon">Nothing here yet.</li>
+            }
+          </ul>
+        } @else {
+          <div class="placeholder"></div>
+        }
+      </section>
+    }
+  }
+
+  <section class="band rising on-green">
+    <h2>Two ways to get it, one way to stay safe</h2>
+    <ul class="ways">
+      <li appHoverArea>
+        <app-voxel name="player" [size]="96" />
+        <h3>From player to player</h3>
+        <p>The seller meets you in the game and hands it over. You check it, then you confirm.</p>
+      </li>
+      <li appHoverArea>
+        <app-voxel name="bot" [size]="96" />
+        <h3>From our robot</h3>
+        <p>The code is already stored with us. It is yours the moment you've paid, day or night.</p>
+      </li>
+      <li appHoverArea>
+        <app-voxel name="lock" [size]="96" />
+        <h3>Your money waits</h3>
+        <p>Sellers are paid when the order is complete. If something is wrong, open a dispute.</p>
+      </li>
+    </ul>
+  </section>
+</div>

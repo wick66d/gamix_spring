@@ -1,0 +1,92 @@
+@let o = order();
+<div class="card">
+  <div class="row">
+    <h3>{{ o.orderItem.listingTitle }}</h3>
+    <app-status data-testid="order-status" [value]="o.orderStatus" />
+  </div>
+  <app-order-id [id]="o.id" />
+  <p>
+    {{ o.orderItem.listingType | label }}, {{ o.orderItem.categoryType | label }}, sold by
+    {{ o.orderItem.sellerName }}
+  </p>
+
+  <p data-testid="money">
+    @if (o.paidAt) {
+      The buyer paid {{ o.totalAmount | currency: o.currency }} ({{ o.paymentMethod | label }}).
+      @switch (o.orderStatus) {
+        @case ('COMPLETED') {
+          The seller got {{ o.sellerNet | currency: o.currency }}, Gamix
+          {{ o.commission + o.buyerFee | currency: o.currency }}.
+        }
+        @case ('REFUND_PENDING') {
+          The refund is on its way back to them.
+        }
+        @case ('REFUNDED') {
+          They got all of it back.
+        }
+        @default {
+          Gamix holds the money. When the order completes, the seller gets
+          {{ o.sellerNet | currency: o.currency }} and Gamix
+          {{ o.commission + o.buyerFee | currency: o.currency }}.
+        }
+      }
+    } @else {
+      Not paid. The price is {{ o.totalAmount | currency: o.currency }}.
+    }
+  </p>
+
+  @switch (o.orderStatus) {
+    @case ('PENDING_PAYMENT') {
+      <p>Next: the buyer pays, or the order expires.</p>
+    }
+    @case ('PROCESSING_PAYMENT') {
+      <p>Next: the payment provider answers.</p>
+    }
+    @case ('CONFIRMED') {
+      <p>
+        Next: the seller starts before {{ o.acceptBy | date: 'medium' }}, otherwise the buyer is
+        refunded automatically.
+      </p>
+    }
+    @case ('IN_FULFILLMENT') {
+      <p>
+        Next: the seller delivers by {{ o.deliverBy | date: 'medium' }}. After that, being late is a
+        reason for a dispute.
+      </p>
+    }
+    @case ('DELIVERED') {
+      <p>
+        Next: the buyer confirms or opens a dispute. Otherwise the order completes by itself on
+        {{ o.autoCompleteAt | date: 'medium' }}.
+      </p>
+    }
+    @case ('DISPUTED') {
+      <p>Next: the dispute is decided.</p>
+    }
+    @case ('REFUND_PENDING') {
+      <p>Next: the payment provider confirms the refund.</p>
+    }
+  }
+
+  @if (o.orderItem.listingType === 'AUTODELIVERY' && o.deliveredAt) {
+    <p>
+      @if (o.firstRevealedAt) {
+        The buyer opened the codes on {{ o.firstRevealedAt | date: 'medium' }}.
+      } @else {
+        The buyer never opened the codes.
+      }
+    </p>
+  }
+
+  <ol class="timeline">
+    @for (change of o.statusHistory; track $index) {
+      <li>
+        <strong>{{ change.toStatus | label }}</strong>, by {{ change.actorType | label }},
+        {{ change.occurredAt | date: 'medium' }}
+        @if (change.reason) {
+          <br />{{ change.reason }}
+        }
+      </li>
+    }
+  </ol>
+</div>

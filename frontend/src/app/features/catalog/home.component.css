@@ -1,0 +1,265 @@
+/* ---------- The first screen ---------- */
+
+.hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+  gap: 1rem 2rem;
+  align-items: center;
+}
+
+.offer {
+  display: grid;
+  gap: 1.75rem;
+}
+
+/* As large as fits, so that the search field is still on the first screen of a small laptop. */
+app-market-stall {
+  justify-self: center;
+  width: min(100%, max(22rem, (100svh - 13rem) * 0.85));
+}
+
+h1 {
+  font-size: clamp(3.5rem, min(9.2vw, 17svh), 7.75rem);
+  font-weight: 800;
+  line-height: 0.88;
+  letter-spacing: -0.055em;
+}
+
+.lead {
+  max-width: 34rem;
+}
+
+/* A switch with two positions. */
+.markets {
+  display: flex;
+  width: fit-content;
+  padding: 6px;
+  border-radius: 8px;
+  corner-shape: notch;
+  background: var(--green-deep);
+}
+
+.markets a {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.55rem 1.4rem 0.55rem 1rem;
+  border-radius: var(--corner);
+  corner-shape: notch;
+  font-size: 1.1875rem;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.markets a[aria-current='page'] {
+  background: white;
+  color: var(--green-deep);
+
+  --tone-green: var(--green);
+  --tone-light: #86dc94;
+}
+
+form {
+  position: relative;
+  display: flex;
+  max-width: 34rem;
+  border-radius: 8px;
+  corner-shape: notch;
+  background: white;
+  box-shadow: 0 6px 0 var(--green-night);
+  color: var(--green-deep);
+}
+
+form app-sprite {
+  position: absolute;
+  top: calc(50% - 12px);
+  left: 1.1rem;
+  pointer-events: none;
+}
+
+input {
+  min-height: 4rem;
+  padding-left: 3.5rem;
+  border: 0;
+  background: none;
+  color: #0b2a15;
+  font-size: 1.1875rem;
+}
+
+input::placeholder {
+  color: #3f6349;
+}
+
+input:focus-visible {
+  outline: none;
+}
+
+form:has(input:focus-visible) {
+  outline: 3px solid white;
+  outline-offset: 4px;
+}
+
+/* It lies in the field, so it doesn't stand out from the page itself. */
+form button {
+  align-self: center;
+  margin-right: 0.5rem;
+  box-shadow: none;
+  translate: none;
+}
+
+@media (hover: hover) {
+  form button:hover {
+    border-color: var(--green-night);
+    background: var(--green-night);
+    box-shadow: none;
+    translate: none;
+  }
+}
+
+/* ---------- Shelves ---------- */
+
+.results {
+  display: grid;
+  gap: 2rem;
+  padding-bottom: 2rem;
+  border-bottom: 4px solid var(--line);
+}
+
+.shelf {
+  display: grid;
+  grid-template-columns: 17rem minmax(0, 1fr);
+  gap: 1.25rem 2rem;
+  align-items: center;
+}
+
+.shelf h2 {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
+.shelf ul {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(12.5rem, 100%), 1fr));
+  gap: 1.1rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.shelf .card {
+  gap: 0;
+  height: 100%;
+  padding: 0.8rem 1rem;
+}
+
+.results .card {
+  flex-direction: row;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.shelf strong {
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+.soon {
+  color: var(--quiet);
+}
+
+/* Keeps the place of the cards, so that the page doesn't jump when they arrive. */
+.placeholder {
+  height: 4.75rem;
+  border-radius: 8px;
+  corner-shape: notch;
+  background: var(--tint);
+  animation: appear 0.3s steps(1);
+}
+
+@keyframes appear {
+  from {
+    opacity: 0;
+  }
+}
+
+/* ---------- How it works ---------- */
+
+.rising {
+  margin-top: 5rem;
+  row-gap: 2.5rem;
+  text-align: center;
+}
+
+.rising::before {
+  content: '';
+  position: absolute;
+  inset: auto 0 calc(100% - 1px);
+  height: 40px;
+  background: var(--green);
+  mask: url('../../../styles/pixel-edge.svg') repeat-x top left / 480px 40px;
+  transform: scaleY(-1);
+}
+
+.rising h2 {
+  font-size: clamp(1.75rem, 4vw, 2.75rem);
+  letter-spacing: -0.035em;
+}
+
+.ways {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(17rem, 100%), 1fr));
+  gap: 2.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ways li {
+  display: grid;
+  justify-items: center;
+  gap: 0.6rem;
+}
+
+.ways h3 {
+  margin-top: 0.75rem;
+  font-size: 1.5rem;
+}
+
+.ways p {
+  max-width: 21rem;
+  font-size: 1.1875rem;
+  font-weight: 700;
+  line-height: 1.4;
+}
+
+@media (max-width: 56rem) {
+  .hero {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  app-market-stall {
+    width: min(100%, 26rem);
+    margin: 0 auto;
+  }
+
+  .shelf {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 30rem) {
+  .markets {
+    width: 100%;
+  }
+
+  .markets a {
+    flex: 1;
+    justify-content: center;
+    padding-inline: 0.5rem;
+  }
+
+  .shelf ul {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}

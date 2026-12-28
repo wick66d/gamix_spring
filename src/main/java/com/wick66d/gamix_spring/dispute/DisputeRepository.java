@@ -14,10 +14,12 @@ import java.util.UUID;
 interface DisputeRepository extends JpaRepository<Dispute, UUID> {
     Optional<Dispute> findByIdAndSellerId(UUID id, UUID sellerId);
 
-    //    only the two people in the order may see its dispute
+    //    only the two people in the order may see its dispute. An order can have more than one, the newest counts
     @Query("""
             select d from Dispute d
             where d.orderId = :orderId and (d.buyerId = :userId or d.sellerId = :userId)
+            order by d.createdAt desc
+            limit 1
             """)
     Optional<Dispute> findByOrderIdForParticipant(@Param("orderId") UUID orderId, @Param("userId") UUID userId);
 

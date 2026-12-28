@@ -1,12 +1,20 @@
 package com.wick66d.gamix_spring.dispute;
 
 public enum DisputeReason {
-    //    only while the order is IN_FULFILLMENT and past deliverBy
     LATE_DELIVERY,
-
     NOT_RECEIVED,
     NOT_AS_DESCRIBED,
     CODE_NOT_WORKING,
     ACCOUNT_RECOVERED,
-    OTHER
+    OTHER;
+
+    //    while the seller still has time to deliver, only OTHER is left: the buyer has to explain what is wrong
+    public boolean fits(boolean delivered, boolean overdue) {
+        return switch (this) {
+            case LATE_DELIVERY -> overdue;
+            case NOT_RECEIVED -> delivered || overdue;
+            case NOT_AS_DESCRIBED, CODE_NOT_WORKING, ACCOUNT_RECOVERED -> delivered;
+            case OTHER -> true;
+        };
+    }
 }

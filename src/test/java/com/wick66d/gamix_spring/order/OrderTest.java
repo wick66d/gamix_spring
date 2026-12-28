@@ -1,5 +1,6 @@
 package com.wick66d.gamix_spring.order;
 
+import com.wick66d.gamix_spring.exception.InvalidOrderDetailsException;
 import com.wick66d.gamix_spring.exception.InvalidOrderTransitionException;
 import com.wick66d.gamix_spring.exception.UnauthorizedException;
 import com.wick66d.gamix_spring.store.listing.ListingFixtures;
@@ -384,7 +385,7 @@ public class OrderTest {
         UUID adminId = UUID.randomUUID();
         Order order = disputedOrder(BUYER_ID, manualDeliveredOrder());
 
-        order.resolveDisputeForSeller(adminId, "Screenshot shows the trade", LATER);
+        order.resolveDisputeForSeller(adminId, "Screenshot shows the trade", LATER, DELIVER_BY);
 
         assertEquals(OrderStatus.COMPLETED, order.getOrderStatus());
         assertEquals(LATER, order.getResolvedDisputeAt());
@@ -398,14 +399,43 @@ public class OrderTest {
     }
 
     @Test
+    void sellerWhoWinsBeforeDeliveringGoesBackToWork() {
+        Order order = disputedOrder(BUYER_ID, inFulfillmentOrder(SELLER_ID, confirmedOrder(processingOrder(pendingOrder()))));
+        Instant newDeliverBy = LATER.plus(Duration.ofHours(12));
+        assertThrows(InvalidOrderDetailsException.class,
+                () -> order.resolveDisputeForSeller(UUID.randomUUID(), "No deadline", LATER, null));
+
+        order.resolveDisputeForSeller(UUID.randomUUID(), "The seller still has time", LATER, newDeliverBy);
+
+        assertEquals(OrderStatus.IN_FULFILLMENT, order.getOrderStatus());
+        assertEquals(newDeliverBy, order.getDeliverBy());
+        assertEquals(LATER, order.getResolvedDisputeAt());
+        assertFalse(order.wasCompleted());
+        assertEquals(OrderStatus.DISPUTED, lastChange(order).getFromStatus());
+        assertEquals("The seller still has time", lastChange(order).getReason());
+    }
+
+    @Test
+    void orderCanBeDisputedAgainAfterTheSellerWentBackToWork() {
+        Order order = disputedOrder(BUYER_ID, inFulfillmentOrder(SELLER_ID, confirmedOrder(processingOrder(pendingOrder()))));
+        order.resolveDisputeForSeller(UUID.randomUUID(), "The seller still has time", LATER, DELIVER_BY);
+
+        order.openDispute(BUYER_ID, DELIVER_BY);
+
+        assertEquals(OrderStatus.DISPUTED, order.getOrderStatus());
+        assertEquals(DELIVER_BY, order.getDisputedAt());
+        assertNull(order.getResolvedDisputeAt());
+    }
+
+    @Test
     void onlyADisputedOrderCanBeResolvedForTheSeller() {
         Order delivered = manualDeliveredOrder();
         Order refunding = refundPendingOrder(disputedOrder(BUYER_ID, manualDeliveredOrder()));
 
         assertThrows(InvalidOrderTransitionException.class,
-                () -> delivered.resolveDisputeForSeller(UUID.randomUUID(), "note", LATER));
+                () -> delivered.resolveDisputeForSeller(UUID.randomUUID(), "note", LATER, DELIVER_BY));
         assertThrows(InvalidOrderTransitionException.class,
-                () -> refunding.resolveDisputeForSeller(UUID.randomUUID(), "note", LATER));
+                () -> refunding.resolveDisputeForSeller(UUID.randomUUID(), "note", LATER, DELIVER_BY));
     }
 
     @Test
@@ -420,12 +450,17 @@ public class OrderTest {
     }
 
     @Test
-    void unpaidOrCompletedOrderCannotBeDisputed() {
+    void unpaidUnstartedOrCompletedOrderCannotBeDisputed() {
         Order pending = pendingOrder();
+        Order confirmed = confirmedOrder(processingOrder(pendingOrder()));
         Order completed = completedOrder(BUYER_ID, manualDeliveredOrder(), LATER);
 
         assertThrows(InvalidOrderTransitionException.class, () -> pending.openDispute(BUYER_ID, LATER));
+        assertThrows(InvalidOrderTransitionException.class, () -> confirmed.openDispute(BUYER_ID, LATER));
         assertThrows(InvalidOrderTransitionException.class, () -> completed.openDispute(BUYER_ID, LATER));
+
+        //the automatic refund still has its deadline
+        assertEquals(ACCEPT_BY, confirmed.getAcceptBy());
     }
 
 

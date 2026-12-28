@@ -46,8 +46,8 @@ class DisputeService {
         DisputedOrder order = orderService.startDispute(orderId, buyerId);
 
         //throwing here also rolls back the order's move to DISPUTED
-        if (reason == DisputeReason.LATE_DELIVERY && !order.overdue()) {
-            throw new InvalidDisputeDetailsException("Only an order past its delivery deadline can be disputed for being late");
+        if (!reason.fits(order.delivered(), order.overdue())) {
+            throw new InvalidDisputeDetailsException("This reason does not apply to the order right now");
         }
 
         Dispute dispute = new Dispute(order.orderId(), order.buyerId(), order.sellerId(), reason, evidence,

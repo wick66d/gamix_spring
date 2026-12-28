@@ -146,7 +146,7 @@ class DisputeWorkflowIntegrationTest {
     void buyerWinsAContestedDisputeAndGetsTheMoneyBack() throws Exception {
         UUID orderId = orderInFulfillment();
 
-        String dispute = openDispute(orderId, "NOT_RECEIVED").andExpect(status().isCreated())
+        String dispute = openDispute(orderId, "OTHER").andExpect(status().isCreated())
                 .andExpect(jsonPath("$.status").value("OPEN"))
                 .andExpect(jsonPath("$.sellerResponseDeadline").value(NOW.plus(Duration.ofHours(48)).toString()))
                 .andReturn().getResponse().getContentAsString();
@@ -195,6 +195,7 @@ class DisputeWorkflowIntegrationTest {
         call(as(buyer), post("/payments/orders/{id}/balance", orderId).header("Idempotency-Key", UUID.randomUUID()))
                 .andExpect(status().isOk());
         assertMoney(new BigDecimal("30.00"), balance(LedgerType.SELLER_AVAILABLE, buyer));
+        call(as(seller), post("/orders/{id}/fulfillment/start", orderId)).andExpect(status().isOk());
 
         String disputeId = openedDispute(orderId, "OTHER");
         call(as(seller), post("/seller/disputes/{id}/accept", disputeId))
@@ -226,11 +227,50 @@ class DisputeWorkflowIntegrationTest {
         openDispute(orderId, "OTHER").andExpect(status().isConflict());
     }
 
+    @Test
+    void sellerWhoWinsBeforeDeliveringIsPaidOnlyAfterDelivering() throws Exception {
+        UUID orderId = orderInFulfillment();
+        Instant decidedAt = NOW.plus(Duration.ofHours(1));
+        testClock.setInstant(decidedAt);
+
+        sellerWins(openedDispute(orderId, "OTHER"));
+
+        assertMoney(SELLER_NET, balance(LedgerType.SELLER_PENDING, seller));
+        assertMoney(ZERO, balance(LedgerType.SELLER_AVAILABLE, seller));
+        call(as(buyer), get("/orders/{id}", orderId))
+                .andExpect(jsonPath("$.orderStatus").value("IN_FULFILLMENT"))
+                .andExpect(jsonPath("$.deliverBy").value(decidedAt.plus(Duration.ofHours(12)).toString()));
+
+        call(as(seller), post("/orders/{id}/fulfillment/deliver", orderId)).andExpect(status().isNoContent());
+        call(as(buyer), post("/orders/{id}/delivery/confirm", orderId)).andExpect(status().isNoContent());
+
+        expectOrderStatus(orderId, "COMPLETED");
+        assertMoney(SELLER_NET, balance(LedgerType.SELLER_AVAILABLE, seller));
+    }
+
+    @Test
+    void buyerCanDisputeAgainWhenTheSellerWonButNeverDelivers() throws Exception {
+        UUID orderId = orderInFulfillment();
+        sellerWins(openedDispute(orderId, "OTHER"));
+
+        testClock.setInstant(NOW.plus(Duration.ofHours(12)));
+        String secondDispute = openedDispute(orderId, "LATE_DELIVERY");
+        call(as(buyer), get("/orders/{id}/dispute", orderId)).andExpect(jsonPath("$.id").value(secondDispute));
+
+        call(as(seller), post("/seller/disputes/{id}/accept", secondDispute)).andExpect(status().isOk());
+        providerConfirmsRefundOf(orderId);
+
+        expectOrderStatus(orderId, "REFUNDED");
+        assertMoney(ZERO, balance(LedgerType.SELLER_PENDING, seller));
+        assertMoney(ZERO, balance(LedgerType.SELLER_AVAILABLE, seller));
+    }
+
     // D. The seller never starts
 
     @Test
     void orderTheSellerNeverStartedIsRefundedByTheJob() throws Exception {
         UUID orderId = paidOrder();
+        openDispute(orderId, "NOT_RECEIVED").andExpect(status().isConflict());   // not needed, and must not stop the job
 
         testClock.setInstant(NOW.plus(Duration.ofHours(24)).minusSeconds(1));
         acceptByJob.expireAcceptByOrders();
@@ -336,6 +376,7 @@ class DisputeWorkflowIntegrationTest {
 
         testClock.setInstant(deliverBy.minusSeconds(1));
         openDispute(orderId, "LATE_DELIVERY").andExpect(status().isBadRequest());
+        openDispute(orderId, "NOT_RECEIVED").andExpect(status().isBadRequest());
 
         // the rejected dispute left the order exactly as it was
         call(as(buyer), get("/orders/{id}", orderId))
@@ -451,6 +492,13 @@ class DisputeWorkflowIntegrationTest {
         call(as(seller), post("/seller/disputes/{id}/contest", disputeId), """
                 {"response": "It is exactly what I sold"}""").andExpect(status().isOk());
         return disputeId;
+    }
+
+    private void sellerWins(String disputeId) throws Exception {
+        call(as(seller), post("/seller/disputes/{id}/contest", disputeId), """
+                {"response": "I still have time"}""").andExpect(status().isOk());
+        call(asAdmin(), post("/admin/disputes/{id}/resolve-for-seller", disputeId), """
+                {"note": "The seller still has time"}""").andExpect(status().isOk());
     }
 
     private String latestRefundOf(UUID orderId) throws Exception {

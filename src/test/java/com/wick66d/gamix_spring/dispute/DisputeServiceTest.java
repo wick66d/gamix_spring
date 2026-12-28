@@ -51,7 +51,7 @@ class DisputeServiceTest {
 
     @Test
     void openDisputeGivesTheSellerTimeToAnswer() {
-        when(orderService.startDispute(ORDER_ID, BUYER_ID)).thenReturn(disputedOrder(false));
+        when(orderService.startDispute(ORDER_ID, BUYER_ID)).thenReturn(disputedOrder(true, false));
         when(disputeRepository.save(any(Dispute.class))).thenAnswer(invocation -> invocation.getArgument(0));
 
         DisputeResponse response = serviceAt(NOW).openDispute(ORDER_ID, BUYER_ID, DisputeReason.NOT_RECEIVED, "Nothing arrived");
@@ -65,14 +65,14 @@ class DisputeServiceTest {
 
     @Test
     void beingLateIsOnlyAReasonForAnOverdueOrder() {
-        when(orderService.startDispute(ORDER_ID, BUYER_ID)).thenReturn(disputedOrder(false));
+        when(orderService.startDispute(ORDER_ID, BUYER_ID)).thenReturn(disputedOrder(false, false));
 
         assertThrows(InvalidDisputeDetailsException.class,
                 () -> serviceAt(NOW).openDispute(ORDER_ID, BUYER_ID, DisputeReason.LATE_DELIVERY, "Still waiting"));
 
         verify(disputeRepository, never()).save(any());
 
-        when(orderService.startDispute(ORDER_ID, BUYER_ID)).thenReturn(disputedOrder(true));
+        when(orderService.startDispute(ORDER_ID, BUYER_ID)).thenReturn(disputedOrder(false, true));
         when(disputeRepository.save(any(Dispute.class))).thenAnswer(invocation -> invocation.getArgument(0));
 
         assertEquals(DisputeReason.LATE_DELIVERY,
@@ -175,8 +175,8 @@ class DisputeServiceTest {
         verifyNoInteractions(orderRefunds);
     }
 
-    private static DisputedOrder disputedOrder(boolean overdue) {
-        return new DisputedOrder(ORDER_ID, BUYER_ID, SELLER_ID, overdue);
+    private static DisputedOrder disputedOrder(boolean delivered, boolean overdue) {
+        return new DisputedOrder(ORDER_ID, BUYER_ID, SELLER_ID, delivered, overdue);
     }
 
     private static Dispute openDispute() {

@@ -267,12 +267,13 @@ public class OrderService {
 
         //read before openDispute, which clears deliverBy
         boolean overdue = order.isOverdueAt(now);
+        boolean delivered = order.getDeliveredAt() != null;
 
         order.openDispute(buyerId, now);
         //checks @Version now, so whoever loses a race stops here and not on the insert of a second dispute
         orderRepository.flush();
 
-        return new DisputedOrder(order.getId(), order.getBuyerId(), order.getOrderItem().getSellerId(), overdue);
+        return new DisputedOrder(order.getId(), order.getBuyerId(), order.getOrderItem().getSellerId(), delivered, overdue);
     }
 
     @Transactional
@@ -304,10 +305,15 @@ public class OrderService {
         Order order = orderRepository.findById(orderId)
                 .orElseThrow(() -> new OrderNotFoundException("The specified order hasn't been found"));
 
-        order.resolveDisputeForSeller(adminId, reason, clock.instant());
+        Instant now = clock.instant();
+        Instant newDeliverBy = now.plus(inFulfillmentWindow(order.getOrderItem().getCategoryTypeSnapshot()));
 
-        //the seller gets paid exactly like after a normal completion
-        eventPublisher.publishEvent(completedEvent(order));
+        order.resolveDisputeForSeller(adminId, reason, now, newDeliverBy);
+
+        //a delivered order pays the seller exactly like a normal completion, otherwise the money stays in escrow
+        if (order.wasCompleted()) {
+            eventPublisher.publishEvent(completedEvent(order));
+        }
     }
 
     @Transactional(readOnly = true)

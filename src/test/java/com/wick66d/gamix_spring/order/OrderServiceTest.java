@@ -470,21 +470,16 @@ public class OrderServiceTest {
     // Disputes
 
     @Test
-    void startDisputeWorksFromConfirmedInFulfillmentAndDelivered() {
-        Order confirmed = confirmedOrder(processingOrder(pendingOrder()));
-        when(orderRepository.findByIdAndBuyerId(ORDER_ID, BUYER_ID)).thenReturn(Optional.of(confirmed));
-        serviceAt(LATER).startDispute(ORDER_ID, BUYER_ID);
-        assertEquals(OrderStatus.DISPUTED, confirmed.getOrderStatus());
-        assertEquals(LATER, confirmed.getDisputedAt());
-
+    void startDisputeWorksFromInFulfillmentAndDelivered() {
         Order inFulfillment = inFulfillmentOrder(SELLER_ID, confirmedOrder(processingOrder(pendingOrder())));
         when(orderRepository.findByIdAndBuyerId(ORDER_ID, BUYER_ID)).thenReturn(Optional.of(inFulfillment));
-        serviceAt(LATER).startDispute(ORDER_ID, BUYER_ID);
+        assertFalse(serviceAt(LATER).startDispute(ORDER_ID, BUYER_ID).delivered());
         assertEquals(OrderStatus.DISPUTED, inFulfillment.getOrderStatus());
+        assertEquals(LATER, inFulfillment.getDisputedAt());
 
         Order delivered = manualDeliveredOrder();
         when(orderRepository.findByIdAndBuyerId(ORDER_ID, BUYER_ID)).thenReturn(Optional.of(delivered));
-        serviceAt(LATER).startDispute(ORDER_ID, BUYER_ID);
+        assertTrue(serviceAt(LATER).startDispute(ORDER_ID, BUYER_ID).delivered());
         assertEquals(OrderStatus.DISPUTED, delivered.getOrderStatus());
         assertNull(delivered.getAutoCompleteAt());
     }
@@ -513,6 +508,18 @@ public class OrderServiceTest {
         assertEquals(OrderStatus.COMPLETED, order.getOrderStatus());
         verify(eventPublisher).publishEvent(new OrderCompletedEvent(order.getId(), SELLER_ID, order.getCurrency(),
                 order.getTotalAmount(), order.getSellerNet(), order.getCommission(), order.getBuyerFee()));
+    }
+
+    @Test
+    void disputeWonBeforeDeliveryMovesNoMoney() {
+        Order order = disputedOrder(BUYER_ID, inFulfillmentOrder(SELLER_ID, confirmedOrder(processingOrder(pendingOrder()))));
+        when(orderRepository.findById(ORDER_ID)).thenReturn(Optional.of(order));
+
+        serviceAt(LATER).resolveDisputeForSeller(ORDER_ID, UUID.randomUUID(), "The seller still has time");
+
+        assertEquals(OrderStatus.IN_FULFILLMENT, order.getOrderStatus());
+        assertEquals(LATER.plus(CURRENCY_FULFILLMENT_WINDOW), order.getDeliverBy());
+        verifyNoInteractions(eventPublisher);
     }
 
     // Refunds

@@ -18,7 +18,7 @@ public class Dispute {
     @GeneratedValue
     private UUID id;
 
-    @Column(nullable = false, updatable = false, unique = true)
+    @Column(nullable = false, updatable = false)
     private UUID orderId;
     @Column(nullable = false, updatable = false)
     private UUID buyerId;

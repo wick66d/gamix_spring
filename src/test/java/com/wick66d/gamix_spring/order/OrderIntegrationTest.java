@@ -63,7 +63,7 @@ public class OrderIntegrationTest {
         // acceptBy is OrderFixtures.ACCEPT_BY for every confirmed order here
         Order late = orderRepository.save(confirmedOrder(processingOrder(pendingOrder(UUID.randomUUID()))));
         Order alreadyStarted = orderRepository.save(inFulfillmentOrder(SELLER_ID, confirmedOrder(processingOrder(pendingOrder(UUID.randomUUID())))));
-        Order alreadyDisputed = orderRepository.save(disputedOrder(BUYER_ID, confirmedOrder(processingOrder(pendingOrder(UUID.randomUUID())))));
+        Order alreadyDisputed = orderRepository.save(disputedOrder(BUYER_ID, inFulfillmentOrder(SELLER_ID, confirmedOrder(processingOrder(pendingOrder(UUID.randomUUID()))))));
         Order unpaid = orderRepository.save(pendingOrder(UUID.randomUUID()));
         orderRepository.flush();
 

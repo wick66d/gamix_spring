@@ -346,20 +346,20 @@ public class Order {
         if (!this.buyerId.equals(buyerId)) {
             throw new InvalidOrderDetailsException("Order cannot be disputed. (id mismatch)");
         }
-        if (orderStatus == OrderStatus.DELIVERED || orderStatus == OrderStatus.CONFIRMED ||
-                orderStatus == OrderStatus.IN_FULFILLMENT
-        ) {
+        //a confirmed order needs no dispute: it is refunded by itself when the seller doesn't start before acceptBy
+        if (orderStatus == OrderStatus.DELIVERED || orderStatus == OrderStatus.IN_FULFILLMENT) {
             OrderStatus before = orderStatus;
 
             orderStatus = OrderStatus.DISPUTED;
             disputedAt = now;
+            resolvedDisputeAt = null;
             acceptBy = null;
             deliverBy = null;
             autoCompleteAt = null;
 
             statusHistory.add(new OrderStatusChange(this, before, orderStatus, OrderActorType.BUYER, buyerId,
                     null, now));
-        } else throw new InvalidOrderTransitionException("Order cannot be disputed.");
+        } else throw new InvalidOrderTransitionException("Only a started or delivered order can be disputed");
     }
 
     public void startRefund(RefundDecision decision, Instant now) {
@@ -399,17 +399,28 @@ public class Order {
         } else throw new InvalidOrderTransitionException("Order cannot be refunded(status not REFUND_PENDING).");
     }
 
-    public void resolveDisputeForSeller(UUID adminId, String reason, Instant now) {
-        if (orderStatus == OrderStatus.DISPUTED) {
-            OrderStatus before = orderStatus;
+    //a seller is only paid for something they delivered, so winning before that puts them back to work
+    public void resolveDisputeForSeller(UUID adminId, String reason, Instant now, Instant newDeliverBy) {
+        if (orderStatus != OrderStatus.DISPUTED) {
+            throw new InvalidOrderTransitionException("Only a disputed order can be resolved for the seller");
+        }
 
+        OrderStatus before = orderStatus;
+
+        if (deliveredAt != null) {
             orderStatus = OrderStatus.COMPLETED;
-            resolvedDisputeAt = now;
             completedAt = now;
+        } else {
+            if (newDeliverBy == null || newDeliverBy.isBefore(now)) {
+                throw new InvalidOrderDetailsException("The seller needs a new deadline to deliver");
+            }
+            orderStatus = OrderStatus.IN_FULFILLMENT;
+            deliverBy = newDeliverBy;
+        }
+        resolvedDisputeAt = now;
 
-            statusHistory.add(new OrderStatusChange(this, before, orderStatus, OrderActorType.ADMIN, adminId,
-                    reason, now));
-        } else throw new InvalidOrderTransitionException("Only a disputed order can be resolved for the seller");
+        statusHistory.add(new OrderStatusChange(this, before, orderStatus, OrderActorType.ADMIN, adminId,
+                reason, now));
     }
 
     //deliverBy doesn't lock the seller out, it only makes being late a valid reason to dispute

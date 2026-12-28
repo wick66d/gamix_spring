@@ -3,14 +3,12 @@ package com.wick66d.gamix_spring.order;
 import com.wick66d.gamix_spring.exception.InvalidOrderTransitionException;
 import com.wick66d.gamix_spring.exception.OrderNotFoundException;
 import com.wick66d.gamix_spring.exception.UnauthorizedException;
-import com.wick66d.gamix_spring.store.DeliveredCodes;
-import com.wick66d.gamix_spring.store.ListingInventory;
-import com.wick66d.gamix_spring.store.ListingReservation;
-import com.wick66d.gamix_spring.store.ListingType;
+import com.wick66d.gamix_spring.store.*;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -29,15 +27,15 @@ public class OrderService {
     private final Clock clock;
     private final Duration paymentWindow;
     private final Duration autoDeliveryWindow;
-    private final ApplicationEventPublisher eventPublisher;
-
     private final Duration inGameManualWindow;
+    private final DeliverByProperties deliverByProperties;
     private final FeePolicy feePolicy;
+    private final ApplicationEventPublisher eventPublisher;
 
     public OrderService(OrderRepository orderRepository, ListingInventory listingInventory, DeliveredCodes deliveredCodes,
                         OrderMapper orderMapper, Clock clock,
                         @Value("${gamix.orders.payment-window:PT15M}") Duration paymentWindow, @Value("${gamix.orders.auto-complete-window.auto-delivery:24h}") Duration autoDeliveryWindow, ApplicationEventPublisher eventPublisher,
-                        @Value("${gamix.orders.auto-complete-window.manual-trade:72h}") Duration inGameManualWindow, FeePolicy feePolicy) {
+                        @Value("${gamix.orders.auto-complete-window.manual-trade:72h}") Duration inGameManualWindow, DeliverByProperties deliverByProperties, FeePolicy feePolicy) {
         this.orderRepository = orderRepository;
         this.listingInventory = listingInventory;
         this.deliveredCodes = deliveredCodes;
@@ -47,6 +45,7 @@ public class OrderService {
         this.autoDeliveryWindow = autoDeliveryWindow;
         this.eventPublisher = eventPublisher;
         this.inGameManualWindow = inGameManualWindow;
+        this.deliverByProperties = deliverByProperties;
         this.feePolicy = feePolicy;
     }
 
@@ -117,8 +116,9 @@ public class OrderService {
         Order order = orderRepository.findById(orderId)
                 .orElseThrow(() -> new OrderNotFoundException("Order hasn't been found"));
         if (sellerId.equals(order.getOrderItem().getSellerId())) {
-            Instant now = clock.instant();
-            order.startFulfillment(sellerId, now);
+            Instant startedFulfillmentAt = clock.instant();
+            Instant deliverBy = startedFulfillmentAt.plus(inFulfillmentWindow(order.getOrderItem().getCategoryTypeSnapshot()));
+            order.startFulfillment(sellerId, startedFulfillmentAt, deliverBy);
         } else throw new UnauthorizedException("Only the seller can fulfill his listing");
     }
 
@@ -141,8 +141,7 @@ public class OrderService {
                 .orElseThrow(() -> new OrderNotFoundException("Order hasn't been found"));
         order.completeByBuyer(buyerId, clock.instant());
 
-        eventPublisher.publishEvent(new OrderCompletedEvent(orderId, order.getOrderItem().getSellerId(), order.getCurrency(),
-                order.getTotalAmount(), order.getSellerNet(), order.getCommission(), order.getBuyerFee()));
+        eventPublisher.publishEvent(completedEvent(order));
     }
 
     @Transactional
@@ -157,8 +156,7 @@ public class OrderService {
 
         order.autoComplete(now);
 
-        eventPublisher.publishEvent(new OrderCompletedEvent(orderId, order.getOrderItem().getSellerId(), order.getCurrency(),
-                order.getTotalAmount(), order.getSellerNet(), order.getCommission(), order.getBuyerFee()));
+        eventPublisher.publishEvent(completedEvent(order));
     }
 
     public Page<OrderBuyerResponse> getMyPurchases(UUID buyerId, Pageable pageable) {
@@ -166,8 +164,8 @@ public class OrderService {
                 .map(orderMapper::toBuyerResponse);
     }
 
-    public Page<OrderSellerResponse> getMySales(UUID sellerId, Pageable pageable) {
-        return orderRepository.findByOrderItem_SellerIdAndOrderStatusOrderByCreatedAtDesc(sellerId, OrderStatus.COMPLETED, pageable)
+    public Page<OrderSellerResponse> getMySales(UUID sellerId, OrderStatus status, Pageable pageable) {
+        return orderRepository.findByOrderItem_SellerIdAndOrderStatusOrderByCreatedAtDesc(sellerId, status, pageable)
                 .map(orderMapper::toSellerResponse);
     }
 
@@ -185,8 +183,8 @@ public class OrderService {
                 .orElseThrow(() -> new OrderNotFoundException("Order hasn't been found"));
 
         Instant now = clock.instant();
-
-        order.markPaid(now);
+        Instant acceptByDuration = now.plus(deliverByProperties.acceptBy());
+        order.markPaid(now, acceptByDuration);
         listingInventory.consume(order.getOrderItem().getListingId(), order.getReservationId(), now);
 
         if (order.getOrderItem().getListingTypeSnapshot() == ListingType.AUTODELIVERY) {
@@ -256,6 +254,68 @@ public class OrderService {
         listingInventory.release(order.getOrderItem().getListingId(), order.getReservationId(), now);
     }
 
+    //refund/dispute commands, called by the dispute and payment modules
+    @Transactional
+    public DisputedOrder startDispute(UUID orderId, UUID buyerId) {
+        Instant now = clock.instant();
+
+        Order order = orderRepository.findByIdAndBuyerId(orderId, buyerId)
+                .orElseThrow(() -> new OrderNotFoundException("The specified order hasn't been found"));
+
+        //read before openDispute, which clears deliverBy
+        boolean overdue = order.isOverdueAt(now);
+
+        order.openDispute(buyerId, now);
+        //checks @Version now, so whoever loses a race stops here and not on the insert of a second dispute
+        orderRepository.flush();
+
+        return new DisputedOrder(order.getId(), order.getBuyerId(), order.getOrderItem().getSellerId(), overdue);
+    }
+
+    @Transactional
+    public void startRefundProcess(UUID orderId, RefundDecision decision) {
+        Order order = orderRepository.findById(orderId)
+                .orElseThrow(() -> new OrderNotFoundException("The specified order hasn't been found"));
+
+        order.startRefund(decision, clock.instant());
+        //same reason as in startDispute, here for a second refund
+        orderRepository.flush();
+    }
+
+    @Transactional
+    public void markAsRefunded(UUID orderId) {
+        Instant now = clock.instant();
+
+        Order order = orderRepository.findById(orderId)
+                .orElseThrow(() -> new OrderNotFoundException("The specified order hasn't been found"));
+
+        order.markRefund(now);
+
+        eventPublisher.publishEvent(new OrderRefundedEvent(order.getId(), order.getBuyerId(), order.getOrderItem().getSellerId(), order.getPaymentMethod(),
+                order.wasCompleted(), order.getCurrency(), order.getTotalAmount(), order.getSellerNet(), order.getCommission(), order.getBuyerFee()));
+    }
+
+
+    @Transactional
+    public void resolveDisputeForSeller(UUID orderId, UUID adminId, String reason) {
+        Order order = orderRepository.findById(orderId)
+                .orElseThrow(() -> new OrderNotFoundException("The specified order hasn't been found"));
+
+        order.resolveDisputeForSeller(adminId, reason, clock.instant());
+
+        //the seller gets paid exactly like after a normal completion
+        eventPublisher.publishEvent(completedEvent(order));
+    }
+
+    @Transactional(readOnly = true)
+    @PreAuthorize("hasRole('ADMIN')")
+    public OrderAdminResponse getOrderForAdmin(UUID orderId) {
+        Order order = orderRepository.findById(orderId)
+                .orElseThrow(() -> new OrderNotFoundException("The specified order has not been found"));
+
+        return orderMapper.toAdminResponse(order);
+    }
+
     //    OrderExpirationJob.java METHODS
 //    Used to expire expired orders
     @Transactional
@@ -291,12 +351,34 @@ public class OrderService {
                 .toList();
     }
 
+    public List<UUID> findExpiredAcceptByOrders() {
+        Instant now = clock.instant();
+        return this.orderRepository.findTop100ByOrderStatusAndAcceptByLessThanEqualOrderByAcceptByAsc(OrderStatus.CONFIRMED, now)
+                .stream()
+                .map(Order::getId)
+                .toList();
+    }
+
+    public List<UUID> findExpiredDeliverByOrders() {
+        Instant now = clock.instant();
+        return this.orderRepository.findTop100ByOrderStatusAndDeliverByLessThanEqualOrderByDeliverByAsc(OrderStatus.IN_FULFILLMENT, now)
+                .stream()
+                .map(Order::getId)
+                .toList();
+    }
+
+
     private ListingOrderItemSnapshot mapToSnapshot(ListingReservation reservation) {
         return new ListingOrderItemSnapshot(reservation.listingId(), reservation.title(),
                 reservation.sellerId(), reservation.sellerName(), reservation.productId(),
                 reservation.productName(), reservation.categoryId(), reservation.categoryName(), reservation.categoryType(),
                 reservation.platformId(), reservation.platformName(), reservation.regionId(),
                 reservation.regionName(), reservation.listingType(), reservation.currency(), reservation.unitPrice());
+    }
+
+    private OrderCompletedEvent completedEvent(Order order) {
+        return new OrderCompletedEvent(order.getId(), order.getOrderItem().getSellerId(), order.getCurrency(),
+                order.getTotalAmount(), order.getSellerNet(), order.getCommission(), order.getBuyerFee());
     }
 
     private Duration autoCompleteWindow(ListingType listingType) {
@@ -306,5 +388,13 @@ public class OrderService {
         };
     }
 
+    private Duration inFulfillmentWindow(CategoryType categoryType) {
+        Duration inFulfillmentWindow = deliverByProperties.inFulfillmentWindow().get(categoryType);
+        if (inFulfillmentWindow == null) {
+            throw new IllegalStateException("In-fulfillment window for category type not found");
+        }
+
+        return inFulfillmentWindow;
+    }
 
 }

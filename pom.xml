@@ -229,7 +229,7 @@
                 <configuration>
                     <!--suppress UnresolvedMavenProperty -->
                     <argLine>
-                        @{argLine} -javaagent:${org.mockito:mockito-core:jar}
+                        @{argLine} -javaagent:${org.mockito:mockito-core:jar} -Xshare:off
                     </argLine>
                 </configuration>
             </plugin>

@@ -28,6 +28,8 @@ public interface StoreMapper {
     @Mapping(target = "platformName", source = "platform.name")
     @Mapping(target = "regionId", source = "region.id")
     @Mapping(target = "regionName", source = "region.name")
+    @Mapping(target = "lastSubmittedAt", source = "submittedAt")
+    @Mapping(target = "pauseReason", source = "lastPauseReason")
     ListingDTO toDto(Listing listing);
 
     ProductDTO toProductDTO(Product product);

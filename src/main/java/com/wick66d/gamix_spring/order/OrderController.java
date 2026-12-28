@@ -50,10 +50,12 @@ public class OrderController {
     }
 
     @GetMapping("/my-sales")
-    public Page<OrderSellerResponse> mySales(@AuthenticationPrincipal Jwt jwt, Pageable pageable) {
+    public Page<OrderSellerResponse> mySales(@AuthenticationPrincipal Jwt jwt,
+                                             @RequestParam(defaultValue = "COMPLETED") OrderStatus status,
+                                             Pageable pageable) {
         UUID sellerId = UUID.fromString(jwt.getSubject());
 
-        return this.orderService.getMySales(sellerId, pageable);
+        return this.orderService.getMySales(sellerId, status, pageable);
     }
 
     @GetMapping("/awaiting-seller-sales")

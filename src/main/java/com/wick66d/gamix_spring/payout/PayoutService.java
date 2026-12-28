@@ -2,7 +2,7 @@ package com.wick66d.gamix_spring.payout;
 
 import com.wick66d.gamix_spring.exception.IdempotencyKeyException;
 import com.wick66d.gamix_spring.exception.PayoutNotAllowedException;
-import com.wick66d.gamix_spring.exception.PayoutNotFound;
+import com.wick66d.gamix_spring.exception.PayoutNotFoundException;
 import com.wick66d.gamix_spring.exception.UnauthorizedException;
 import com.wick66d.gamix_spring.ledger.SellerBalances;
 import com.wick66d.gamix_spring.shared.Currency;
@@ -117,7 +117,7 @@ class PayoutService {
 
     private Payout getProvidedPayout(String provider, String providedPayoutId) {
         return payoutRepository.findByProviderPayoutIdAndProvider(providedPayoutId, provider).orElseThrow(() ->
-                new PayoutNotFound("Payout hasn't been found"));
+                new PayoutNotFoundException("Payout hasn't been found"));
     }
 
     private void verifySeller(Payout payout, UUID sellerId) {

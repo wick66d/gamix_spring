@@ -27,7 +27,7 @@ class PaymentService {
     private final Duration paymentTimeout;
     private final SellerBalances sellerBalances;
 
-    private static final String BALANCE_PROVIDER = "BALANCE";
+    static final String BALANCE_PROVIDER = "BALANCE";
     private final SellerEligibility sellerEligibility;
 
 

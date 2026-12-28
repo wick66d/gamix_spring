@@ -2,6 +2,7 @@ package com.wick66d.gamix_spring.ledger;
 
 import com.wick66d.gamix_spring.order.OrderCompletedEvent;
 import com.wick66d.gamix_spring.order.OrderPaidEvent;
+import com.wick66d.gamix_spring.order.OrderRefundedEvent;
 import com.wick66d.gamix_spring.order.PaymentMethod;
 import com.wick66d.gamix_spring.shared.Currency;
 import org.jspecify.annotations.NonNull;
@@ -122,6 +123,69 @@ public class LedgerOrderHandler {
 
     }
 
+    @EventListener
+    @Transactional
+    public void on(OrderRefundedEvent event) {
+        BigDecimal totalFee = event.commission().add(event.buyerFee());
+        if (event.totalAmount().compareTo(event.sellerNet().add(totalFee)) != 0) {
+            throw new IllegalStateException("Invalid fee calculation");
+        }
+        if (event.sellerNet().signum() <= 0) {
+            throw new IllegalStateException("Internal ledger refund error (seller net must be positive)");
+        }
+
+        LedgerType destinationType = (event.paymentMethod() == PaymentMethod.EXTERNAL)
+                ? LedgerType.PROVIDER
+                : LedgerType.SELLER_AVAILABLE;
+
+        Map<LedgerType, BigDecimal> expected = Map.of(destinationType, event.totalAmount());
+
+        Optional<LedgerPosting> existing = postingRepository
+                .findByTypeAndReferenceId(PostingType.ORDER_REFUNDED, event.orderId());
+
+        if (existing.isPresent()) {
+            if (matchesValues(existing.get(), expected)) {
+                return;
+            }
+            throw new IllegalStateException(
+                    "ORDER_REFUNDED for order " + event.orderId() + " already recorded with different values!"
+            );
+        }
+
+        LedgerAccount toAccount = (event.paymentMethod() == PaymentMethod.EXTERNAL)
+                ? getPlatformAccount(LedgerType.PROVIDER, event.currency())
+                : findOrThrowSellerLedgerAccount(LedgerType.SELLER_AVAILABLE, event.buyerId(), event.currency());
+
+        LedgerPosting savedPosting = new LedgerPosting(PostingType.ORDER_REFUNDED, event.orderId(), clock.instant());
+        postingRepository.save(savedPosting);
+
+        if (!event.wasCompleted()) {
+            LedgerAccount fromSellerPending = accountRepository
+                    .findByTypeAndOwnerIdAndCurrencyForUpdate(LedgerType.SELLER_PENDING, event.sellerId(), event.currency())
+                    .orElseThrow(() -> new IllegalStateException("Internal ledger refund error(seller_pending)"));
+            LedgerAccount fromPlatformPending = getPlatformAccount(LedgerType.PLATFORM_PENDING, event.currency());
+
+            transferRepository.save(new LedgerTransfer(fromSellerPending, toAccount, savedPosting, event.sellerNet()));
+            if (totalFee.signum() > 0) {
+                transferRepository.save(new LedgerTransfer(fromPlatformPending, toAccount, savedPosting, totalFee));
+            }
+        } else {
+            LedgerAccount fromSellerAvailable = accountRepository
+                    .findByTypeAndOwnerIdAndCurrencyForUpdate(LedgerType.SELLER_AVAILABLE, event.sellerId(), event.currency())
+                    .orElseThrow(() -> new IllegalStateException("Internal ledger refund error(seller_available)"));
+            LedgerAccount commissionRevenue = getPlatformAccount(LedgerType.COMMISSION_REVENUE, event.currency());
+            LedgerAccount buyerFeeRevenue = getPlatformAccount(LedgerType.BUYER_FEE_REVENUE, event.currency());
+
+            transferRepository.save(new LedgerTransfer(fromSellerAvailable, toAccount, savedPosting, event.sellerNet()));
+            if (event.commission().signum() > 0) {
+                transferRepository.save(new LedgerTransfer(commissionRevenue, toAccount, savedPosting, event.commission()));
+            }
+            if (event.buyerFee().signum() > 0) {
+                transferRepository.save(new LedgerTransfer(buyerFeeRevenue, toAccount, savedPosting, event.buyerFee()));
+            }
+        }
+    }
+
     private boolean matchesValues(LedgerPosting posting, Map<LedgerType, BigDecimal> expected) {
         Map<LedgerType, BigDecimal> actual = new EnumMap<>(LedgerType.class);
         for (TransferAmount transfer : transferRepository.findAmountsByPosting(posting)) {
@@ -140,7 +204,7 @@ public class LedgerOrderHandler {
 
     private @NonNull LedgerAccount getPlatformAccount(LedgerType ledgerType, Currency currency) {
         return accountRepository.findByTypeAndOwnerIdAndCurrency(ledgerType, null, currency)
-                .orElseThrow(() -> new IllegalStateException("Internal ledger error"));
+                .orElseThrow(() -> new IllegalStateException("Internal ledger error(getting platform account...)"));
     }
 
     private @NonNull LedgerAccount getOrCreateSellerLedgerAccount(LedgerType ledgerType, UUID sellerId, Currency currency) {

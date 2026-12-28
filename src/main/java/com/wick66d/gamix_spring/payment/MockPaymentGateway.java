@@ -12,7 +12,7 @@ import java.util.UUID;
 public class MockPaymentGateway implements PaymentGateway {
 
     @Override
-    public String providerName(){
+    public String providerName() {
         return "MOCK";
     }
 
@@ -23,6 +23,15 @@ public class MockPaymentGateway implements PaymentGateway {
         String checkoutUrl = "/payments/mock/checkout/" + providerPaymentId;
 
         return new PaymentGatewaySession(providerPaymentId, checkoutUrl);
+    }
+
+    @Override
+    public PaymentGatewaySession refund(PaymentGatewayRequest request) {
+        String providerPaymentId = "mockRefund_" + UUID.randomUUID();
+
+        String refundUrl = "/refunds/mock/begin/" + providerPaymentId;
+
+        return new PaymentGatewaySession(providerPaymentId, refundUrl);
     }
 
 

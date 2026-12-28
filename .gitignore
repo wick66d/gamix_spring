@@ -44,3 +44,9 @@ build/
 /.claude/settings.local.json.backup
 /.claude/skills/obsidian-note/SKILL.md
 /.claude/CLAUDE.local.md.backup
+
+### Frontend ###
+# Left on disk after leaving the frontend branch, whose own .gitignore is gone then
+/frontend/node_modules/
+/frontend/dist/
+/frontend/.angular/

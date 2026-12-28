@@ -55,6 +55,7 @@ public class Payment {
     // If two provider callbacks try to update the same payment simultaneously, Hibernate detects that one request updated an old version rather than silently overwriting the newer state.
     private Instant createdAt;
     private Instant expiresAt;
+    private Instant refundedAt;
     private Instant completedAt;
 
     public Payment(UUID orderId, UUID buyerId,
@@ -121,6 +122,19 @@ public class Payment {
 
         this.status = PaymentStatus.FAILED;
         this.completedAt = failedAt;
+    }
+
+    public void markRefunded(Instant refundedAt) {
+        if (status == PaymentStatus.REFUNDED) {
+            return;
+        }
+
+        if (status != PaymentStatus.CAPTURED) {
+            throw new InvalidPaymentTransitionException("Only a captured payment can refund");
+        }
+
+        this.status = PaymentStatus.REFUNDED;
+        this.refundedAt = refundedAt;
     }
 
     public boolean canExpireAt(Instant now) {

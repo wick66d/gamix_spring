@@ -1,6 +1,7 @@
 package com.wick66d.gamix_spring.order;
 
 import com.wick66d.gamix_spring.exception.*;
+import com.wick66d.gamix_spring.store.CategoryType;
 import com.wick66d.gamix_spring.store.DeliveredCodes;
 import com.wick66d.gamix_spring.store.ListingInventory;
 import com.wick66d.gamix_spring.store.ListingType;
@@ -16,9 +17,7 @@ import java.time.Clock;
 import java.time.Duration;
 import java.time.Instant;
 import java.time.ZoneOffset;
-import java.util.List;
-import java.util.Optional;
-import java.util.UUID;
+import java.util.*;
 
 import static com.wick66d.gamix_spring.order.OrderFixtures.*;
 import static org.junit.jupiter.api.Assertions.*;
@@ -28,7 +27,7 @@ import static org.mockito.Mockito.*;
 @ExtendWith(MockitoExtension.class)
 public class OrderServiceTest {
     private static final Instant NOW =
-            Instant.parse("2026-08-29T09:00:00Z");
+            Instant.parse("2026-12-22T09:00:00Z");
     private static final Duration PAYMENT_WINDOW = Duration.ofMinutes(15);
     private static final UUID ORDER_ID = UUID.fromString("40000000-0000-0000-0000-000000000004");
 
@@ -43,13 +42,26 @@ public class OrderServiceTest {
     private ApplicationEventPublisher eventPublisher;
     private final FeePolicyImpl feePolicyImpl = OrderFixtures.feePolicyImpl;
     private final Duration AUTO_DELIVERY_WINDOW = Duration.ofHours(24);
-
     private final Duration INGAME_MANUAL_DELIVERY_WINDOW = Duration.ofHours(72);
+    private static final Duration ACCEPT_BY_WINDOW = Duration.ofHours(24);
+    private static final Duration CURRENCY_FULFILLMENT_WINDOW = Duration.ofHours(12);
+    private final DeliverByProperties deliverByProperties = defaultDeliverByProperties();
+
+    private static DeliverByProperties defaultDeliverByProperties() {
+        Map<CategoryType, Duration> windows = new EnumMap<>(CategoryType.class);
+        for (CategoryType type : CategoryType.values()) {
+            windows.put(type, Duration.ofHours(24));
+        }
+        windows.put(CategoryType.CURRENCY, CURRENCY_FULFILLMENT_WINDOW);
+        windows.put(CategoryType.SERVICE, Duration.ofDays(7));
+        return new DeliverByProperties(ACCEPT_BY_WINDOW, windows);
+    }
+
     private final OrderMapper orderMapper = new OrderMapperImpl();
 
     private OrderService serviceAt(Instant now) {
         return new OrderService(orderRepository, listingInventory, deliveredCodes, orderMapper,
-                Clock.fixed(now, ZoneOffset.UTC), PAYMENT_WINDOW, AUTO_DELIVERY_WINDOW, eventPublisher, INGAME_MANUAL_DELIVERY_WINDOW, feePolicyImpl);
+                Clock.fixed(now, ZoneOffset.UTC), PAYMENT_WINDOW, AUTO_DELIVERY_WINDOW, eventPublisher, INGAME_MANUAL_DELIVERY_WINDOW, deliverByProperties, feePolicyImpl);
     }
 
     @Test
@@ -166,11 +178,11 @@ public class OrderServiceTest {
         Order order = inFulfillmentOrder(SELLER_ID, confirmedOrder(processingOrder(pendingOrder(ListingType.AUTODELIVERY))));
         when(orderRepository.findById(ORDER_ID)).thenReturn(Optional.of(order));
 
-        serviceAt(NOW).deliverOrder(ORDER_ID, SELLER_ID);
+        serviceAt(LATER).deliverOrder(ORDER_ID, SELLER_ID);
 
         assertEquals(OrderStatus.DELIVERED, order.getOrderStatus());
-        assertEquals(NOW, order.getDeliveredAt());
-        assertEquals(NOW.plus(AUTO_DELIVERY_WINDOW), order.getAutoCompleteAt());
+        assertEquals(LATER, order.getDeliveredAt());
+        assertEquals(LATER.plus(AUTO_DELIVERY_WINDOW), order.getAutoCompleteAt());
     }
 
     @Test
@@ -178,9 +190,9 @@ public class OrderServiceTest {
         Order order = inFulfillmentOrder(SELLER_ID, confirmedOrder(processingOrder(pendingOrder(ListingType.INGAMEMANUALTRADE))));
         when(orderRepository.findById(ORDER_ID)).thenReturn(Optional.of(order));
 
-        serviceAt(NOW).deliverOrder(ORDER_ID, SELLER_ID);
+        serviceAt(LATER).deliverOrder(ORDER_ID, SELLER_ID);
 
-        assertEquals(NOW.plus(INGAME_MANUAL_DELIVERY_WINDOW), order.getAutoCompleteAt());
+        assertEquals(LATER.plus(INGAME_MANUAL_DELIVERY_WINDOW), order.getAutoCompleteAt());
     }
 
     @Test
@@ -253,7 +265,7 @@ public class OrderServiceTest {
         Order order = confirmedOrder(processingOrder(pendingOrder()));
         when(orderRepository.findById(ORDER_ID)).thenReturn(Optional.of(order));
 
-        serviceAt(NOW).startFulfillment(ORDER_ID, SELLER_ID);
+        serviceAt(LATER).startFulfillment(ORDER_ID, SELLER_ID);
 
         assertEquals(OrderStatus.IN_FULFILLMENT, order.getOrderStatus());
     }
@@ -312,6 +324,22 @@ public class OrderServiceTest {
     }
 
     @Test
+    void revealDeliveryDoesNotWorkForDispute() {
+        Order order = disputedOrder(BUYER_ID, autoDeliveredOrder());
+        when(orderRepository.findByIdAndBuyerId(ORDER_ID, BUYER_ID)).thenReturn(Optional.of(order));
+
+        assertThrows(InvalidOrderTransitionException.class, () -> serviceAt(NOW).revealDelivery(ORDER_ID, BUYER_ID));
+    }
+
+    @Test
+    void revealDeliveryDoesNotWorkForRefund() {
+        Order order = refundedOrder(disputedOrder(BUYER_ID, autoDeliveredOrder()));
+        when(orderRepository.findByIdAndBuyerId(ORDER_ID, BUYER_ID)).thenReturn(Optional.of(order));
+
+        assertThrows(InvalidOrderTransitionException.class, () -> serviceAt(NOW).revealDelivery(ORDER_ID, BUYER_ID));
+    }
+
+    @Test
     void secondRevealKeepsTheFirstRevealTime() {
         Order order = autoDeliveredOrder();
         order.recordFirstReveal(CURRENT);
@@ -359,5 +387,177 @@ public class OrderServiceTest {
 
         assertThrows(IllegalStateException.class, () -> serviceAt(NOW).revealDelivery(ORDER_ID, BUYER_ID));
         assertNull(order.getFirstRevealedAt());
+    }
+
+    // Fulfillment deadlines (acceptBy / deliverBy)
+
+    @Test
+    void captureManualTradeSetsAcceptByFromProperties() {
+        Order order = processingOrder(pendingOrder(ListingType.INGAMEMANUALTRADE));
+        when(orderRepository.findById(ORDER_ID)).thenReturn(Optional.of(order));
+
+        serviceAt(LATER).markPaymentCaptured(ORDER_ID);
+
+        assertEquals(OrderStatus.CONFIRMED, order.getOrderStatus());
+        assertEquals(LATER.plus(ACCEPT_BY_WINDOW), order.getAcceptBy());
+        assertNull(order.getDeliverBy());
+    }
+
+    @Test
+    void captureAutoDeliveryClearsAcceptBy() {
+        Order order = processingOrder(pendingOrder(ListingType.AUTODELIVERY));
+        when(orderRepository.findById(ORDER_ID)).thenReturn(Optional.of(order));
+
+        serviceAt(LATER).markPaymentCaptured(ORDER_ID);
+
+        assertEquals(OrderStatus.DELIVERED, order.getOrderStatus());
+        assertNull(order.getAcceptBy());
+        assertNull(order.getDeliverBy());
+        assertEquals(LATER.plus(AUTO_DELIVERY_WINDOW), order.getAutoCompleteAt());
+    }
+
+    @Test
+    void startFulfillmentSetsCategoryDeliverByAndClearsAcceptBy() {
+        Order order = confirmedOrder(processingOrder(pendingOrder(ListingType.INGAMEMANUALTRADE)));
+        when(orderRepository.findById(ORDER_ID)).thenReturn(Optional.of(order));
+
+        serviceAt(LATER).startFulfillment(ORDER_ID, SELLER_ID);
+
+        assertEquals(OrderStatus.IN_FULFILLMENT, order.getOrderStatus());
+        assertNull(order.getAcceptBy());
+        assertEquals(LATER.plus(CURRENCY_FULFILLMENT_WINDOW), order.getDeliverBy());
+    }
+
+    @Test
+    void startFulfillmentAfterAcceptByThrows() {
+        Order order = confirmedOrder(processingOrder(pendingOrder(ListingType.INGAMEMANUALTRADE)));
+        when(orderRepository.findById(ORDER_ID)).thenReturn(Optional.of(order));
+
+        assertThrows(InvalidOrderTransitionException.class,
+                () -> serviceAt(ACCEPT_BY.plusSeconds(1)).startFulfillment(ORDER_ID, SELLER_ID));
+
+        assertEquals(OrderStatus.CONFIRMED, order.getOrderStatus());
+        assertNull(order.getDeliverBy());
+    }
+
+    @Test
+    void deliverOrderClearsDeliverBy() {
+        Order order = inFulfillmentOrder(SELLER_ID,
+                confirmedOrder(processingOrder(pendingOrder(ListingType.INGAMEMANUALTRADE))));
+        when(orderRepository.findById(ORDER_ID)).thenReturn(Optional.of(order));
+
+        serviceAt(LATER).deliverOrder(ORDER_ID, SELLER_ID);
+
+        assertEquals(OrderStatus.DELIVERED, order.getOrderStatus());
+        assertNull(order.getDeliverBy());
+        assertEquals(LATER.plus(INGAME_MANUAL_DELIVERY_WINDOW), order.getAutoCompleteAt());
+    }
+
+    @Test
+    void deliverOrderAfterDeliverByIsStillAccepted() {
+        Order order = inFulfillmentOrder(SELLER_ID,
+                confirmedOrder(processingOrder(pendingOrder(ListingType.INGAMEMANUALTRADE))));
+        Instant late = DELIVER_BY.plusSeconds(1);
+        when(orderRepository.findById(ORDER_ID)).thenReturn(Optional.of(order));
+
+        serviceAt(late).deliverOrder(ORDER_ID, SELLER_ID);
+
+        assertEquals(OrderStatus.DELIVERED, order.getOrderStatus());
+        assertEquals(late, order.getDeliveredAt());
+        assertEquals(late.plus(INGAME_MANUAL_DELIVERY_WINDOW), order.getAutoCompleteAt());
+    }
+
+    // Disputes
+
+    @Test
+    void startDisputeWorksFromConfirmedInFulfillmentAndDelivered() {
+        Order confirmed = confirmedOrder(processingOrder(pendingOrder()));
+        when(orderRepository.findByIdAndBuyerId(ORDER_ID, BUYER_ID)).thenReturn(Optional.of(confirmed));
+        serviceAt(LATER).startDispute(ORDER_ID, BUYER_ID);
+        assertEquals(OrderStatus.DISPUTED, confirmed.getOrderStatus());
+        assertEquals(LATER, confirmed.getDisputedAt());
+
+        Order inFulfillment = inFulfillmentOrder(SELLER_ID, confirmedOrder(processingOrder(pendingOrder())));
+        when(orderRepository.findByIdAndBuyerId(ORDER_ID, BUYER_ID)).thenReturn(Optional.of(inFulfillment));
+        serviceAt(LATER).startDispute(ORDER_ID, BUYER_ID);
+        assertEquals(OrderStatus.DISPUTED, inFulfillment.getOrderStatus());
+
+        Order delivered = manualDeliveredOrder();
+        when(orderRepository.findByIdAndBuyerId(ORDER_ID, BUYER_ID)).thenReturn(Optional.of(delivered));
+        serviceAt(LATER).startDispute(ORDER_ID, BUYER_ID);
+        assertEquals(OrderStatus.DISPUTED, delivered.getOrderStatus());
+        assertNull(delivered.getAutoCompleteAt());
+    }
+
+    @Test
+    void startDisputeTellsWhetherTheOrderWasOverdue() {
+        Order onTime = inFulfillmentOrder(SELLER_ID, confirmedOrder(processingOrder(pendingOrder())));
+        when(orderRepository.findByIdAndBuyerId(ORDER_ID, BUYER_ID)).thenReturn(Optional.of(onTime));
+        assertFalse(serviceAt(DELIVER_BY.minusSeconds(1)).startDispute(ORDER_ID, BUYER_ID).overdue());
+
+        Order late = inFulfillmentOrder(SELLER_ID, confirmedOrder(processingOrder(pendingOrder())));
+        when(orderRepository.findByIdAndBuyerId(ORDER_ID, BUYER_ID)).thenReturn(Optional.of(late));
+        DisputedOrder disputed = serviceAt(DELIVER_BY).startDispute(ORDER_ID, BUYER_ID);
+
+        assertTrue(disputed.overdue());
+        assertEquals(SELLER_ID, disputed.sellerId());
+    }
+
+    @Test
+    void disputeWonByTheSellerPaysThemLikeANormalCompletion() {
+        Order order = disputedOrder(BUYER_ID, manualDeliveredOrder());
+        when(orderRepository.findById(ORDER_ID)).thenReturn(Optional.of(order));
+
+        serviceAt(LATER).resolveDisputeForSeller(ORDER_ID, UUID.randomUUID(), "Trade is proven");
+
+        assertEquals(OrderStatus.COMPLETED, order.getOrderStatus());
+        verify(eventPublisher).publishEvent(new OrderCompletedEvent(order.getId(), SELLER_ID, order.getCurrency(),
+                order.getTotalAmount(), order.getSellerNet(), order.getCommission(), order.getBuyerFee()));
+    }
+
+    // Refunds
+
+    @Test
+    void refundEventSaysWhetherTheSellerWasAlreadyPaid() {
+        Order beforeCompletion = refundedOrder(disputedOrder(BUYER_ID, manualDeliveredOrder()));
+        when(orderRepository.findById(ORDER_ID)).thenReturn(Optional.of(beforeCompletion));
+        serviceAt(LATER).markAsRefunded(ORDER_ID);
+
+        Order afterCompletion = completedOrder(BUYER_ID, manualDeliveredOrder(), CURRENT);
+        afterCompletion.startRefund(RefundDecision.afterCompletion(UUID.randomUUID(), "Chargeback"), LATER);
+        when(orderRepository.findById(ORDER_ID)).thenReturn(Optional.of(afterCompletion));
+        serviceAt(LATER).markAsRefunded(ORDER_ID);
+
+        ArgumentCaptor<OrderRefundedEvent> events = ArgumentCaptor.forClass(OrderRefundedEvent.class);
+        verify(eventPublisher, times(2)).publishEvent(events.capture());
+        assertEquals(List.of(false, true), events.getAllValues().stream().map(OrderRefundedEvent::wasCompleted).toList());
+    }
+
+    // Expiration queries
+
+    @Test
+    void findExpiredAcceptByOrdersQueriesConfirmedAtCurrentClock() {
+        Order expired = confirmedOrder(processingOrder(pendingOrder()));
+        when(orderRepository.findTop100ByOrderStatusAndAcceptByLessThanEqualOrderByAcceptByAsc(
+                OrderStatus.CONFIRMED, LATER)).thenReturn(List.of(expired));
+
+        List<UUID> ids = serviceAt(LATER).findExpiredAcceptByOrders();
+
+        assertEquals(1, ids.size());
+        verify(orderRepository).findTop100ByOrderStatusAndAcceptByLessThanEqualOrderByAcceptByAsc(
+                OrderStatus.CONFIRMED, LATER);
+    }
+
+    @Test
+    void findExpiredDeliverByOrdersQueriesInFulfillmentAtCurrentClock() {
+        Order expired = inFulfillmentOrder(SELLER_ID, confirmedOrder(processingOrder(pendingOrder())));
+        when(orderRepository.findTop100ByOrderStatusAndDeliverByLessThanEqualOrderByDeliverByAsc(
+                OrderStatus.IN_FULFILLMENT, LATER)).thenReturn(List.of(expired));
+
+        List<UUID> ids = serviceAt(LATER).findExpiredDeliverByOrders();
+
+        assertEquals(1, ids.size());
+        verify(orderRepository).findTop100ByOrderStatusAndDeliverByLessThanEqualOrderByDeliverByAsc(
+                OrderStatus.IN_FULFILLMENT, LATER);
     }
 }

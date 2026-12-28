@@ -2,6 +2,7 @@ package com.wick66d.gamix_spring;
 
 import org.junit.jupiter.api.Test;
 import org.springframework.modulith.core.ApplicationModules;
+import org.springframework.modulith.docs.Documenter;
 
 public class ModularityTest {
     private final ApplicationModules modules = ApplicationModules.of(GamixSpringApplication.class);
@@ -14,5 +15,10 @@ public class ModularityTest {
     @Test
     void verifiesModuleBoundaries() {
         modules.verify();
+    }
+
+    @Test
+    void writeDocumentation() {
+        new Documenter(modules).writeDocumentation();
     }
 }

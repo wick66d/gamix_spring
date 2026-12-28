@@ -65,6 +65,13 @@ public class Order {
     private Instant completedAt;
     private Instant autoCompleteAt;
     private Instant firstRevealedAt;
+    private Instant disputedAt;
+    private Instant refundStartedAt;
+    private Instant refundedAt;
+    private Instant resolvedDisputeAt;
+
+    private Instant acceptBy;
+    private Instant deliverBy;
 
     public List<OrderStatusChange> getStatusHistory() {
         return List.copyOf(statusHistory);
@@ -178,7 +185,7 @@ public class Order {
     }
 
 
-    public void markPaid(Instant capturedAt) {
+    public void markPaid(Instant capturedAt, Instant acceptByDuration) {
         if (orderStatus != OrderStatus.PROCESSING_PAYMENT) {
             throw new InvalidOrderTransitionException("Order is not awaiting payment");
         }
@@ -187,6 +194,7 @@ public class Order {
 
         orderStatus = OrderStatus.CONFIRMED;
         paidAt = capturedAt;
+        acceptBy = acceptByDuration;
 
         statusHistory.add(new OrderStatusChange(this, before, orderStatus, OrderActorType.SYSTEM, null,
                 "Payment processed, order confirmed", paidAt));
@@ -228,18 +236,19 @@ public class Order {
         } else throw new InvalidOrderTransitionException("Invalid cancellation");
     }
 
-    public void startFulfillment(UUID sellerId, Instant now) {
+    public void startFulfillment(UUID sellerId, Instant now, Instant deliverBy) {
         if (!orderItem.getSellerId().equals(sellerId)) {
             throw new UnauthorizedException("Invalid seller");
         }
-        if (orderStatus == OrderStatus.CONFIRMED) {
+        if (orderStatus == OrderStatus.CONFIRMED && this.acceptBy != null && this.acceptBy.isAfter(now)) {
             OrderStatus before = orderStatus;
 
             orderStatus = OrderStatus.IN_FULFILLMENT;
-
+            this.acceptBy = null;
+            this.deliverBy = deliverBy;
             statusHistory.add(new OrderStatusChange(this, before, orderStatus, OrderActorType.SELLER, sellerId,
                     null, now));
-        } else throw new InvalidOrderTransitionException("Only confirmed orders can be fulfilled");
+        } else throw new InvalidOrderTransitionException("Only confirmed and not expired orders can be fulfilled");
     }
 
     public void deliver(UUID sellerId, Instant deliveredAt, Instant autoCompleteAt) {
@@ -254,12 +263,13 @@ public class Order {
             OrderStatus before = orderStatus;
 
             orderStatus = OrderStatus.DELIVERED;
+            this.deliverBy = null;
             this.deliveredAt = deliveredAt;
             this.autoCompleteAt = autoCompleteAt;
 
             statusHistory.add(new OrderStatusChange(this, before, orderStatus, OrderActorType.SELLER, sellerId,
                     null, deliveredAt));
-        } else throw new InvalidOrderTransitionException("Only in-fulfillment orders can be delivered");
+        } else throw new InvalidOrderTransitionException("Only in-fulfillment can be delivered");
     }
 
     public void deliverAutomatically(Instant now, Instant autoCompleteAt) {
@@ -275,10 +285,13 @@ public class Order {
 
             orderStatus = OrderStatus.DELIVERED;
             this.deliveredAt = now;
+            //since a markPaid order sets a 24h timer but
+            // if the listingType is auto it skips fulfillment and has to null out acceptby.
+            this.acceptBy = null;
             this.autoCompleteAt = autoCompleteAt;
 
             statusHistory.add(new OrderStatusChange(this, before, orderStatus, OrderActorType.SYSTEM, null,
-                    "Automatically delivered after auto-complete time has expired", deliveredAt));
+                    "Codes delivered automatically after the payment", deliveredAt));
         } else throw new InvalidOrderTransitionException("Only confirmed orders can be auto-delivered");
     }
 
@@ -321,9 +334,90 @@ public class Order {
         }
     }
 
+    //disputes
+    public void openDispute(UUID buyerId, Instant now) {
+        if (!this.buyerId.equals(buyerId)) {
+            throw new InvalidOrderDetailsException("Order cannot be disputed. (id mismatch)");
+        }
+        if (orderStatus == OrderStatus.DELIVERED || orderStatus == OrderStatus.CONFIRMED ||
+                orderStatus == OrderStatus.IN_FULFILLMENT
+        ) {
+            OrderStatus before = orderStatus;
+
+            orderStatus = OrderStatus.DISPUTED;
+            disputedAt = now;
+            acceptBy = null;
+            deliverBy = null;
+            autoCompleteAt = null;
+
+            statusHistory.add(new OrderStatusChange(this, before, orderStatus, OrderActorType.BUYER, buyerId,
+                    null, now));
+        } else throw new InvalidOrderTransitionException("Order cannot be disputed.");
+    }
+
+    public void startRefund(RefundDecision decision, Instant now) {
+        if (orderStatus != decision.from()) {
+            throw new InvalidOrderTransitionException("Order cannot be refunded from status " + orderStatus);
+        }
+
+        //a confirmed order is only refunded after the seller's window to start it is over
+        if (orderStatus == OrderStatus.CONFIRMED && (acceptBy == null || acceptBy.isAfter(now))) {
+            throw new InvalidOrderTransitionException("The seller can still start this order");
+        }
+
+        OrderStatus before = orderStatus;
+
+        orderStatus = OrderStatus.REFUND_PENDING;
+        refundStartedAt = now;
+        acceptBy = null;
+        if (before == OrderStatus.DISPUTED) {
+            resolvedDisputeAt = now;
+        }
+
+        statusHistory.add(new OrderStatusChange(this, before, orderStatus, decision.actorType(), decision.actorId(),
+                decision.reason(), now));
+    }
+
+    public void markRefund(Instant now) {
+        if (orderStatus == OrderStatus.REFUND_PENDING) {
+            OrderStatus before = orderStatus;
+
+            orderStatus = OrderStatus.REFUNDED;
+            refundedAt = now;
+
+            statusHistory.add(new OrderStatusChange(this, before, orderStatus, OrderActorType.SYSTEM, null,
+                    "Money returned to the buyer", now));
+        } else throw new InvalidOrderTransitionException("Order cannot be refunded(status not REFUND_PENDING).");
+    }
+
+    public void resolveDisputeForSeller(UUID adminId, String reason, Instant now) {
+        if (orderStatus == OrderStatus.DISPUTED) {
+            OrderStatus before = orderStatus;
+
+            orderStatus = OrderStatus.COMPLETED;
+            resolvedDisputeAt = now;
+            completedAt = now;
+
+            statusHistory.add(new OrderStatusChange(this, before, orderStatus, OrderActorType.ADMIN, adminId,
+                    reason, now));
+        } else throw new InvalidOrderTransitionException("Only a disputed order can be resolved for the seller");
+    }
+
+    //deliverBy doesn't lock the seller out, it only makes being late a valid reason to dispute
+    public boolean isOverdueAt(Instant now) {
+        return orderStatus == OrderStatus.IN_FULFILLMENT &&
+                deliverBy != null && !deliverBy.isAfter(now);
+    }
+
     public boolean canAutoCompleteAt(Instant now) {
         return orderStatus == OrderStatus.DELIVERED &&
                 autoCompleteAt != null && !autoCompleteAt.isAfter(now);
+    }
+
+    public boolean wasCompleted() {
+        if (this.getCompletedAt() == null) {
+            return false;
+        } else return true;
     }
 
     public boolean canExpireAt(Instant now) {

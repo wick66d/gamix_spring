@@ -1,31 +1,31 @@
-# Gamix — Digital & In-Game Goods Marketplace Backend
+# Gamix - Digital & In-Game Goods Marketplace
 
-Backend service for a digital and in-game goods marketplace built as a **Spring Modulith** modular monolith using **Java 21**, **Spring Boot 4**, **PostgreSQL 17**, and **Keycloak**.
+![CI](https://github.com/wick66d/gamix_spring/actions/workflows/ci.yml/badge.svg)
 
-Verified sellers publish listings for digital or in-game goods, buyers purchase through a pluggable `PaymentGateway` (currently a mock provider) or their internal marketplace balance, auto-delivery listings hand over encrypted digital codes upon payment, and funds move through a double-entry escrow ledger before seller payouts.
+Full-stack marketplace for digital and in-game goods: a **Spring Modulith** modular monolith backend (**Java 21**, **Spring Boot 4**, **PostgreSQL 17**, **Keycloak**) paired with an **Angular 21** frontend in `frontend/`.
 
----
-> **Status:** personal project in active development. Not deployed. Payments and payouts use mock providers.
----
+Verified sellers publish manual-trade or auto-delivery listings, buyers pay via a pluggable `PaymentGateway` or internal marketplace balance, encrypted delivery codes are handed over on payment, funds move through a double-entry escrow ledger, and disputes/refunds handle delivery failures before payouts.
 
-## Key Engineering Highlights
+> **Status:** personal project in active development, not deployed. Payments, refunds, and payouts currently use mock providers.
 
-- **Enforced Modular Architecture.** Boundaries and dependency direction are verified automatically on every build via Spring Modulith (`ModularityTest`).
-- **Persistence & Testing.** Schema managed via **Flyway migrations**, backed by **350+ automated tests** across 36 test classes using real PostgreSQL 17 containers (Testcontainers) in GitHub Actions CI.
-- **Double-Entry Escrow Ledger.** Clearing, pending escrow, available seller balances, fee revenue, and pending payouts as immutable transfers (`LedgerAccount`, `LedgerPosting`, `LedgerTransfer`). Integration tests verify zero-sum accounting invariants across multi-step lifecycles.
-- **Concurrency & Idempotency.** Combines JPA optimistic locking (`@Version`), PostgreSQL row-level pessimistic locking (`PESSIMISTIC_WRITE`), and UUID `Idempotency-Key` headers on payment and payout endpoints. Verified by a repeated concurrent race test (`SellerBalancesConcurrencyTest`).
-- **Encrypted Auto-Delivery Codes.** Digital delivery secrets are encrypted at rest with **AES-256-GCM** (random 12-byte IV, versioned `v1:` format) and deduplicated via deterministic **HMAC-SHA256** fingerprints without storing plaintext secrets. Reveal responses enforce `Cache-Control: no-store`.
-- **Read-Side Search Projections.** Decoupled `search` module maintains query-optimized catalog projections updated from `store` domain events, with a full projection rebuilder (`SearchProjectionRebuilder`).
-- **Deterministic Time & Scheduled Workflows.** Injects `java.time.Clock` across all domain/service code (tested via `MutableClock`) to drive order payment expiration, delivery auto-completion windows (24h auto-delivery / 72h manual trade), and payment timeout jobs.
+## Engineering Highlights
 
----
+- **Enforced Modular Monolith:** 11 Spring Modulith modules whose boundaries and dependency direction are verified on every build (`ModularityTest`).
+- **Double-Entry Escrow & Reversal Ledger:** Immutable `LedgerAccount`, `LedgerPosting`, and `LedgerTransfer` records track `ORDER_PAID`, `ORDER_COMPLETED`, and `ORDER_REFUNDED`. Refunds before completion unwind escrow (`SELLER_PENDING` + `PLATFORM_PENDING`); post-completion refunds reverse `SELLER_AVAILABLE` and recognized fee revenue (`COMMISSION_REVENUE`, `BUYER_FEE_REVENUE`).
+- **Disputes & Refunds:** Buyers can dispute `IN_FULFILLMENT` or `DELIVERED` orders with state-validated reasons (`LATE_DELIVERY`, `NOT_RECEIVED`, `NOT_AS_DESCRIBED`, `CODE_NOT_WORKING`, `ACCOUNT_RECOVERED`, `OTHER`). Sellers have 48h to accept or contest before `DisputeDeadlineJob` auto-resolves for the buyer. Admin seller-win rulings complete delivered orders or return undelivered orders to `IN_FULFILLMENT` with a new `deliverBy` deadline. Failed external refunds can be retried by admins, and unstarted `CONFIRMED` orders auto-refund past `acceptBy`.
+- **Concurrency & Idempotency:** Combines JPA `@Version` optimistic locking, PostgreSQL `PESSIMISTIC_WRITE` row locks (inventory, seller balances, refund retries), UUID `Idempotency-Key` headers on payment/payout/admin-refund endpoints, and deterministic keys for system and dispute refunds.
+- **Encrypted Auto-Delivery Codes:** Delivery secrets are encrypted at rest with **AES-256-GCM** (random 12-byte IV, `v1:` format) and deduplicated via **HMAC-SHA256** fingerprints. Reveal responses enforce `Cache-Control: no-store`.
+- **Read-Side Search Projections:** The `search` module maintains query-optimized catalog tables updated from `store` domain events, plus a full `SearchProjectionRebuilder`.
+- **Deterministic Time & Scheduled Jobs:** Injected `java.time.Clock` (tested with `MutableClock`) drives order payment expiration, `acceptBy` auto-refunds, auto-completion (24h auto-delivery / 72h manual), payment timeouts, and 48h dispute deadlines.
 
-## Architecture & Module Boundaries
+## Architecture & Modules
 
-Each direct sub-package under `com.wick66d.gamix_spring` is a Spring Modulith module. Cross-module calls go strictly through base-package interfaces/events or explicit `@NamedInterface` packages.
+Each direct sub-package of `com.wick66d.gamix_spring` is a Spring Modulith module. Cross-module calls use base-package interfaces, synchronous `@EventListener` events, or `@NamedInterface` packages.
 
 ```mermaid
 flowchart LR
+    dispute --> order
+    dispute --> payment
     payment --> order
     payment --> ledger
     payment --> seller
@@ -41,121 +41,66 @@ flowchart LR
 
 | Module | Responsibilities |
 |---|---|
-| `identity` | OAuth2 Resource Server security config, Keycloak JWT role mapping, automatic local user provisioning (`UserProvisioningFilter`), `UserDirectory` |
-| `seller` | Seller onboarding lifecycle (`DRAFT`,`PENDING_REVIEW`, `VERIFIED`, `REJECTED`, `SUSPENDED`), admin verification, `SellerEligibility` |
-| `store` | Catalog (`Product`, `Category`, `Platform`, `Region`), listing lifecycle & moderation, inventory reservations, encrypted delivery codes, minimum price policy |
-| `order` | Order state machine, audit status history, configurable category fee policy, expiration & auto-complete scheduled jobs |
-| `payment` | External checkout & internal balance payments, `PaymentGateway` abstraction (`mock` provider for local/test), idempotency key enforcement, payment expiration job |
-| `ledger` | Double-entry accounts, postings, and transfers; synchronous order event handlers (`ORDER_PAID`, `ORDER_COMPLETED`); seller balance holds, settlements, releases, and balance debits |
-| `payout` | Seller withdrawal lifecycle (`PayoutGateway` abstraction, idempotent starts, hold/settle/release coordination with `ledger`) |
-| `search` | Public read-side catalog projections (`SearchProduct`, `SearchListing`, etc.), event projection handlers, full catalog rebuilder |
-| `shared` / `exception` | Shared `Currency` value type, domain exceptions, centralized `GlobalExceptionHandler` |
+| `identity` | OAuth2 Resource Server security, Keycloak JWT role mapping, automatic user provisioning (`UserProvisioningFilter`), `UserDirectory` |
+| `seller` | Seller onboarding (`DRAFT`, `PENDING_REVIEW`, `VERIFIED`, `REJECTED`, `SUSPENDED`), admin verification, `SellerEligibility` |
+| `store` | Catalog (`Product`, `Category`, `Platform`, `Region`), listing moderation/lifecycle, inventory reservations, encrypted delivery codes, minimum price floors |
+| `order` | Order state machine (including `DISPUTED`, `REFUND_PENDING`, `REFUNDED`), audit history, category fee policy, `acceptBy`/`deliverBy` deadlines, expiration & auto-complete jobs |
+| `payment` | External and internal-balance payments, `PaymentGateway` port (mock adapter), full refunds (`Refund`, `OrderRefunds`), admin retry & post-completion refunds, payment timeout & `acceptBy` expiration jobs |
+| `dispute` | Buyer dispute opening, seller accept/contest, admin resolution, `DisputeDeadlineJob` for unanswered disputes |
+| `ledger` | Double-entry accounts, postings, and transfers; `ORDER_PAID`, `ORDER_COMPLETED`, and `ORDER_REFUNDED` handlers; balance holds, settlements, releases, and debits |
+| `payout` | Seller withdrawals (`PayoutGateway` port, idempotent starts, hold/settle/release coordination with `ledger`) |
+| `search` | Public read-side catalog projections updated from `store` events, plus full rebuilder |
+| `shared` / `exception` | Shared `Currency`, domain exceptions, `GlobalExceptionHandler` |
 
----
+## Core Flows
 
-## Core Workflows
+1. **Purchase & Fulfillment:** Buyer orders (`/orders/buy-now`) reserving stock -> pays externally (`/payments/orders/{orderId}`) or from balance (`/payments/orders/{orderId}/balance`) with `Idempotency-Key`. Auto-delivery orders assign encrypted codes immediately; manual-trade orders move through `CONFIRMED` -> `IN_FULFILLMENT` -> `DELIVERED` -> `COMPLETED` (manual or auto-completed).
+2. **Disputes & Refunds:**
+   - Unstarted `CONFIRMED` orders past `acceptBy` are automatically refunded by `OrderAcceptByExpirationJob`.
+   - Buyers can open a dispute (`/orders/{orderId}/dispute`) during `IN_FULFILLMENT` or `DELIVERED`; seller accepts (triggers refund), ignores past 48h (auto-refund), or contests for admin review (`/admin/disputes/...`).
+   - Balance refunds settle immediately back to the buyer's available balance; external refunds go through `PaymentGateway.refund()`, with admin retry (`/admin/refunds/orders/{orderId}/retry`) if a provider fails. Admins can also refund completed orders (`/admin/refunds/orders/{orderId}`).
+3. **Onboarding & Catalog:** Users apply to become sellers -> admins verify -> sellers publish listings -> `store` events sync `search`.
+4. **Payouts:** Verified sellers withdraw (`/payout/start`) with `Idempotency-Key` -> `ledger` locks `SELLER_AVAILABLE` (`FOR UPDATE`) and holds funds in `SELLER_PAYOUT_PENDING` -> settled on success or released on failure.
 
-1. **Seller Onboarding & Listing Publication:** Users apply to become sellers → admins verify profiles → verified sellers create draft listings and submit listings for moderation/publication → `store` emits events updating `search` projections.
-2. **Purchase & Payment:** Buyer places an order (`/orders/buy-now`) which reserves listing inventory → pays via external gateway (`/payments/orders/{orderId}`) or internal balance (`/payments/orders/{orderId}/balance`) with an `Idempotency-Key`.
-3. **Fulfillment & Settlement:**
-   - **Auto-delivery:** Reserved encrypted codes are assigned immediately upon payment; buyer reveals codes via `POST /orders/{orderId}/delivery`.
-   - **Manual trade:** Seller starts fulfillment and marks delivered; buyer confirms delivery (or `OrderAutocompleteJob` completes it after the configured window).
-   - **Ledger:** `OrderPaidEvent` moves funds into `SELLER_PENDING` + `PLATFORM_PENDING` escrow; `OrderCompletedEvent` releases net earnings to `SELLER_AVAILABLE` and recognizes platform fee revenue.
-4. **Seller Payout:** Verified seller requests withdrawal (`/payout/start`) with `Idempotency-Key` → `ledger` locks `SELLER_AVAILABLE` row (`FOR UPDATE`) and moves funds to `SELLER_PAYOUT_PENDING` → settled to `PROVIDER` on success or released back to `SELLER_AVAILABLE` on failure.
+## Tech Stack & Testing
 
----
-
-## Design Decisions
-
-- **Modular monolith over microservices.** Started with RabbitMQ + an outbox between services;
-  replaced it with Spring Modulith events once the operational cost outweighed the benefit
-  for a single-team project. Module boundaries are still enforced by tests.
-- **Identity entities exposed as a named interface.** `store` and `seller` keep JPA associations
-  to `User` instead of raw IDs; revisit if `identity` ever becomes a separate service.
-- **Synchronous event listeners.** Ledger postings run in the publisher's transaction,
-  so an order can't be marked paid without its ledger entries.
-
----
-
-## Tech Stack
-
-- **Language & Framework:** Java 21, Spring Boot 4.0.8, Spring Modulith 2.1.1, Spring Security (OAuth2 Resource Server)
-- **Data & Migrations:** PostgreSQL 17, Spring Data JPA / Hibernate (`ddl-auto: validate`), Flyway (23 migrations)
-- **Identity Provider:** Keycloak (preconfigured local dev realm & theme in `docker/keycloak`)
-- **Utilities:** MapStruct 1.5.5, Lombok, Spring Boot Actuator
-- **Testing & CI:** JUnit 5, Mockito, `@WebMvcTest` / MockMvc, Testcontainers (PostgreSQL 17), GitHub Actions
-
----
-
-## Testing Strategy
-
-The test suite contains **36 test classes (350+ test methods)** covering five layers:
-
-| Layer | Examples | Setup |
-|---|---|---|
-| Domain Unit | `OrderTest`, `ListingTest`, `PaymentTest`, `PayoutTest`, `SellerTest`, `DeliverySecretCipherTest`, `FeePolicyInvariantTest` | Pure JUnit 5 (no Spring context) |
-| Service Unit | `OrderServiceTest`, `PaymentServiceTest`, `PayoutServiceTest`, `ListingServiceTest`, `SellerProfileServiceTest` | JUnit 5 + Mockito |
-| Controller Slice | `ListingSellerControllerTest`, `ListingAdminControllerTest`, `SellerProfileControllerTest`, `AdminSellerProfileControllerTest` | `@WebMvcTest` + MockMvc + Security |
-| Integration & Invariants | `PaymentWorkflowIntegrationTest`, `BalancePaymentIntegrationTest`, `AutoDeliveryIntegrationTest`, `LedgerInvariantIntegrationTest`, `PayoutServiceIntegrationTest`, `DeliveryCodeIntegrationTest`, `SearchProjectionRebuilderIntegrationTest` | `@SpringBootTest` + Testcontainers PostgreSQL 17 |
-| Concurrency & Architecture | `SellerBalancesConcurrencyTest` (`@RepeatedTest(20)` racing threads), `ModularityTest` | Testcontainers / Spring Modulith |
-
----
+- **Backend:** Java 21, Spring Boot 4.0.8, Spring Modulith 2.1.1, Spring Security (OAuth2/OIDC), PostgreSQL 17, Hibernate (`ddl-auto: validate`), Flyway (33 migrations), MapStruct, Lombok, Actuator.
+- **Frontend (`frontend/`):** Angular 21, `oidc-client-ts`, Vitest - buyer, seller, and admin views proxying `/api` to the backend.
+- **Auth & Infra:** Keycloak with a preconfigured local `gamix` realm and custom login theme in `docker/keycloak`.
+- **Verification (GitHub Actions CI):**
+  - Backend: **49 test classes (510+ tests)** across pure domain unit tests, Mockito service tests, `@WebMvcTest` slices, `@SpringBootTest` + Testcontainers PostgreSQL 17 integration/invariant tests, `SellerBalancesConcurrencyTest` (`@RepeatedTest(20)`), and `ModularityTest`.
+  - Frontend: **15 Vitest spec files** + production `ng build`.
 
 ## Running Locally
 
-![CI](https://github.com/wick66d/gamix_spring/actions/workflows/ci.yml/badge.svg)
+**Prerequisites:** Java 21, Docker (for Postgres, Keycloak, and Testcontainers), Node 24 (only if running the frontend).
 
-### Prerequisites
-- Java 21
-- Docker (required for local Postgres/Keycloak and for Testcontainers integration tests)
-
-### 1. Start Local Infrastructure
 ```bash
+# 1. Start PostgreSQL 17 (:5432) and Keycloak (:8085, auto-imports gamix realm)
 docker compose up -d
-```
-This starts:
-- PostgreSQL 17 on `localhost:5432` (`store_db`)
-- Keycloak on `http://localhost:8085` (automatically imports the `gamix` dev realm)
 
-### 2. Run the Application (`local` profile)
+# 2. Run backend (local profile enables seeding, search sync, mock gateways)
+./mvnw spring-boot:run -Dspring-boot.run.profiles=local      # Windows: mvnw.cmd ...
+
+# 3. Optional: run Angular frontend (:4200, proxies /api -> :8080)
+cd frontend && npm ci && npm start
+```
+
+**Run full verification:**
+
 ```bash
-# Linux / macOS
-./mvnw spring-boot:run -Dspring-boot.run.profiles=local
-
-# Windows
-mvnw.cmd spring-boot:run -Dspring-boot.run.profiles=local
-```
-The `local` profile enables catalog seeding, startup search projection sync, and mock payment/payout providers.
-
-### 3. Run the Full Verification Suite
-```bash
-# Linux / macOS
-./mvnw verify
-
-# Windows
-mvnw.cmd verify
-```
-Run only module boundary checks:
-```bash
-./mvnw test -Dtest=ModularityTest
+./mvnw verify                                   # Windows: mvnw.cmd verify
+./mvnw test -Dtest=ModularityTest               # Module boundaries only
+cd frontend && npm test -- --watch=false        # Frontend tests
 ```
 
----
+**Profiles:** `application.yaml` holds shared defaults (fees, minimum prices, order/dispute windows, `ddl-auto: validate`); `application-local.yaml` configures local Docker/mock gateways; `application-prod.yaml` reads DB, JWT, gateway, and AES/HMAC keys from environment variables.
 
-## Configuration Profiles
+## Roadmap
 
-- `application.yaml`: Shared defaults (fee rates, minimum price floors, auto-complete windows, `ddl-auto: validate`, error stacktraces disabled).
-- `application-local.yaml`: Local development defaults (Docker Postgres/Keycloak, dev-only encryption keys, mock payment/payout gateways).
-- `application-prod.yaml`: Externalizes all database credentials, JWT issuer/JWKS URIs, gateway providers, and AES/HMAC keys via environment variables (`DB_URL`, `DB_USERNAME`, `DB_PASSWORD`, `JWT_ISSUER_URI`, `JWT_JWK_SET_URI`, `PAYMENT_PROVIDER`, `PAYOUT_PROVIDER`, `GAMIX_DELIVERY_ENCRYPTION_KEY`, `GAMIX_DELIVERY_FINGERPRINT_KEY`).
-
----
-
-## Roadmap / In Progress
-
-- [ ] Buyer disputes and full/partial refund workflow (ledger reversal + order state transitions)
-- [ ] Real payment & payout gateway adapter alongside the existing `PaymentGateway` / `PayoutGateway` ports
-
----
+- [ ] Real payment, refund, and payout gateway adapter implementing `PaymentGateway` / `PayoutGateway`
+- [ ] Partial refund support if needed alongside full refunds
 
 ## License
-All rights reserved. Shared for portfolio review only. See [LICENSE](LICENSE).
+
+All rights reserved. Shared for portfolio review only. See [LICENSE.md](LICENSE.md).
